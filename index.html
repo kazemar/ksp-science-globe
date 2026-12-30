@@ -30,6 +30,8 @@
   </section>
   <aside class="sheet">
     <div class="brand">
+      <img id="kerbal-back" src="/src/images/kerbal-back.webp" width="198" height="296" alt="">
+      <img id="kerbal-front" src="/src/images/kerbal-front.webp" width="198" height="296" alt="" hidden>
       <h2>Kartographic Science Progress</h2>
       <p data-i18n="tagline">Live tracking of your exploration of the Kerbol system (Kerbal Space Program).</p>
       <div class="links"><button data-dialog="about" aria-haspopup="dialog" data-i18n="about">About</button><button data-dialog="author" aria-haspopup="dialog" data-i18n="author">Author</button></div>
@@ -41,7 +43,10 @@
     <div class="source">
       <div><strong id="save-title" dir="auto"></strong><span id="save-info" role="status"></span><span id="game"></span></div>
       <div class="buttons">
-        <button id="open" class="primary" data-i18n="open">Open my save</button>
+        <button id="open" aria-label="Open my save"><svg viewBox="0 0 72 24" width="90" height="30" fill="currentColor" aria-hidden="true">
+          <g class="socket"><path d="M58 10.5h34v3H58z"/><path fill-rule="evenodd" d="M47 3h8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-2h7v-3h-7v-2h7V8h-7V6a3 3 0 0 1 3-3z"/></g>
+          <g class="pin"><path d="M-20 10.5h30v3h-30z"/><path d="M13 4h7a2 2 0 0 1 2 2v2h8v3h-8v2h8v3h-8v2a2 2 0 0 1-2 2h-7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></g>
+        </svg></button>
         <button id="more" aria-expanded="false" aria-controls="options" data-i18n="options">Options</button>
         <button id="export" aria-expanded="false" aria-controls="exports" data-i18n="export">Export</button>
         <button id="share" aria-expanded="false" aria-controls="sharing" data-i18n-label="share" data-i18n-title="share" aria-label="Share"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 5 6 12l12 7" fill="none"/><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/></svg></button>

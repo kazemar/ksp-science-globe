@@ -396,6 +396,12 @@ function info(message, error = false) {
 function showStatus() {
   $('save-title').textContent = store.example ? t('exampleGame') : store.save?.title || t('noSave');
   $('save-info').textContent = status();
+  // Prise et Kerbal : branchée et de face seulement pour la partie du joueur, ni l'exemple ni une partie partagée.
+  const loaded = !!store.save && !store.example && !readOnly();
+  $('open').classList.toggle('on', loaded);
+  $('open').title = $('open').ariaLabel = t(loaded ? 'openLoaded' : 'open');
+  $('kerbal-front').hidden = !loaded;
+  $('kerbal-back').hidden = loaded;
 }
 function showSource(note = null) {
   const count = store.save?.subjects.size;
