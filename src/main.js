@@ -8,6 +8,7 @@ import { makePdf } from './pdf.js';
 import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
+import { drawRings, placeRings, ringAt } from './rings.js';
 import { BIOME_BIT, altitudeAt, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
@@ -222,12 +223,54 @@ const globe = new Globe($('globe'), {
     const left = Math.min(e.clientX - stage.left + 16, r.width - tip.offsetWidth - 8);
     tip.style.transform = `translate(${left}px, ${Math.max(8, e.clientY - stage.top - tip.offsetHeight - 12)}px)`;
   },
-  onPick(hit) {
+  onPick(hit, e) {
+    if (!hit) {
+      const r = $('globe').getBoundingClientRect(), { x, y, r: size } = globe.disc();
+      const id = mode === 'progress' && $('rings').style.opacity > 0 && ringAt(e.clientX - r.left - x, e.clientY - r.top - y, size, altitudes(), body().atmosphere);
+      if (id) return chooseAltitude(id);
+    }
     const x = hit && !isHidden(body(), hit) && body().biomes[hit.index];
     select(x ? { biome: x.name } : null);
   },
-  onView: () => placeSites(),
+  onView: () => { placeSites(); placeAltitudes(); },
 });
+/** Grand écran : fiche à droite du globe. Sinon, elle glisse par-dessus. */
+const wide = matchMedia('(min-width: 901px)');
+const setInset = () => (wide.matches ? globe.setInset(80, 130) : globe.setInset(0, 0));
+wide.addEventListener('change', setInset);
+setInset();
+
+// ---- Altitudes ----
+/** Altitudes de l'astre affiché, du sol vers l'espace. */
+const altitudes = () => MAP_SITUATIONS.filter((id) => state.subjects.get(current).some((s) => s.sit === id));
+/** Choisir de nouveau la même altitude revient à toutes les altitudes. */
+function chooseAltitude(id) {
+  situation = situation === id ? null : id;
+  if (biome) biome = null, highlight();
+  const focus = document.activeElement?.closest('#altitudes');
+  render();
+  if (focus) $('altitudes').querySelector(`[data-sit=${id}]`)?.focus();
+}
+/** Anneaux et boutons : vue Avancement seulement, les autres vues n'en dépendent pas. */
+function renderAltitudes() {
+  const b = body(), on = mode === 'progress', all = state.subjects.get(current);
+  $('altitudes').hidden = !on;
+  $('rings').style.display = on ? '' : 'none';
+  if (!on) return;
+  const sums = altitudes().map((id) => ({ id, ...tally(all.filter((s) => s.sit === id)) }));
+  drawRings($('rings'), { levels: sums.map((s) => ({ id: s.id, ratio: s.done / s.total })), atmosphere: b.atmosphere, selected: situation });
+  $('altitudes').replaceChildren(...sums.map((s) => {
+    const button = el('button', { ariaPressed: String(s.id === situation), data: { sit: s.id } },
+      el('b', { textContent: t(`sit.${s.id}`) }), el('span', { textContent: bandText(b, s.id) || t('onGround') }), el('span', { textContent: `${num(s.done)} / ${num(s.total)}` }));
+    button.addEventListener('click', () => chooseAltitude(s.id));
+    return button;
+  }));
+  globe.dirty = true;
+}
+function placeAltitudes() {
+  const disc = globe.disc();
+  if (disc && mode === 'progress') placeRings($('rings'), disc, disc.room, body().atmosphere, wide.matches ? [...$('altitudes').children] : []);
+}
 
 /** Zone masquée par le choix de ne pas dévoiler les biomes. */
 const isHidden = (b, { lon, lat }) => visible(b)?.(lon, lat) === false;
@@ -350,6 +393,7 @@ function select(target) {
   highlight();
   renderDetail();
   document.querySelector('.sheet').scrollTop = 0;
+  if (target && !wide.matches) $('detail').scrollIntoView(); // la fiche est sous le globe
 }
 
 // ---- Affichage ----
@@ -406,7 +450,7 @@ function renderCoverage(b, cover) {
 function render() {
   const b = body();
   $('body-name').textContent = b.display;
-  $('body-sum').textContent = (mode === 'progress' && situation ? `${sitLabel(b, situation)} · ` : '') + t('bodySum', tallyParams(tally(inLayer(state.subjects.get(current)))));
+  $('body-sum').textContent = t('bodySum', tallyParams(tally(state.subjects.get(current))));
   globe.setColors(colorsFor(b), levelsFor(b), mode === 'progress' ? palette().outline : undefined);
   const cover = coverageOf(store.save, current);
   veilGlobe();
@@ -415,9 +459,10 @@ function render() {
   renderCoverage(b, cover);
   renderRamp();
   renderBiomeLegend();
+  renderAltitudes();
   $('pdf-current').textContent = `${b.display} · ${viewName(mode)}`;
   for (const m of MODES) $(`mode-${m}`).setAttribute('aria-pressed', mode === m);
-  for (const button of $('bodies').children) {
+  for (const button of document.querySelectorAll('[data-body]')) {
     const x = bodies.find((y) => y.name === button.dataset.body);
     button.setAttribute('aria-current', x.name === current);
     const sum = tally(inLayer(state.subjects.get(x.name)));
@@ -465,24 +510,11 @@ function cell(s) {
   return button;
 }
 
-/** Bouton radio d'une couche d'altitude, `id` null pour tout. Grisé hors de la vue Avancement, la seule concernée. */
-function layerRadio(id, text) {
-  const radio = el('input', { type: 'radio', name: 'altitude', value: id ?? '', checked: situation === id, disabled: mode !== 'progress' });
-  radio.addEventListener('change', () => {
-    situation = id;
-    render();
-    document.querySelector('[name=altitude]:checked')?.focus(); // le tableau vient d'être refait
-  });
-  return el('label', { className: 'altitude' }, radio, text);
-}
-/** `layers` : boutons radio des couches de la carte au-dessus des colonnes. */
-function grid(list, layers = false) {
+function grid(list) {
   const sits = SITUATIONS.filter((x) => list.some((s) => s.sit === x.id));
   const rows = [...new Map(list.map((s) => [s.exp.id, s.exp])).values()];
-  const radios = layers && el('tr', { className: 'altitudes' }, el('td', {}, layerRadio(null, t('layerAll'))),
-    ...sits.map((x) => el('td', {}, ...(MAP_SITUATIONS.includes(x.id) ? [layerRadio(x.id, el('span', { className: 'unseen', textContent: sitLabel(body(), x.id) }))] : []))));
-  return el('table', { className: 'grid' }, ...(layers ? [el('caption', { textContent: t('layerTitle') })] : []),
-    el('thead', {}, ...(radios ? [radios] : []), el('tr', {}, el('th', { textContent: t('experiment'), scope: 'col' }), ...sits.map((x) => el('th', { scope: 'col' }, t(`sit.${x.id}`), ...(bandText(body(), x.id) ? [el('span', { className: 'band', textContent: bandText(body(), x.id) })] : []))))),
+  return el('table', { className: 'grid' },
+    el('thead', {}, el('tr', {}, el('th', { textContent: t('experiment'), scope: 'col' }), ...sits.map((x) => el('th', { scope: 'col', data: { sit: x.id } }, t(`sit.${x.id}`), ...(bandText(body(), x.id) ? [el('span', { className: 'band', textContent: bandText(body(), x.id) })] : []))))),
     el('tbody', {}, ...rows.map((e) => el('tr', {}, el('th', { textContent: experimentName(e), scope: 'row' }),
       ...sits.map((x) => {
         const s = list.find((y) => y.exp.id === e.id && y.sit === x.id);
@@ -507,6 +539,20 @@ function progressRows(items) {
     if (color) swatch.style.background = `rgb(${color})`; else swatch.style.visibility = 'hidden';
     const button = el('button', {}, swatch, el('span', { textContent: label }), el('span', { className: 'bar' }, bar), el('span', { className: 'n', textContent: `${sum.done} / ${sum.total}` }));
     button.addEventListener('click', () => select(target));
+    return el('li', {}, button);
+  }));
+}
+
+/** Biomes à une altitude : un segment par relevé, rempli selon la science récoltée. */
+function segmentRows(b, list) {
+  return el('ul', { className: 'segments' }, ...b.biomes.filter((x) => !x.unreachable).map((x) => ({ x, of: list.filter((s) => s.biome === x.name && !s.ksc) })).filter(({ of }) => of.length).map(({ x, of }) => {
+    const button = el('button', {}, el('span', { textContent: x.display }), el('span', { className: 'n', textContent: `${of.filter((s) => s.done).length} / ${of.length}` }),
+      el('span', { className: 'parts' }, ...of.map((s) => {
+        const part = el('i', { title: describe(s) });
+        part.style.setProperty('--fill', `${s.done ? 100 : s.ratio * 100}%`);
+        return part;
+      })));
+    button.addEventListener('click', () => select({ biome: x.name }));
     return el('li', {}, button);
   }));
 }
@@ -536,21 +582,30 @@ function renderDetail() {
     back.addEventListener('click', () => select(null));
     box.replaceChildren(back, el('h2', { textContent: info.display ?? kscName(state, info.name) }), summary(list));
     if (biome.ksc && state.veiled.has(info.name)) box.append(veil());
-    if (list.length) box.append(grid(list, !biome.ksc), key());
+    if (list.length) box.append(grid(list), key());
     if (info.unreachable) box.append(el('p', { className: 'note', textContent: t('unreachable') }));
     else if (info.area === 0) box.append(el('p', { className: 'note', textContent: t('notOnMap') }));
     return;
   }
+  const spaceCenter = () => section('ksc', t('spaceCenter'), all.filter((s) => s.ksc), progressRows(KSC.map((x) => ({ label: kscName(state, x.name), list: ofKsc(x.name), target: { biome: x.name, ksc: true } }))), ...(state.veiled.size ? [veil()] : []));
+  if (mode === 'progress' && situation) {
+    const here = inLayer(all), whole = here.filter((s) => !s.biome), every = el('button', { className: 'back', textContent: t('layerAll') });
+    every.addEventListener('click', () => chooseAltitude(situation));
+    const title = el('h2', { className: 'altitude', textContent: t(`sit.${situation}`), data: { sit: situation } });
+    box.replaceChildren(el('div', { className: 'chosen' }, title, every), summary(here),
+      el('ul', { className: 'list whole' }, ...whole.map((s) => el('li', {}, el('span', { className: 'what', textContent: experimentName(s.exp) }), cell(s)))), segmentRows(b, here));
+    if (here.some((s) => s.ksc)) box.append(spaceCenter());
+    box.append(key());
+    return;
+  }
   const global = all.filter((s) => !s.biome && !s.exp.mod && !s.exp.recovery);
-  box.replaceChildren(el('h2', { textContent: t('collectedOn', { body: b.display }) }), ...(b.biomes.length ? [el('p', { className: 'meta scope', textContent: t('wholeBody') })] : []), summary(global), grid(global, true), key());
+  box.replaceChildren(el('h2', { textContent: t('collectedOn', { body: b.display }) }), ...(b.biomes.length ? [el('p', { className: 'meta scope', textContent: t('wholeBody') })] : []), summary(global), grid(global), key());
   if (b.biomes.length) {
     box.append(section('biomes', t('biomes'), all.filter((s) => s.biome && !s.ksc), progressRows(b.biomes.filter((x) => !x.unreachable).map((x) => ({
       label: x.display, color: x.color, list: ofBiome(current, x.name), target: { biome: x.name },
     })))));
   }
-  if (current === 'Kerbin') {
-    box.append(section('ksc', t('spaceCenter'), all.filter((s) => s.ksc), progressRows(KSC.map((x) => ({ label: kscName(state, x.name), list: ofKsc(x.name), target: { biome: x.name, ksc: true } }))), ...(state.veiled.size ? [veil()] : [])));
-  }
+  if (current === 'Kerbin') box.append(spaceCenter());
   const list = (items, label) => el('ul', { className: 'list' }, ...items.map((s) => {
     const what = el('span', { className: 'what', textContent: label(s) });
     if (s.coverage != null) {
@@ -927,15 +982,26 @@ $('guest-adopt').addEventListener('click', () => {
 });
 
 // ---- Démarrage ----
-$('biome-legend').open = matchMedia('(min-width: 901px)').matches; // repliée sur petit écran, où elle couvrirait le globe
+$('biome-legend').open = wide.matches; // repliée sur petit écran, où elle couvrirait le globe
 $('layer').value = layer;
 refresh();
+/** Frise des astres, masquée au départ. Sur petit écran elle couvre le globe et se referme après un choix. */
+function showBodies(open) {
+  $('bodies').hidden = !open;
+  $('bodies-toggle').setAttribute('aria-expanded', String(open));
+}
+$('bodies-toggle').addEventListener('click', () => showBodies($('bodies').hidden));
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || $('bodies').hidden || document.querySelector('dialog[open]')) return;
+  showBodies(false);
+  $('bodies-toggle').focus();
+});
 $('bodies').append(...bodies.map((b) => {
   const moon = b.parent && b.parent !== 'Sun', size = moon ? 34 : 48;
   const canvas = el('canvas', { width: size * 2, height: size * 2 });
   canvas.style.width = canvas.style.height = `${size}px`;
   const button = el('button', { className: moon ? 'moon' : 'planet', data: { body: b.name } }, canvas, b.display, el('span'));
-  button.addEventListener('click', () => openBody(b.name));
+  button.addEventListener('click', () => { openBody(b.name); if (!wide.matches) showBodies(false); });
   return button;
 }));
 await openBody(opened.body || store.view.body || 'Kerbin');

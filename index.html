@@ -12,34 +12,40 @@
 <main>
   <section class="stage" data-i18n-label="globe" aria-label="Globe">
     <canvas id="globe" tabindex="0" data-i18n-label="globeHelp"></canvas>
-    <header>
+    <svg id="rings" aria-hidden="true"></svg>
+    <div id="sites" aria-hidden="true"></div>
+    <div class="brand">
+      <img id="kerbal-empty" src="/src/images/kerbal-empty.webp" width="480" height="367" alt="">
+      <img id="kerbal-map" src="/src/images/kerbal-map.webp" width="480" height="367" alt="" hidden>
       <div>
-        <h1 id="body-name">Kerbin</h1>
-        <p id="body-sum"></p>
+        <h2>Kartographic Science Progress</h2>
+        <div class="links"><button data-dialog="about" aria-haspopup="dialog" data-i18n="about">About</button><button data-dialog="author" aria-haspopup="dialog" data-i18n="author">Author</button></div>
       </div>
+    </div>
+    <header>
+      <h1 id="body-name">Kerbin</h1>
+      <p id="body-sum"></p>
+      <p id="veil-hint" hidden></p>
+    </header>
+    <div id="altitudes" role="group" data-i18n-label="layerTitle"></div>
+    <div class="views">
       <div class="modes" role="group" data-i18n-label="globeColors">
         <button id="mode-progress" aria-pressed="true" data-i18n="progress">Progress</button>
         <button id="mode-biomes" aria-pressed="false" data-i18n="biomes">Biomes</button>
         <button id="mode-scan" aria-pressed="false" data-i18n="scansat">SCANsat</button>
       </div>
       <select id="layer" data-i18n-label="scanLayer" hidden></select>
-      <div class="ramp" id="ramp"></div>
-      <p id="veil-hint" hidden></p>
-      <details id="sites-panel" hidden><summary id="sites-title">Bases</summary><div id="sites-list"></div></details>
-    </header>
-    <div id="sites" aria-hidden="true"></div>
+    </div>
     <details id="biome-legend" hidden><summary data-i18n="legend">Legend</summary><div id="biome-list"></div></details>
+    <div class="tools">
+      <button id="bodies-toggle" class="pill" aria-expanded="false" aria-controls="bodies"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/></svg><span data-i18n="bodies">Celestial bodies</span></button>
+      <details id="sites-panel" hidden><summary class="pill"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2"/></svg><span id="sites-title">Bases</span></summary><div id="sites-list"></div></details>
+    </div>
+    <div class="ramp" id="ramp"></div>
     <div id="tip" hidden></div>
-    <nav id="bodies" data-i18n-label="bodies"></nav>
+    <nav id="bodies" data-i18n-label="bodies" hidden></nav>
   </section>
   <aside class="sheet">
-    <div class="brand">
-      <img id="kerbal-empty" src="/src/images/kerbal-empty.webp" width="480" height="367" alt="">
-      <img id="kerbal-map" src="/src/images/kerbal-map.webp" width="480" height="367" alt="" hidden>
-      <h2>Kartographic Science Progress</h2>
-      <p data-i18n="tagline">Live tracking of your exploration of the Kerbol system (Kerbal Space Program).</p>
-      <div class="links"><button data-dialog="about" aria-haspopup="dialog" data-i18n="about">About</button><button data-dialog="author" aria-haspopup="dialog" data-i18n="author">Author</button></div>
-    </div>
     <div id="guest" role="status" hidden>
       <p id="guest-text"></p>
       <div class="buttons"><button id="guest-adopt" data-i18n="guestAdopt">Keep this configuration</button><button id="guest-leave" data-i18n="guestLeave">Back to my data</button></div>
@@ -51,8 +57,8 @@
           <g class="socket"><path d="M58 10.5h34v3H58z"/><path fill-rule="evenodd" d="M47 3h8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-2h7v-3h-7v-2h7V8h-7V6a3 3 0 0 1 3-3z"/></g>
           <g class="pin"><path d="M-20 10.5h30v3h-30z"/><path d="M13 4h7a2 2 0 0 1 2 2v2h8v3h-8v2h8v3h-8v2a2 2 0 0 1-2 2h-7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></g>
         </svg></button>
-        <button id="more" aria-expanded="false" aria-controls="options" data-i18n="options">Options</button>
-        <button id="export" aria-expanded="false" aria-controls="exports" data-i18n="export">Export</button>
+        <button id="more" aria-expanded="false" aria-controls="options" data-i18n-label="options"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span data-i18n="options">Options</span></button>
+        <button id="export" aria-expanded="false" aria-controls="exports" data-i18n-label="export"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg><span data-i18n="export">Export</span></button>
         <button id="share" aria-expanded="false" aria-controls="sharing" data-i18n-label="share" data-i18n-title="share" aria-label="Share"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 5 6 12l12 7" fill="none"/><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/></svg></button>
       </div>
       <div id="sharing" class="panel" hidden>
@@ -124,6 +130,7 @@
 </main>
 <dialog id="about" aria-labelledby="about-title">
   <h2 id="about-title" data-i18n="aboutTitle">How it works</h2>
+  <p data-i18n="tagline"></p>
   <p data-i18n="aboutIntro"></p>
   <ul>
     <li data-i18n="aboutOpen"></li>

@@ -49,7 +49,9 @@ Le choix vaut pour la page comme pour les exports.
 
 ## Couches par altitude
 
-Au-dessus des colonnes du tableau, un bouton radio choisit ce que montre la vue « Avancement » : tout, posé, vol bas, vol haut, espace bas ou espace haut. Il est grisé dans les autres vues. Le globe, les vignettes, leurs pourcentages et l'export PDF suivent ; un tiret signale un astre sans cette couche (pas de vol sans atmosphère). Les relevés amerris ne comptent que dans « Tout ».
+Dans la vue « Avancement », des anneaux entourent le globe, un par altitude : posé, vol bas, vol haut, espace bas, espace haut. Chacun a sa teinte et se remplit selon les relevés faits ; la zone bleutée figure l'atmosphère, dont l'épaisseur est exagérée. Un clic sur un anneau ou sur son nom ne garde que cette altitude, un second clic revient à toutes. Le globe, la fiche, les vignettes, leurs pourcentages et l'export PDF suivent ; un tiret signale un astre sans cette altitude (pas de vol sans atmosphère). Les relevés amerris ne comptent qu'avec toutes les altitudes.
+
+Le bouton « Astres » ouvre la frise des planètes et des lunes, masquée au départ.
 
 ## Légende des biomes
 

@@ -21,6 +21,7 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - `src/checklist.js` (contenu) et `src/xlsx.js` (format) : export Excel ; `src/mapsheet.js` (page), `src/projections.js` et `src/pdf.js` (format) : export PDF. Écrits sans bibliothèque ; après un changement de format, ouvrir le fichier dans Excel ou un lecteur PDF
 - `src/sites.js` : bases de Kerbin et sites cachés des autres astres (positions, spoilers) et placement des étiquettes, partagé par le globe et le PDF
 - `src/share.js` : lien de partage et fichier de configuration ; contenu reçu, donc relu champ par champ
+- `src/rings.js` : anneaux d'altitude autour du globe (SVG), placés d'après `globe.disc()` ; teintes par `data-sit` dans `style.css`
 - `src/globe.js` : rendu ; `src/sources.js` : accès aux fichiers et au serveur ; `src/main.js` : interface
 - `sfs.js` et `model.js` ne touchent pas au DOM : toute règle de jeu y va, avec un test
 

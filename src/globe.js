@@ -22,14 +22,16 @@ export function biomeAt(map, lon, lat) {
   return map.data[y * map.width + x];
 }
 
+const HALF_VIEW = Math.tan((32 / 2) * RAD); // demi-champ vertical de la caméra
 export class Globe {
   constructor(canvas, { onHover, onPick, onView }) {
     this.canvas = canvas;
+    this.inset = { left: 0, right: 0 };
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.scene = new Scene();
     this.camera = new PerspectiveCamera(32, 1, 0.1, 50);
     this.controls = new OrbitControls(this.camera, canvas);
-    Object.assign(this.controls, { enablePan: false, enableDamping: true, dampingFactor: 0.12, minDistance: 1.4, maxDistance: 9 });
+    Object.assign(this.controls, { enablePan: false, enableDamping: true, dampingFactor: 0.12, minDistance: 1.4, maxDistance: 16 });
     this.palette = new DataTexture(new Uint8Array(32 * 4), 32, 1, RGBAFormat);
     this.blank = this.indexTexture({ width: 1, height: 1, data: new Uint8Array(1) });
     this.material = new ShaderMaterial({
@@ -79,7 +81,7 @@ export class Globe {
     canvas.addEventListener('pointermove', (e) => onHover(e.buttons ? null : this.hit(e), e));
     canvas.addEventListener('pointerleave', (e) => onHover(null, e));
     canvas.addEventListener('pointerup', (e) => {
-      if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) onPick(this.hit(e));
+      if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) onPick(this.hit(e), e);
       down = null;
     });
     canvas.addEventListener('keydown', (e) => {
@@ -108,16 +110,31 @@ export class Globe {
     if (!w || !h) return;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.renderer.setSize(w, h, false);
+    // Le zoom choisi est gardé quand la place change, à l'ouverture de la frise des astres par exemple.
+    const zoom = this.placed ? this.camera.position.length() / this.fit() : 1;
+    const { left, right } = this.inset;
+    this.placed = { h, room: Math.min(h, w - left - right) / 2, x: (left + w - right) / 2, y: h / 2 };
     this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
-    if (!this.placed) { this.placed = true; this.camera.position.setLength(this.fit()); }
+    this.camera.setViewOffset(w, h, (right - left) / 2, 0, w, h); // met à jour la projection
+    this.camera.position.setLength(zoom * this.fit());
     this.dirty = true;
   }
 
-  fit() { return Math.max(4.6, 4.3 / Math.min(1, this.camera.aspect)); }
+  /** Marges à droite et à gauche, en pixels, laissées aux étiquettes. */
+  setInset(left, right) { this.inset = { left, right }; this.resize(); }
+
+  /** Distance qui laisse autour du globe la place des anneaux d'altitude. */
+  fit() { return 1 / Math.sin(Math.atan(((0.62 * this.placed.room * 2) / this.placed.h) * HALF_VIEW)); }
+
+  /** Globe à l'écran, en pixels depuis le coin du canvas : centre, rayon et demi-place libre ; null avant le premier affichage. */
+  disc() {
+    if (!this.placed) return null;
+    const { x, y, h, room } = this.placed;
+    return { x, y, room, r: ((h / 2) * Math.tan(Math.asin(1 / this.camera.position.length()))) / HALF_VIEW };
+  }
 
   look(lon, lat) {
-    this.camera.position.copy(toVector(lon, lat, this.camera.position.length() || this.fit()));
+    this.camera.position.copy(toVector(lon, lat, this.camera.position.length() || 6));
     this.controls.update();
     this.dirty = true;
   }
