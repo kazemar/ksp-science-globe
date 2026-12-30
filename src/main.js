@@ -173,10 +173,6 @@ function select(target) {
 function refresh() {
   state = buildState(bodies, { experiments: mergeDefinitions(store.definitions, store.names, language().id), save: store.save, manual: manual(), choices: choices() });
   if (mode === 'scan' && !scanned()) mode = 'progress';
-  if (!scanned() && $('pdf-view').value === 'scan') $('pdf-view').value = 'progress';
-  const scanView = $('pdf-view').querySelector('[value=scan]');
-  scanView.hidden = scanView.disabled = !scanned();
-  $('pdf-layer-row').hidden = $('pdf-view').value !== 'scan';
   $('mods').replaceChildren(el('legend', { textContent: t('content') }), ...state.content.map(({ name, detected, on }) => {
     const box = el('input', { type: 'checkbox', checked: on }), auto = t(detected ? 'detected' : 'notDetected');
     box.addEventListener('change', () => {
@@ -200,6 +196,9 @@ function thumb(b) {
     { covered: mode === 'scan' ? (lon, lat) => isScanned(b.name, lon, lat) : null, levels: levelsFor(b) });
 }
 
+/** Vue affichée, avec sa couche SCANsat s'il y a lieu. */
+const viewName = (view, bit) => (view === 'scan' ? `${t('mapping')} · ${t(`layer.${bit}`)}` : t(view));
+
 function render() {
   const b = body();
   $('body-name').textContent = b.display;
@@ -211,6 +210,7 @@ function render() {
   $('scan-panel').hidden = mode !== 'scan';
   $('layer-sum').textContent = t('surfaceMapped', { percent: pct(cover?.percent[layer] ?? 0) });
   $('ramp').hidden = mode !== 'progress';
+  $('pdf-current').textContent = `${b.display} · ${viewName(mode, layer)}`;
   $('mode-progress').setAttribute('aria-pressed', mode === 'progress');
   $('mode-biomes').setAttribute('aria-pressed', mode === 'biomes');
   $('mode-scan').setAttribute('aria-pressed', mode === 'scan');
@@ -423,13 +423,6 @@ for (const id of Object.keys(PANELS)) $(id).addEventListener('click', () => {
     $(panel).hidden = button !== id || !$(panel).hidden;
     $(button).setAttribute('aria-expanded', String(!$(panel).hidden));
   }
-  // L'export part de ce qui est affiché.
-  if (id === 'export') {
-    $('pdf-body').value = current;
-    $('pdf-view').value = mode;
-    $('pdf-layer').value = layer;
-    $('pdf-layer-row').hidden = mode !== 'scan';
-  }
 });
 $('add-defs').addEventListener('click', () => $('file').click());
 $('add-palette').addEventListener('click', () => $('palette-file').click());
@@ -561,7 +554,7 @@ async function mapPage(b, view, bit, projection) {
   const percent = pct(coverageOf(store.save, b.name)?.percent[bit] ?? 0);
   return drawMapSheet({
     name: b.display, save: gameName(), date: t('exportedOn', { date: longDate(Date.now()) }), version: gameVersion(),
-    view: [t({ progress: 'progress', biomes: 'biomes', scan: 'mapping' }[view]), ...(scan ? [t(`layer.${bit}`)] : []), t(`projection.${projection.id}`)].join(' · '),
+    view: `${viewName(view, bit)} · ${t(`projection.${projection.id}`)}`,
     mods: modsUsed(), modsLabel: t('modsLabel'), noMods: t('noMods'), sep: t('sep'),
     lines: [t('bodySum', tallyParams(sum)), t('gathered', { sci: num(science.sci), cap: num(science.cap) })],
     projection, map: maps[b.name], colors, levels, covered: scan ? (lon, lat) => isScanned(b.name, lon, lat, bit) : null,
@@ -571,21 +564,13 @@ async function mapPage(b, view, bit, projection) {
     expTitle: t('scienceByExp'), exps: rows, rest: (left) => ({ label: t('others'), value: points(left.flatMap((r) => r.list)) }),
   });
 }
+/** L'export PDF reprend l'affichage en cours : astre, vue et couche SCANsat. Seule la projection se choisit. */
 async function exportPdf() {
-  const chosen = $('pdf-body').value, view = $('pdf-view').value, bit = Number($('pdf-layer').value);
-  const projection = PROJECTIONS.find((p) => p.id === $('pdf-projection').value), pages = [];
-  for (const b of bodies.filter((x) => chosen === 'all' || x.name === chosen)) {
-    await new Promise((r) => setTimeout(r)); // laisse la page respirer entre deux cartes
-    pages.push(await mapPage(b, view, bit, projection));
-  }
-  const name = [gameName(), chosen === 'all' ? '' : displayOf(chosen), t(`projection.${projection.id}`)].filter(Boolean).join(' ');
-  download(makePdf(pages, `KSP ${name}`), [name, '.pdf']);
+  const b = body(), projection = PROJECTIONS.find((p) => p.id === $('pdf-projection').value);
+  const page = await mapPage(b, mode, layer, projection);
+  const name = [gameName(), b.display, viewName(mode, layer), t(`projection.${projection.id}`)].join(' ');
+  download(makePdf([page], `KSP ${name}`), [name, '.pdf']);
 }
-const displayOf = (name) => bodies.find((b) => b.name === name).display;
-$('pdf-body').append(label('option', 'pdfAll', { value: 'all' }), ...bodies.map((b) => el('option', { value: b.name, textContent: b.display })));
-$('pdf-view').append(...[['progress', 'progress'], ['biomes', 'biomes'], ['scan', 'mapping']].map(([value, key]) => label('option', key, { value })));
-$('pdf-view').addEventListener('change', () => { $('pdf-layer-row').hidden = $('pdf-view').value !== 'scan'; });
-$('pdf-layer').append(...LAYERS.map((l) => label('option', `layer.${l.bit}`, { value: l.bit })));
 $('pdf-projection').append(...PROJECTIONS.map((p) => label('option', `projection.${p.id}`, { value: p.id })));
 $('export-xlsx').addEventListener('click', () => runExport(exportXlsx));
 $('export-pdf').addEventListener('click', () => runExport(exportPdf));
