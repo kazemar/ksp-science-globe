@@ -20,7 +20,7 @@ export default {
   ideasTitle: 'Weiterentwicklung',
   ideasText: 'Melde gern Fehler oder Verbesserungsvorschläge auf',
   ideasLink: 'der zugehörigen Seite',
-  authorJob: 'Geomatiker aus Toulouse (nahe dem Raumfahrtzentrum Toulouse Matabiau) und KSP-Spieler.',
+  authorJob: 'Geomatiker, wohnhaft unweit des Raumfahrtzentrums Toulouse Matabiau, und KSP-Spieler.',
   authorStory: 'Als ich ein altes KSP-Spiel wieder aufnahm, wusste ich kaum noch, wie weit ich beim Sammeln von Wissenschaft war. So entstand diese Seite...',
 
   language: 'Sprache',

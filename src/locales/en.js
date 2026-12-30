@@ -22,7 +22,7 @@ export default {
   ideasTitle: "What's next",
   ideasText: 'Feel free to report bugs or suggest improvements on',
   ideasLink: 'the issues page',
-  authorJob: 'Geomatics specialist living in Toulouse (near the Toulouse Matabiau space center) and KSP player.',
+  authorJob: 'Geomatics specialist living not far from the Toulouse Matabiau space center and KSP player.',
   authorStory: 'Coming back to an old KSP game, I had trouble working out where I was with my Science collecting. And so this page was born...',
 
   language: 'Language',

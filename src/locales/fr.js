@@ -20,7 +20,7 @@ export default {
   ideasTitle: 'Évolution',
   ideasText: "N'hésitez pas à reporter des erreurs ou des suggestions d'évolution dans",
   ideasLink: 'la page concernée',
-  authorJob: 'Géomaticien vivant à Toulouse (proche du Centre spatial de Toulouse Matabiau) et joueur de KSP.',
+  authorJob: 'Géomaticien vivant non loin du Centre spatial de Toulouse Matabiau et joueur de KSP.',
   authorStory: "Me remettant à une ancienne partie de KSP, j'avais du mal à savoir où j'en étais dans mes récoltes de Science. Cette page est donc née...",
 
   language: 'Langue',

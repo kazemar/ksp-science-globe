@@ -20,7 +20,7 @@ export default {
   ideasTitle: '后续改进',
   ideasText: '欢迎报告错误或提出改进建议：',
   ideasLink: '问题反馈页面',
-  authorJob: '地理信息工程师，住在图卢兹（靠近图卢兹 Matabiau 航天中心），也是 KSP 玩家。',
+  authorJob: '地理信息工程师，住在离图卢兹 Matabiau 航天中心不远的地方，也是 KSP 玩家。',
   authorStory: '重新拾起一个旧的 KSP 存档时，我很难弄清自己的科学收集到了哪一步。于是就有了这个页面……',
 
   language: '语言',

@@ -20,7 +20,7 @@ export default {
   ideasTitle: 'Evolución',
   ideasText: 'No dudes en comunicar errores o sugerencias de mejora en',
   ideasLink: 'la página correspondiente',
-  authorJob: 'Geomático residente en Toulouse (cerca del Centro espacial de Toulouse Matabiau) y jugador de KSP.',
+  authorJob: 'Geomático que vive no lejos del Centro espacial de Toulouse Matabiau y jugador de KSP.',
   authorStory: 'Al retomar una antigua partida de KSP, me costaba saber por dónde iba en mi recogida de Ciencia. Así nació esta página...',
 
   language: 'Idioma',
