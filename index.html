@@ -42,10 +42,15 @@
         <p id="mods-hint" hidden data-i18n="modsHint"></p>
         <div class="buttons"><button id="add-defs" data-i18n="addDefs">Add mod data</button></div>
         <label id="saves-row" hidden><span data-i18n="save">Save</span> <select id="saves"></select></label>
-        <fieldset id="palettes"><legend data-i18n="paletteTitle">Progress colors</legend></fieldset>
+        <fieldset id="palettes"><legend data-i18n="paletteTitle">Progress colors</legend>
+          <div id="palette-list"></div>
+          <p><span data-i18n="paletteHelp"></span> <a href="https://colorbrewer2.org/#type=sequential&amp;scheme=BuGn&amp;n=6" target="_blank" rel="noopener noreferrer" data-i18n="paletteLink">Open ColorBrewer</a></p>
+          <div class="buttons"><button id="add-palette" data-i18n="addPalette">Add a palette (.gpl)</button></div>
+        </fieldset>
         <div class="buttons"><button id="example" data-i18n="example">Example, base game</button><button id="example-full" data-i18n="exampleFull">Example with DLC and SCANsat</button><button id="reset" data-i18n="reset">Clear everything</button></div>
       </div>
       <input type="file" id="file" multiple hidden>
+      <input type="file" id="palette-file" accept=".gpl" multiple hidden>
     </div>
     <div id="detail"></div>
   </aside>

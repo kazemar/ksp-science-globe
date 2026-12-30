@@ -2,7 +2,7 @@ import { Globe, drawThumb } from './globe.js';
 import { LANGUAGES, experimentName, language, num, pct, pointsParams, setLanguage, t, tallyParams, time } from './i18n.js';
 import { KSC, RECOVERY, SITUATIONS } from './experiments.js';
 import { OTHER_MODS, buildState, coverageOf, mergeDefinitions, tally } from './model.js';
-import { CLASSES, PALETTES, classColor, classOf, paletteById, shade } from './palettes.js';
+import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade } from './palettes.js';
 import { LAYERS, isCovered } from './scansat.js';
 import { parseAny } from './sfs.js';
 import * as sources from './sources.js';
@@ -26,7 +26,7 @@ const PLAIN = { Sun: [244, 196, 72], Jool: [112, 158, 58] };
 
 // ---- État ----
 const KEY = 'ksp-globe-v1';
-const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', lang: 'en', save: null, example: false };
+const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], lang: 'en', save: null, example: false };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   if (saved) Object.assign(store, saved, { save: saved.save && { ...saved.save, subjects: new Map(saved.save.subjects), aboard: new Map(saved.save.aboard), coverage: new Map(saved.save.coverage) } });
@@ -56,7 +56,7 @@ function colorsFor(b, m = mode) {
   if (m !== 'progress') return b.biomes.length ? b.biomes.map((x) => x.color) : [PLAIN[b.name]];
   return ratios(b).map((r) => classColor(palette(), classOf(r)));
 }
-const palette = () => paletteById(store.palette);
+const palette = () => paletteById(store.palette, store.palettes);
 const ratios = (b) => (b.biomes.length ? b.biomes.map((x) => tally(ofBiome(b.name, x.name)).ratio) : [tally(state.subjects.get(b.name)).ratio]);
 const levelsFor = (b) => (mode === 'progress' && palette().patterns ? ratios(b).map(classOf) : null);
 
@@ -83,6 +83,7 @@ function translatePage() {
 function applyLanguage() {
   setLanguage(store.lang);
   translatePage();
+  renderPalettes();
   applyPalette();
   refresh();
   render();
@@ -376,6 +377,7 @@ async function readFiles(files) {
     const texts = await Promise.all(files.map((f) => f.text()));
     texts.sort((a, b) => /^\s*Localization/m.test(a.slice(0, 500)) - /^\s*Localization/m.test(b.slice(0, 500)));
     for (const text of texts) {
+      if (isGpl(text)) { addPalette(text); continue; }
       // Ajouter des définitions n'interrompt pas le suivi de la sauvegarde.
       if (accept(text) === 'state') { sources.stopWatching(); sources.forgetHandle(); }
     }
@@ -393,7 +395,7 @@ $('open').addEventListener('click', async () => {
     else if (!store.save || store.example) info(() => t('blocked'));
   }
 });
-$('file').addEventListener('change', (e) => { readFiles([...e.target.files]); e.target.value = ''; });
+for (const id of ['file', 'palette-file']) $(id).addEventListener('change', (e) => { readFiles([...e.target.files]); e.target.value = ''; });
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('drop'); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); if (e.dataTransfer.files.length) readFiles([...e.dataTransfer.files]); });
@@ -403,6 +405,7 @@ $('more').addEventListener('click', () => {
   $('more').setAttribute('aria-expanded', String(!$('options').hidden));
 });
 $('add-defs').addEventListener('click', () => $('file').click());
+$('add-palette').addEventListener('click', () => $('palette-file').click());
 $('layer').append(...LAYERS.map((l) => label('option', `layer.${l.bit}`, { value: l.bit })));
 $('layer').addEventListener('change', () => { layer = Number($('layer').value); render(); });
 const loadExample = async (name = 'example') => accept(await (await fetch(`data/${name}.txt`)).text(), { example: true });
@@ -423,16 +426,44 @@ $('reset').addEventListener('click', () => {
 for (const m of ['progress', 'biomes', 'scan']) $(`mode-${m}`).addEventListener('click', () => { mode = m; render(); });
 addEventListener('hashchange', () => { if (location.hash.slice(1) !== current) openBody(location.hash.slice(1)); });
 
-$('palettes').append(...PALETTES.map((p) => {
+function choosePalette(id) {
+  store.palette = id;
+  persist();
+  mode = 'progress';
+  applyPalette();
+  render();
+}
+function addPalette(text) {
+  const p = parseGpl(text);
+  // Même nom : la nouvelle version remplace l'ancienne.
+  store.palettes = [...store.palettes.filter((x) => x.id !== p.id), p];
+  choosePalette(p.id);
+  renderPalettes();
+  info(() => t(isSequential(p) ? 'paletteAdded' : 'paletteUneven', { name: p.name }));
+}
+function removePalette(p) {
+  store.palettes = store.palettes.filter((x) => x !== p);
+  choosePalette(palette().id);
+  renderPalettes();
+  $('palettes').querySelector('input:checked').focus();
+}
+function renderPalettes() { $('palette-list').replaceChildren(...[...PALETTES, ...store.palettes].map((p) => {
   const radio = el('input', { type: 'radio', name: 'palette', id: `palette-${p.id}`, checked: p === palette() });
   const sample = el('span', { className: 'sample' }, ...CLASSES.map((_, i) => {
     const box = el('i', { className: p.patterns ? `p${i}` : '' });
     if (!p.patterns) box.style.background = `rgb(${classColor(p, i)})`;
     return box;
   }));
-  radio.addEventListener('change', () => { store.palette = p.id; persist(); mode = 'progress'; applyPalette(); render(); });
-  return el('label', {}, radio, sample, label('span', `palette.${p.id}`));
-}));
+  radio.addEventListener('change', () => choosePalette(p.id));
+  const row = el('div', { className: 'palette' }, el('label', {}, radio, sample, el('span', { textContent: p.name ?? t(`palette.${p.id}`) })));
+  if (p.name) {
+    const remove = el('button', { textContent: t('paletteRemove'), ariaLabel: t('paletteRemoveName', { name: p.name }) });
+    remove.addEventListener('click', () => removePalette(p));
+    row.append(remove);
+  }
+  return row;
+})); }
+renderPalettes();
 $('language').append(...LANGUAGES.map((l) => el('option', { value: l.id, textContent: l.name, lang: l.id })));
 $('language').value = language().id;
 $('language').addEventListener('change', () => { store.lang = $('language').value; persist(); applyLanguage(); });

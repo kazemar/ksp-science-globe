@@ -82,6 +82,15 @@ export default {
   errNoExperiment: '此文件中没有找到实验。',
   errRead: '无法读取“{name}”（{status}）。',
 
+  paletteHelp: '如需使用自己的配色，请在 ColorBrewer 上选择顺序型（sequential）方案，并将类别数（data classes）设为 6：每个进度区间对应一种颜色。3 至 5 类时，缺少的色调会自动计算；超过 6 类时，方案会缩减为 6 种颜色。然后在“Export”下下载“GIMP color palette”（`.gpl`）。',
+  paletteLink: '打开 ColorBrewer',
+  addPalette: '添加配色（.gpl）',
+  paletteRemove: '移除',
+  paletteRemoveName: '移除配色 {name}',
+  paletteAdded: '已添加配色“{name}”',
+  paletteUneven: '已添加配色“{name}”，但其颜色并非由浅到深均匀变化，进度可能不易辨认',
+  errPalette: '此配色少于 3 种颜色。',
+
   'palette.gray': '灰色系',
   'palette.red': '红色系',
   'palette.green': '绿色系',

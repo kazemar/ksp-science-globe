@@ -14,7 +14,7 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - `src/sfs.js` : lecture de `persistent.sfs`, `ScienceDefs.cfg` et de l'export du plugin
 - `src/scansat.js` : décodage de la couverture SCANsat, seuils de science
 - `src/model.js` : relevés possibles, croisement avec la sauvegarde, totaux
-- `src/palettes.js` : jeux de couleurs et motifs de la vue Avancement (motifs dessinés deux fois : shader de `globe.js` et `hasInk` pour les vignettes, à garder identiques)
+- `src/palettes.js` : jeux de couleurs, lecture des palettes `.gpl` ajoutées (gardées dans `store.palettes`), et motifs de la vue Avancement (motifs dessinés deux fois : shader de `globe.js` et `hasInk` pour les vignettes, à garder identiques)
 - `src/i18n.js` et `src/locales/*.js` : textes de l'interface, une clé par texte, `en.js` fait référence
 - `src/globe.js` : rendu ; `src/sources.js` : accès aux fichiers et au serveur ; `src/main.js` : interface
 - `sfs.js` et `model.js` ne touchent pas au DOM : toute règle de jeu y va, avec un test

@@ -84,6 +84,15 @@ export default {
   errNoExperiment: 'No experiment found in this file.',
   errRead: 'Could not read “{name}” ({status}).',
 
+  paletteHelp: 'For your own colors, choose a sequential scheme with 6 data classes on ColorBrewer: one per progress range. With 3 to 5, the missing shades are computed; above 6, the scheme is reduced to 6. Then download the “GIMP color palette” (`.gpl`) under Export.',
+  paletteLink: 'Open ColorBrewer',
+  addPalette: 'Add a palette (.gpl)',
+  paletteRemove: 'Remove',
+  paletteRemoveName: 'Remove the palette {name}',
+  paletteAdded: 'palette “{name}” added',
+  paletteUneven: 'palette “{name}” added, but its colors do not go steadily from light to dark: progress may be hard to read',
+  errPalette: 'This palette has fewer than 3 colors.',
+
   'palette.gray': 'Shades of gray',
   'palette.red': 'Shades of red',
   'palette.green': 'Shades of green',

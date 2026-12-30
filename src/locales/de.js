@@ -82,6 +82,15 @@ export default {
   errNoExperiment: 'Kein Experiment in dieser Datei gefunden.',
   errRead: '„{name}“ konnte nicht gelesen werden ({status}).',
 
+  paletteHelp: 'Für eigene Farben wähle auf ColorBrewer ein sequenzielles Schema („sequential“) mit 6 Klassen („data classes“): eine pro Fortschrittsbereich. Bei 3 bis 5 werden die fehlenden Farbtöne berechnet, bei mehr als 6 wird das Schema auf 6 reduziert. Lade dann unter „Export“ die „GIMP color palette“ (`.gpl`) herunter.',
+  paletteLink: 'ColorBrewer öffnen',
+  addPalette: 'Palette hinzufügen (.gpl)',
+  paletteRemove: 'Entfernen',
+  paletteRemoveName: 'Palette {name} entfernen',
+  paletteAdded: 'Palette „{name}“ hinzugefügt',
+  paletteUneven: 'Palette „{name}“ hinzugefügt, aber ihre Farben verlaufen nicht gleichmäßig von hell nach dunkel: Der Fortschritt ist eventuell schwer zu erkennen',
+  errPalette: 'Diese Palette enthält weniger als 3 Farben.',
+
   'palette.gray': 'Graustufen',
   'palette.red': 'Rottöne',
   'palette.green': 'Grüntöne',

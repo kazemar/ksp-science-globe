@@ -82,6 +82,15 @@ export default {
   errNoExperiment: 'Aucune expérience trouvée dans ce fichier.',
   errRead: 'Lecture de « {name} » impossible ({status}).',
 
+  paletteHelp: "Pour tes propres couleurs, choisis sur ColorBrewer un jeu séquentiel (« sequential ») de 6 classes (« data classes ») : une par tranche d'avancement. De 3 à 5, les teintes manquantes sont calculées ; au-delà de 6, le jeu est ramené à 6. Télécharge ensuite « GIMP color palette » (`.gpl`) sous « Export ».",
+  paletteLink: 'Ouvrir ColorBrewer',
+  addPalette: 'Ajouter une palette (.gpl)',
+  paletteRemove: 'Retirer',
+  paletteRemoveName: 'Retirer la palette {name}',
+  paletteAdded: 'palette « {name} » ajoutée',
+  paletteUneven: "palette « {name} » ajoutée, mais ses couleurs ne vont pas régulièrement du clair au foncé : l'avancement risque d'être peu lisible",
+  errPalette: 'Cette palette contient moins de 3 couleurs.',
+
   'palette.gray': 'Niveaux de gris',
   'palette.red': 'Niveaux de rouge',
   'palette.green': 'Niveaux de vert',

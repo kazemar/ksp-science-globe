@@ -82,6 +82,15 @@ export default {
   errNoExperiment: 'No se ha encontrado ningún experimento en este archivo.',
   errRead: 'No se ha podido leer «{name}» ({status}).',
 
+  paletteHelp: 'Para usar tus propios colores, elige en ColorBrewer un esquema secuencial («sequential») de 6 clases («data classes»): una por tramo de progreso. Con 3 a 5, los tonos que faltan se calculan; con más de 6, el esquema se reduce a 6. Luego descarga «GIMP color palette» (`.gpl`) en «Export».',
+  paletteLink: 'Abrir ColorBrewer',
+  addPalette: 'Añadir una paleta (.gpl)',
+  paletteRemove: 'Quitar',
+  paletteRemoveName: 'Quitar la paleta {name}',
+  paletteAdded: 'paleta «{name}» añadida',
+  paletteUneven: 'paleta «{name}» añadida, pero sus colores no van de forma regular de claro a oscuro: el progreso puede ser difícil de leer',
+  errPalette: 'Esta paleta tiene menos de 3 colores.',
+
   'palette.gray': 'Tonos de gris',
   'palette.red': 'Tonos de rojo',
   'palette.green': 'Tonos de verde',

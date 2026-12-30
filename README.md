@@ -33,6 +33,15 @@ Dans « Options », la vue « Avancement » se règle en gris, rouge, vert, « C
 L'avancement est rangé en six tranches : 0 %, 1 à 24, 25 à 49, 50 à 74, 75 à 99 et 100 %.
 Le choix est conservé dans le navigateur.
 
+On peut aussi ajouter ses propres couleurs au format `.gpl` (palette GIMP) avec « Add a palette », ou en glissant le fichier sur la page.
+Sur [ColorBrewer](https://colorbrewer2.org/#type=sequential&scheme=BuGn&n=6), choisir un jeu « sequential » :
+
+| Classes | Résultat |
+|---|---|
+| 6 | idéal : une couleur par tranche, reprise telle quelle |
+| 3 à 5 | accepté, les teintes manquantes sont calculées |
+| 7 à 9 | accepté, ramené à six teintes |
+
 ## Docker
 
 Copier `.env.example` en `.env`, indiquer le dossier `saves`, puis :

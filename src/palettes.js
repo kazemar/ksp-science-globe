@@ -9,7 +9,7 @@ export const PALETTES = [
   { id: 'colorblind', stops: [[255, 241, 168], [150, 170, 184], [27, 88, 165]] },
   { id: 'patterns', stops: [[245, 246, 241], [23, 41, 47]], patterns: true },
 ];
-export const paletteById = (id) => PALETTES.find((p) => p.id === id) ?? PALETTES.find((p) => p.id === 'green');
+export const paletteById = (id, custom = []) => [...PALETTES, ...custom].find((p) => p.id === id) ?? PALETTES.find((p) => p.id === 'green');
 
 /** Couleur d'une position entre 0 (premier arrêt) et 1 (dernier). */
 export function shade(palette, ratio) {
@@ -26,6 +26,29 @@ export const classColor = (palette, level) => shade(palette, level / (CLASSES.le
 export function classOf(ratio) {
   if (ratio <= 0) return 0;
   return ratio >= 1 ? 5 : 1 + Math.min(3, Math.floor(ratio * 4));
+}
+
+const luminance = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+/** Vrai si les six tranches vont toujours du clair au foncé : faux pour un jeu divergent ou qualitatif. */
+export const isSequential = (palette) => CLASSES.every((_, i) => !i || luminance(classColor(palette, i)) < luminance(classColor(palette, i - 1)));
+
+export const isGpl = (text) => /^\s*GIMP Palette/.test(text);
+/** Palette GIMP (.gpl), le format d'export de ColorBrewer, vers { id, name, stops }. Avec six couleurs, chaque tranche
+ *  reçoit la sienne ; sinon les tranches sont interpolées. */
+export function parseGpl(text) {
+  const stops = [];
+  let name = '';
+  for (const line of text.split(/\r?\n/)) {
+    name ||= line.match(/^Name:\s*(.+?)\s*$/)?.[1] ?? '';
+    const color = line.match(/^\s*(\d+)\s+(\d+)\s+(\d+)(?:\s|$)/)?.slice(1).map(Number);
+    if (color?.every((c) => c <= 255)) stops.push(color);
+  }
+  if (stops.length < 3) throw Object.assign(new Error('Cette palette contient moins de 3 couleurs.'), { key: 'errPalette' });
+  if (luminance(stops[0]) < luminance(stops.at(-1))) stops.reverse(); // clair = rien de fait
+  name = name.replace(/^CB_(seq|div|qual)_/, '').replace(/_/g, ' ') || 'GPL';
+  // Contour de sélection : bleu quand la palette est trop proche de l'orange habituel.
+  const [r, , b] = shade({ stops }, 0.6);
+  return { id: `gpl:${name}`, name, stops, ...(r - b > 60 && { outline: 0x1fa3c8 }) };
 }
 
 /** Encre ou papier à la position (x, y), le motif se répétant toutes les unités. Même dessin que dans globe.js. */
