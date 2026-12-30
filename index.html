@@ -133,6 +133,7 @@
   </aside>
 </main>
 <dialog id="about" aria-labelledby="about-title">
+  <div class="links"><button data-dialog="about" aria-current="true" autofocus data-i18n="about">About</button><button data-dialog="author" data-i18n="author">Author</button></div>
   <h2 id="about-title" data-i18n="aboutTitle">How it works</h2>
   <p data-i18n="tagline"></p>
   <p data-i18n="aboutIntro"></p>
@@ -160,9 +161,21 @@
   <form method="dialog" class="buttons"><button data-i18n="close">Close</button></form>
 </dialog>
 <dialog id="author" aria-labelledby="author-name">
+  <div class="links"><button data-dialog="about" data-i18n="about">About</button><button data-dialog="author" aria-current="true" autofocus data-i18n="author">Author</button></div>
   <h2 id="author-name"><a href="https://www.linkedin.com/in/karl-azemar" target="_blank" rel="noopener noreferrer">Karl Azémar</a></h2>
   <p data-i18n="authorJob"></p>
   <p data-i18n="authorStory"></p>
+  <div class="licence">
+    <p><span data-i18n="authorLicence"></span> <a href="https://github.com/kazemar/ksp-science-globe" target="_blank" rel="noopener noreferrer" data-i18n="authorLicenceLink">here</a></p>
+    <img src="/src/images/beerware.svg" width="116" height="126" alt="Beerware">
+  </div>
+  <h3 data-i18n="refsTitle">Some useful references...</h3>
+  <ul>
+    <li><a href="https://fr.wikipedia.org/wiki/Hubert_Reeves" target="_blank" rel="noopener noreferrer">Hubert Reeves</a></li>
+    <li><a href="https://wiki.kerbalspaceprogram.com/wiki/Main_Page" target="_blank" rel="noopener noreferrer">KSP Wiki</a></li>
+    <li><a href="https://www.youtube.com/playlist?list=PLWmL9Ldoef0sDwmO6Ef2m1PQ1KqsRFRea" target="_blank" rel="noopener noreferrer">KSP sans tuto</a></li>
+    <li><a href="https://www.youtube.com/@MattLowne" target="_blank" rel="noopener noreferrer">Matt Lowne</a></li>
+  </ul>
   <form method="dialog" class="buttons"><button data-i18n="close">Close</button></form>
 </dialog>
 <script type="module" src="/src/main.js"></script>

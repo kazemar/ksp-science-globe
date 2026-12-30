@@ -20,8 +20,11 @@ export default {
   ideasTitle: '后续改进',
   ideasText: '欢迎报告错误或提出改进建议：',
   ideasLink: '问题反馈页面',
-  authorJob: '地理信息工程师，住在离图卢兹 Matabiau 航天中心不远的地方，也是 KSP 玩家。',
-  authorStory: '重新拾起一个旧的 KSP 存档时，我很难弄清自己的科学收集到了哪一步。于是就有了这个页面……',
+  authorJob: '我是一名地理信息工程师，这既是我的热爱，也是我的职业。我住在离图卢兹 Matabiau 航天中心不远的地方，会迷上 KSP 也就理所当然了。',
+  authorStory: '重新拾起一个旧存档时，我很难弄清自己的科学收集到了哪一步。我也想用一种实用而不同的视角来看我最喜欢的游戏之一。于是就有了这个页面……',
+  authorLicence: '项目文件采用 Beerware 许可，请见',
+  authorLicenceLink: '此处',
+  refsTitle: '一些有用的参考……',
 
   language: '语言',
   sep: '，',

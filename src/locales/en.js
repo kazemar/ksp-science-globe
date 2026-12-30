@@ -22,8 +22,11 @@ export default {
   ideasTitle: "What's next",
   ideasText: 'Feel free to report bugs or suggest improvements on',
   ideasLink: 'the issues page',
-  authorJob: 'Geomatics specialist living not far from the Toulouse Matabiau space center and KSP player.',
-  authorStory: 'Coming back to an old KSP game, I had trouble working out where I was with my Science collecting. And so this page was born...',
+  authorJob: 'A geomatics specialist by passion and by trade, I live not far from the Toulouse Matabiau Space Center. So it was only natural that I would have fun with KSP.',
+  authorStory: 'Coming back to an old game, I had trouble working out where I was with my Science collecting. And I wanted a practical, different view of one of my favorite games. And so this page was born...',
+  authorLicence: 'Under the Beerware license, the project files are',
+  authorLicenceLink: 'here',
+  refsTitle: 'Some useful references...',
 
   language: 'Language',
   sep: ', ',

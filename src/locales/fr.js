@@ -20,8 +20,11 @@ export default {
   ideasTitle: 'Évolution',
   ideasText: "N'hésitez pas à reporter des erreurs ou des suggestions d'évolution dans",
   ideasLink: 'la page concernée',
-  authorJob: 'Géomaticien vivant non loin du Centre spatial de Toulouse Matabiau et joueur de KSP.',
-  authorStory: "Me remettant à une ancienne partie de KSP, j'avais du mal à savoir où j'en étais dans mes récoltes de Science. Cette page est donc née...",
+  authorJob: "Géomaticien de passion et de métier, je vis non loin du Centre Spatial de Toulouse Matabiau. C'était donc évident que j'allais m'amuser avec KSP.",
+  authorStory: "Me remettant à une ancienne partie, j'avais du mal à savoir où j'en étais dans mes récoltes de Science. Et j'avais envie d'avoir une vue pratique et différente d'un de mes jeux préférés. Cette page est donc née...",
+  authorLicence: 'En licence Beerware, les fichiers du projet sont',
+  authorLicenceLink: 'ici',
+  refsTitle: 'Quelques références utiles...',
 
   language: 'Langue',
   sep: ', ',

@@ -20,8 +20,11 @@ export default {
   ideasTitle: 'Weiterentwicklung',
   ideasText: 'Melde gern Fehler oder Verbesserungsvorschläge auf',
   ideasLink: 'der zugehörigen Seite',
-  authorJob: 'Geomatiker, wohnhaft unweit des Raumfahrtzentrums Toulouse Matabiau, und KSP-Spieler.',
-  authorStory: 'Als ich ein altes KSP-Spiel wieder aufnahm, wusste ich kaum noch, wie weit ich beim Sammeln von Wissenschaft war. So entstand diese Seite...',
+  authorJob: 'Als Geomatiker aus Leidenschaft und von Beruf lebe ich unweit des Raumfahrtzentrums Toulouse Matabiau. Da war es klar, dass ich mit KSP meinen Spaß haben würde.',
+  authorStory: 'Als ich ein altes Spiel wieder aufnahm, wusste ich kaum noch, wie weit ich beim Sammeln von Wissenschaft war. Und ich wünschte mir eine praktische, andere Ansicht eines meiner Lieblingsspiele. So entstand diese Seite...',
+  authorLicence: 'Die Projektdateien stehen unter der Beerware-Lizenz und liegen',
+  authorLicenceLink: 'hier',
+  refsTitle: 'Einige nützliche Links...',
 
   language: 'Sprache',
   sep: ', ',

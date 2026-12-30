@@ -20,8 +20,11 @@ export default {
   ideasTitle: 'Evolución',
   ideasText: 'No dudes en comunicar errores o sugerencias de mejora en',
   ideasLink: 'la página correspondiente',
-  authorJob: 'Geomático que vive no lejos del Centro espacial de Toulouse Matabiau y jugador de KSP.',
-  authorStory: 'Al retomar una antigua partida de KSP, me costaba saber por dónde iba en mi recogida de Ciencia. Así nació esta página...',
+  authorJob: 'Geomático por pasión y de profesión, vivo no lejos del Centro Espacial de Toulouse Matabiau. Era evidente que iba a divertirme con KSP.',
+  authorStory: 'Al retomar una antigua partida, me costaba saber por dónde iba en mi recogida de Ciencia. Y me apetecía tener una vista práctica y diferente de uno de mis juegos preferidos. Así nació esta página...',
+  authorLicence: 'Con licencia Beerware, los archivos del proyecto están',
+  authorLicenceLink: 'aquí',
+  refsTitle: 'Algunas referencias útiles...',
 
   language: 'Idioma',
   sep: ', ',

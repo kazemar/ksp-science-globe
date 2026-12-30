@@ -166,3 +166,4 @@ python tools/build_maps.py kittopia-dumps
 
 La licence couvre le code de ce dépôt. Elle ne couvre pas les cartes et noms de biomes de `public/data/`, tirés de Kerbal Space Program,
 ni les bibliothèques installées par npm (Three.js sous MIT, police Barlow sous SIL OFL), qui gardent leur propre licence.
+Le logo Beerware (`src/images/beerware.svg`) est de [Kita59](https://commons.wikimedia.org/wiki/File:BeerWare_Logo.svg).

@@ -740,9 +740,13 @@ addEventListener('dragover', (e) => { e.preventDefault(); document.body.classLis
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); if (e.dataTransfer.files.length) readFiles([...e.dataTransfer.files]); });
 
-for (const button of document.querySelectorAll('[data-dialog]')) {
+for (const button of document.querySelectorAll('[data-dialog]')) button.addEventListener('click', () => {
   const dialog = $(button.dataset.dialog);
-  button.addEventListener('click', () => { dialog.showModal(); dialog.scrollTop = 0; });
+  button.closest('dialog')?.close(); // d'une fenêtre à l'autre
+  dialog.showModal();
+  dialog.scrollTop = 0;
+});
+for (const dialog of document.querySelectorAll('dialog')) {
   // Un clic hors du cadre ferme la fenêtre (le fond a la fenêtre elle-même pour cible).
   dialog.addEventListener('click', (e) => {
     const r = dialog.getBoundingClientRect();
