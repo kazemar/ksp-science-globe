@@ -10,7 +10,7 @@ npm install
 npm run dev
 ```
 
-Puis « Ouvrir ma sauvegarde » et choisir `Kerbal Space Program/saves/<partie>/persistent.sfs`.
+Puis « Open my save » (« Ouvrir ma sauvegarde » en français) et choisir `Kerbal Space Program/saves/<partie>/persistent.sfs`.
 
 ## Trois façons de suivre une partie
 
@@ -21,6 +21,11 @@ Puis « Ouvrir ma sauvegarde » et choisir `Kerbal Space Program/saves/<partie>/
 | Docker | automatique | marche même depuis `Program Files` |
 
 Le plugin du dossier `plugin/` (facultatif, non testé) écrit un export dans `Documents`, lisible par Chrome et Edge.
+
+## Langues
+
+L'interface s'ouvre en anglais. Le menu « Options » permet de choisir français, allemand, espagnol, arabe ou chinois simplifié ; le choix est conservé dans le navigateur.
+Les noms d'astres et de biomes restent ceux du jeu en anglais. Pour corriger une traduction, modifier `src/locales/<langue>.js`.
 
 ## Couleurs
 

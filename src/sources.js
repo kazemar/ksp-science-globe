@@ -57,6 +57,6 @@ export function followServer(onSaves) {
 }
 export async function serverSave(name) {
   const r = await fetch(`api/saves/${encodeURIComponent(name)}`);
-  if (!r.ok) throw new Error(`Lecture de « ${name} » impossible (${r.status}).`);
+  if (!r.ok) throw Object.assign(new Error(`Lecture de « ${name} » impossible (${r.status}).`), { key: 'errRead', params: { name, status: String(r.status) } });
   return r.text();
 }

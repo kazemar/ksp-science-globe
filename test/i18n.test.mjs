@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { DEFAULT_LANGUAGE, LANGUAGES, experimentName, language, pct, setLanguage, t, tallyParams } from '../src/i18n.js';
+import { DEFAULT_EXPERIMENTS, KSC, RECOVERY, SITUATIONS } from '../src/experiments.js';
+import { PALETTES } from '../src/palettes.js';
+import { LAYERS } from '../src/scansat.js';
+
+const en = LANGUAGES.find((l) => l.id === 'en').texts;
+const forms = (text) => (typeof text === 'string' ? [text] : Object.values(text));
+const values = (text) => new Set(forms(text).flatMap((x) => [...x.matchAll(/\{(\w+)\}/g)].map((m) => m[1])));
+// Valeurs toujours fournies ensemble : une langue peut prendre le nombre seul plutôt que le groupe accordé.
+const SAME = { readings: ['count'], points: ['n', 'left'], aboard: ['aboardCount'] };
+
+test("anglais par défaut, y compris pour une langue inconnue", () => {
+  assert.equal(DEFAULT_LANGUAGE, 'en');
+  assert.equal(setLanguage('xx').id, 'en');
+  assert.equal(language().id, 'en');
+});
+
+for (const { id, texts, locale } of LANGUAGES) {
+  test(`${id} : mêmes clés, mêmes valeurs et mêmes noms de fichiers que l'anglais`, () => {
+    assert.deepEqual(Object.keys(texts).sort(), Object.keys(en).sort());
+    for (const [key, text] of Object.entries(texts)) {
+      const allowed = new Set([...values(en[key])].flatMap((v) => [v, ...(SAME[v] ?? [])]));
+      for (const v of values(text)) assert.ok(allowed.has(v), `${key} : {${v}}`);
+      for (const f of forms(text)) assert.ok(f.trim() && f.split('`').length % 2 === 1, key);
+      if (typeof text === 'object') assert.ok(text.other, key);
+      assert.equal(forms(text)[0].split('`').length, forms(en[key])[0].split('`').length, key);
+    }
+    assert.ok(Intl.NumberFormat.supportedLocalesOf(locale).length);
+  });
+}
+
+test('chaque identifiant du catalogue et de la page a un nom', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const keys = [
+    ...DEFAULT_EXPERIMENTS.map((e) => (e.feature ? `roc.${e.feature}` : `exp.${e.id}`)), ...KSC.map((k) => `ksc.${k.name}`),
+    ...SITUATIONS.map((s) => `sit.${s.id}`), ...RECOVERY.map((r) => `recovery.${r.id}`),
+    ...LAYERS.map((l) => `layer.${l.bit}`), ...PALETTES.map((p) => `palette.${p.id}`),
+    ...[...html.matchAll(/data-i18n(?:-label)?="([^"]+)"/g)].map((m) => m[1]),
+  ];
+  for (const key of keys) assert.ok(key in en, key);
+});
+
+test('pluriels, nombres et synthèse selon la langue', () => {
+  const sum = { done: 1, total: 1234, ratio: 0.5, left: 1, aboard: 2 };
+  const text = (id) => { setLanguage(id); return t('bodySum', tallyParams(sum)); };
+  assert.equal(text('en'), '1 of 1,234 reports, or 50%. 1 point left.');
+  assert.match(text('fr'), /^1 sur 1\s234 relevés, soit 50\s%\. Reste 1 point\.$/);
+  for (const { id } of LANGUAGES) assert.doesNotMatch(text(id), /undefined|[{}]/);
+  setLanguage('ar');
+  assert.match(pct(12.5), /12[.,٫]5/); // chiffres latins
+  setLanguage('en');
+});
+
+test('expérience de mod : son propre nom, ou son identifiant', () => {
+  assert.equal(experimentName({ id: 'dmTest', label: 'Mon relevé' }), 'Mon relevé');
+  assert.equal(experimentName({ id: 'crewReport', label: 'x' }), 'Crew report');
+});

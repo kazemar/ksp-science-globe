@@ -1,0 +1,57 @@
+// Langue de l'interface : textes, pluriels, nombres et heures. Aucune dépendance au DOM.
+import en from './locales/en.js';
+import fr from './locales/fr.js';
+import de from './locales/de.js';
+import es from './locales/es.js';
+import ar from './locales/ar.js';
+import zh from './locales/zh.js';
+
+export const DEFAULT_LANGUAGE = 'en';
+// `locale` règle nombres, heures et pluriels. Chiffres latins en arabe, comme dans le jeu et ses fichiers.
+export const LANGUAGES = [
+  { id: 'en', name: 'English', locale: 'en-US', texts: en },
+  { id: 'fr', name: 'Français', locale: 'fr-FR', texts: fr },
+  { id: 'de', name: 'Deutsch', locale: 'de-DE', texts: de },
+  { id: 'es', name: 'Español', locale: 'es-ES', texts: es },
+  { id: 'ar', name: 'العربية', locale: 'ar-u-nu-latn', texts: ar, rtl: true },
+  { id: 'zh', name: '中文（简体）', locale: 'zh-CN', texts: zh },
+];
+
+let current, numbers, percents, plurals;
+export function setLanguage(id) {
+  current = LANGUAGES.find((l) => l.id === id) ?? LANGUAGES.find((l) => l.id === DEFAULT_LANGUAGE);
+  numbers = new Intl.NumberFormat(current.locale, { maximumFractionDigits: 1 });
+  percents = new Intl.NumberFormat(current.locale, { style: 'percent', maximumFractionDigits: 1 });
+  plurals = new Intl.PluralRules(current.locale);
+  return current;
+}
+setLanguage(DEFAULT_LANGUAGE);
+
+export const language = () => current;
+export const num = (n) => numbers.format(n);
+/** Pourcentage déjà sur 100. */
+export const pct = (n) => percents.format(n / 100);
+export const time = (d) => new Date(d).toLocaleTimeString(current.locale, { hour: '2-digit', minute: '2-digit' });
+
+/** Texte dans la langue courante, sinon en anglais. `{x}` est remplacé par params.x ; un texte décliné
+ *  ({ one, other… }) est choisi d'après params.n. */
+export function t(key, params = {}) {
+  let text = current.texts[key] ?? en[key] ?? key;
+  if (typeof text === 'object') text = text[plurals.select(params.n)] ?? text.other;
+  return text.replace(/\{(\w+)\}/g, (_, k) => (typeof params[k] === 'number' ? num(params[k]) : params[k]));
+}
+
+/** Nom d'une expérience : le nôtre si elle est connue, sinon celui fourni par le mod. */
+export function experimentName(exp) {
+  const key = exp.feature ? `roc.${exp.feature}` : `exp.${exp.id}`;
+  return key in en ? t(key) : exp.label ?? exp.id;
+}
+
+/** Valeurs d'un total pour les phrases de synthèse : nombres seuls et groupes déjà accordés, chaque langue prend ce qui lui convient. */
+export const tallyParams = (x) => ({
+  done: x.done, count: x.total, readings: t('readings', { n: x.total }), percent: pct(Math.floor(x.ratio * 100)),
+  left: Math.round(x.left), points: t('points', { n: Math.round(x.left) }),
+  aboardCount: x.aboard, aboard: t('readings', { n: x.aboard }),
+});
+/** Nombre de points, seul et accordé. */
+export const pointsParams = (n) => ({ n, points: t('points', { n }) });

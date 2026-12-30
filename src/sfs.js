@@ -34,6 +34,9 @@ export function scan(text, wanted, onClose) {
   }
 }
 
+/** Erreur à montrer : `key` est la clé du texte traduit, le message français sert aux journaux et aux tests. */
+const failure = (key, message) => Object.assign(new Error(message), { key });
+
 const num = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0);
 
 /** Sauvegarde .sfs vers { title, subjects: Map(id vers {sci, cap, mult}), aboard: Map(id vers [vaisseaux]),
@@ -68,12 +71,12 @@ export function parseSave(text) {
     } else if (name === 'Body') {
       if (v.Name && v.Map && stack.some((n) => n.values.name === 'SCANcontroller')) coverage.set(v.Name, v.Map);
     } else if (name === 'ScienceData' && v.subjectID) {
-      const vessel = stack.find((n) => n.name === 'VESSEL')?.values.name || 'vaisseau';
+      const vessel = stack.find((n) => n.name === 'VESSEL')?.values.name || '';
       if (!aboard.has(v.subjectID)) aboard.set(v.subjectID, new Set());
       aboard.get(v.subjectID).add(vessel);
     }
   });
-  if (!isSave) throw new Error("Ce fichier n'est pas une sauvegarde KSP (nœud GAME absent).");
+  if (!isSave) throw failure('errNotSave', "Ce fichier n'est pas une sauvegarde KSP (nœud GAME absent).");
   return { title, subjects, aboard: new Map([...aboard].map(([k, s]) => [k, [...s]])), coverage, version, installed: detect() };
 
   /** true = présent, false = absent, clé manquante = la sauvegarde ne permet pas de savoir. */
@@ -90,7 +93,7 @@ export function parseSave(text) {
 /** Export du plugin (voir plugin/README.md) */
 export function parseExport(text) {
   const data = JSON.parse(text);
-  if (data.format !== 'ksp-science-export') throw new Error("Ce JSON n'est pas un export du plugin KspScienceExport.");
+  if (data.format !== 'ksp-science-export') throw failure('errNotExport', "Ce JSON n'est pas un export du plugin KspScienceExport.");
   return {
     title: String(data.save ?? ''),
     subjects: new Map(data.subjects.map((s) => [String(s.id), { sci: num(s.sci), cap: num(s.cap), mult: num(s.mult) }])),
@@ -132,20 +135,25 @@ export function parseScienceDefs(text) {
     const origin = stack.find((n) => n.name === 'UrlConfig')?.values.parentUrl;
     list.push({ ...fromDefinition(v), ...(origin && { mod: modFromPath(origin) }) });
   });
-  if (!list.length) throw new Error('Aucune expérience trouvée dans ce fichier.');
+  if (!list.length) throw failure('errNoExperiment', 'Aucune expérience trouvée dans ce fichier.');
   return list;
 }
 
-/** Fichiers de traduction (Localization) : clé vers texte, en français de préférence. */
+// Langues de KSP vers les nôtres. L'arabe n'existe pas dans le jeu : ses noms de mods restent en anglais.
+const GAME_LANGUAGES = { 'en-us': 'en', 'fr-fr': 'fr', 'de-de': 'de', 'es-es': 'es', 'es-mx': 'es', 'zh-cn': 'zh' };
+
+/** Fichiers de traduction (Localization) : clé vers { langue: texte }. */
 export function parseNames(text, keys = null) {
-  const names = {}, fallback = {};
-  scan(text, new Set(['fr-fr', 'en-us']), (language, values) => {
+  const names = {};
+  scan(text, new Set(Object.keys(GAME_LANGUAGES)), (language, values) => {
     for (const [key, value] of Object.entries(values)) {
       if (keys && !keys.has(key)) continue;
-      (language === 'fr-fr' ? names : fallback)[key] = value.replace(/<<.*?>>/g, '').trim();
+      const entry = (names[key] ??= {}), lang = GAME_LANGUAGES[language];
+      if (language === 'es-mx' && entry.es) continue; // l'espagnol d'Espagne l'emporte
+      entry[lang] = value.replace(/<<.*?>>/g, '').trim();
     }
   });
-  return { ...fallback, ...names };
+  return names;
 }
 
 /** Reconnaît le type de fichier d'après son contenu */

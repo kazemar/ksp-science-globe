@@ -48,7 +48,7 @@ ${full ? extras : `\tSCENARIO\n\t{\n\t\tname = DeployedScience\n\t}`}
 \t{
 \t\tVESSEL
 \t\t{
-\t\t\tname = Sonde Ike 2
+\t\t\tname = Ike Probe 2
 \t\t\tPART
 \t\t\t{
 \t\t\t\tMODULE

@@ -7665,7 +7665,7 @@ GAME
 	{
 		VESSEL
 		{
-			name = Sonde Ike 2
+			name = Ike Probe 2
 			PART
 			{
 				MODULE

@@ -2,6 +2,7 @@
 import { BREAKING_GROUND, DEFAULT_EXPERIMENTS, KSC, RECOVERY, SCANSAT, SITUATIONS, rocBody } from './experiments.js';
 import { LAYERS, coveragePercent, decodeCoverage, readyPoints } from './scansat.js';
 
+// Identifiant conservé dans les choix enregistrés ; le nom affiché vient de src/locales/.
 export const OTHER_MODS = 'Autres mods';
 
 /** « Northern Basin », « NorthernBasin » et « northernbasin » désignent le même biome. */
@@ -10,8 +11,8 @@ export const DONE = 0.95; // KSP n'atteint le plafond qu'asymptotiquement
 
 const SURFACE_LESS = new Set(['Sun', 'Jool']);
 
-/** Remplace les valeurs par défaut par les définitions du jeu et des mods. `names` traduit les clés #autoLOC. */
-export function mergeDefinitions(definitions = [], names = {}) {
+/** Remplace les valeurs par défaut par les définitions du jeu et des mods. `names` traduit les clés #autoLOC dans la langue `lang`. */
+export function mergeDefinitions(definitions = [], names = {}, lang = 'en') {
   const map = new Map(DEFAULT_EXPERIMENTS.map((e) => [e.id, e]));
   for (const d of definitions) {
     const old = map.get(d.id);
@@ -20,8 +21,8 @@ export function mergeDefinitions(definitions = [], names = {}) {
     // Masque nul : le mod choisit lui-même la situation. Sans règle connue, seuls les relevés
     // présents dans la sauvegarde peuvent être montrés (voir buildState).
     const own = !d.sit;
-    if (own && !old) { map.set(d.id, { ...d, label: labelOf(d, names), mod: d.mod ?? OTHER_MODS, dynamic: true }); continue; }
-    const e = { ...old, ...d, label: old?.label || labelOf(d, names), mod: old ? old.mod : 'mod' in d ? d.mod : OTHER_MODS, defined: true };
+    if (own && !old) { map.set(d.id, { ...d, label: labelOf(d, names, lang), mod: d.mod ?? OTHER_MODS, dynamic: true }); continue; }
+    const e = { ...old, ...d, label: labelOf(d, names, lang), mod: old ? old.mod : 'mod' in d ? d.mod : OTHER_MODS, defined: true };
     if (own) Object.assign(e, { sit: old.sit, biome: old.biome });
     // evaScience : le fichier annonce 63 mais le kit ne sert que posé ou dans l'espace.
     if (d.id === 'evaScience') e.sit = 49;
@@ -35,8 +36,10 @@ export function mergeDefinitions(definitions = [], names = {}) {
 }
 
 /** Nom lisible : titre, traduction, ou identifiant découpé (« dmImagingPlatform » devient « Dm Imaging Platform »). */
-export function labelOf(d, names = {}) {
-  const text = d.label || names[d.titleKey];
+export function labelOf(d, names = {}, lang = 'en') {
+  const known = names[d.titleKey];
+  // Texte simple : enregistré par une version précédente, qui ne gardait qu'une langue.
+  const text = d.label || (typeof known === 'object' ? known[lang] ?? known.en ?? Object.values(known)[0] : known);
   if (text) return text;
   const words = d.id.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
   return words[0].toUpperCase() + words.slice(1);
@@ -81,7 +84,7 @@ export function bodySubjects(body, experiments) {
   return [...list, ...recoveries(body)];
 }
 
-const RETURN = { id: 'recovery', label: 'Retour de mission', recovery: true };
+const RETURN = { id: 'recovery', recovery: true };
 function recoveries(body) {
   const home = body.name === 'Kerbin';
   return RECOVERY.filter((r) => (home ? !['FlewBy', 'Surfaced'].includes(r.id) : r.id !== 'Flew'))
@@ -174,7 +177,7 @@ function fromSave(key, id, body, byId) {
   const sit = SITUATIONS.find((s) => tail.slice(body.name.length).startsWith(s.id));
   if (!sit) return null;
   const suffix = tail.slice(body.name.length + sit.id.length);
-  const same = (x) => norm(x.name) === suffix || norm(x.display) === suffix;
+  const same = (x) => norm(x.name) === suffix || (x.display && norm(x.display) === suffix);
   const biome = suffix ? body.biomes.find(same) : null;
   const ksc = suffix && !biome && body.name === 'Kerbin' ? KSC.find(same) : null;
   if (suffix && !biome && !ksc) return null;

@@ -49,7 +49,7 @@ h1 { font: 700 clamp(36px, 4.4vw, 60px)/1 var(--title); margin: 0; }
 #bodies button span { color: var(--mist); font-size: 13px; }
 #bodies button[aria-current=true] { border-color: var(--eva); }
 #bodies button.moon { width: 58px; }
-#bodies .planet:not(:first-child) { margin-left: 10px; }
+#bodies .planet:not(:first-child) { margin-inline-start: 10px; }
 
 .sheet { background: var(--paper); overflow-y: auto; }
 .source { padding: 16px 22px; background: #e4eae4; }
@@ -78,9 +78,9 @@ h3 { font: 600 21px/1.2 var(--title); margin: 28px 0 8px; }
 .meta { color: var(--soft); margin: 0 0 14px; }
 .back { margin-bottom: 14px; }
 .grid { width: 100%; border-collapse: collapse; }
-.grid th { font-weight: 400; text-align: left; font-size: 15px; line-height: 1.2; padding: 4px 6px 4px 0; }
+.grid th { font-weight: 400; text-align: start; font-size: 15px; line-height: 1.2; padding-block: 4px; padding-inline: 0 6px; }
 .grid thead th { font-size: 13px; color: var(--soft); text-align: center; vertical-align: bottom; width: 48px; padding: 0 2px 6px; line-height: 1.1; }
-.grid thead th:first-child { width: auto; text-align: left; }
+.grid thead th:first-child { width: auto; text-align: start; }
 .grid tr { border-bottom: 1px solid var(--line); }
 .grid td { padding: 3px; text-align: center; height: 42px; }
 .cell { --fill: 0%; width: 36px; height: 36px; border: 1.5px solid #8b9c9b; border-radius: 4px; padding: 0; font-size: 13px; background: linear-gradient(0deg, var(--part) var(--fill), #fff var(--fill)); position: relative; display: inline-grid; place-items: center; vertical-align: middle; }
@@ -94,16 +94,16 @@ h3 { font: 600 21px/1.2 var(--title); margin: 28px 0 8px; }
 .key .cell { width: 20px; height: 20px; }
 .key .cell.done::before { width: 5px; height: 9px; }
 .rows { list-style: none; margin: 0; padding: 0; }
-.rows button { width: 100%; display: grid; grid-template-columns: 14px minmax(0, 1fr) 90px 64px; gap: 10px; align-items: center; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 8px 0; min-height: 44px; }
+.rows button { width: 100%; display: grid; grid-template-columns: 14px minmax(0, 1fr) 90px 64px; gap: 10px; align-items: center; text-align: start; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 8px 0; min-height: 44px; }
 .rows button:hover { background: #e8ede7; }
 .rows i { width: 14px; height: 14px; border: 1px solid #0003; }
 .rows .bar { height: 8px; background: #dcd9c8; }
 .rows .bar b { display: block; height: 100%; background: var(--done); }
-.rows .n { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+.rows .n { text-align: end; font-variant-numeric: tabular-nums; font-size: 14px; }
 .list { padding: 0; margin: 0; list-style: none; }
 .list li { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); padding: 3px 0; min-height: 42px; }
 .list .what { flex: 1; }
-.list .points { font-size: 14px; color: var(--soft); text-align: right; }
+.list .points { font-size: 14px; color: var(--soft); text-align: end; }
 .scan { display: block; height: 6px; margin-top: 4px; background: #dcd9c8; }
 .scan b { display: block; height: 100%; background: #3a7f9a; }
 .ready { background: #fde3c8; padding: 10px 12px; border-radius: 4px; margin: 0 0 10px; font-size: 15px; }

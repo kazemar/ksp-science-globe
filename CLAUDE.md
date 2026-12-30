@@ -1,6 +1,6 @@
 # Relevés de science KSP
 
-Application web statique (Vite, Three.js, JavaScript sans framework) qui montre l'avancement de la science de KSP 1.12.5 sur des globes. Interface en français.
+Application web statique (Vite, Three.js, JavaScript sans framework) qui montre l'avancement de la science de KSP 1.12.5 sur des globes. Interface en six langues : anglais (par défaut), français, allemand, espagnol, arabe, chinois.
 
 ## Commandes
 
@@ -15,6 +15,7 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - `src/scansat.js` : décodage de la couverture SCANsat, seuils de science
 - `src/model.js` : relevés possibles, croisement avec la sauvegarde, totaux
 - `src/palettes.js` : jeux de couleurs et motifs de la vue Avancement (motifs dessinés deux fois : shader de `globe.js` et `hasInk` pour les vignettes, à garder identiques)
+- `src/i18n.js` et `src/locales/*.js` : textes de l'interface, une clé par texte, `en.js` fait référence
 - `src/globe.js` : rendu ; `src/sources.js` : accès aux fichiers et au serveur ; `src/main.js` : interface
 - `sfs.js` et `model.js` ne touchent pas au DOM : toute règle de jeu y va, avec un test
 
@@ -33,12 +34,16 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - `recovery@<astre><étape>` : pour Kerbin, les valeurs de Orbited et SubOrbited sont inversées par rapport aux autres astres.
 - `applyScienceScale = false` (Breaking Ground) : le plafond reste multiplié par le coefficient de l'astre d'après les commentaires du fichier ; à confirmer sur un premier relevé réel.
 - Un plafond n'est jamais tout à fait atteint : un relevé est « fait » à 95 %.
+- Arabe : page en `dir=rtl`. Dans le CSS, utiliser `start`/`end` et `margin-inline`, pas gauche/droite. Le globe reste en coordonnées physiques.
+- `OTHER_MODS` (« Autres mods ») est un identifiant enregistré dans le navigateur : ne pas le traduire, passer par `modName`.
 - Chrome refuse les fichiers sous `Program Files` avec `showOpenFilePicker`, pas avec le glisser-déposer.
 
 ## Règles
 
 - La sauvegarde ne quitte jamais l'appareil : aucun envoi, aucune mesure d'audience.
 - Le jeu et ses fichiers sont en lecture seule.
+- Aucun texte affiché en dur : clé dans les six fichiers de `src/locales/`, puis `t()` ou `data-i18n`. Une erreur montrée porte une `key`.
+- Les noms d'astres et de biomes restent ceux du jeu en anglais, dans toutes les langues.
 - Texte issu d'une sauvegarde : `textContent`, jamais `innerHTML`.
 - Avant d'utiliser une API de bibliothèque ou de changer de version, vérifier la documentation à jour (Context7).
 

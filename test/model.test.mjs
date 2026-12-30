@@ -119,7 +119,7 @@ test('SCANsat : son ScienceDefs.cfg au masque nul garde la bonne situation', () 
 test('mod inconnu : le cache de ModuleManager donne origine, nom et grille', () => {
   const r = parseAny('patchedNodeCount = 1\nUrlConfig\n{\n\tparentUrl = MonMod/Resources/Science.cfg\n\tEXPERIMENT_DEFINITION\n\t{\n\t\tid = dmTest\n\t\ttitle = #autoLOC_X\n\t\tscienceCap = 10\n\t\tsituationMask = 17\n\t\tbiomeMask = 1\n\t}\n}\nUrlConfig\n{\n\tparentUrl = MonMod/fr.cfg\n\tLocalization\n\t{\n\t\tfr-fr\n\t\t{\n\t\t\t#autoLOC_X = Mon relevé\n\t\t\t#autoLOC_Y = Autre\n\t\t}\n\t}\n}');
   assert.equal(r.complete, true);
-  assert.deepEqual(r.names, { '#autoLOC_X': 'Mon relevé' });
+  assert.deepEqual(r.names, { '#autoLOC_X': { fr: 'Mon relevé' } });
   const st = buildState(bodies, { experiments: mergeDefinitions(r.experiments, r.names) });
   const list = st.subjects.get('Mun').filter((s) => s.exp.mod === 'MonMod');
   assert.equal(list.length, 17 + 1);
@@ -141,8 +141,12 @@ test('récupérations : plafonds de Kerbin inversés', () => {
   assert.deepEqual(caps('Mun'), { FlewBy: 14.4, SubOrbited: 24, Orbited: 19.2, Surfaced: 36 });
 });
 
-test('fichier de traduction, français prioritaire', () => {
-  assert.deepEqual(parseNames('Localization\n{\n\ten-us\n\t{\n\t\t#a = Hello\n\t\t#b = Only\n\t}\n\tfr-fr\n\t{\n\t\t#a = Bonjour\n\t}\n}'), { '#a': 'Bonjour', '#b': 'Only' });
+test('fichier de traduction : toutes les langues gardées, repli sur anglais', () => {
+  const names = { '#a': { en: 'Hello', fr: 'Bonjour' }, '#b': { en: 'Only' } };
+  assert.deepEqual(parseNames('Localization\n{\n\ten-us\n\t{\n\t\t#a = Hello\n\t\t#b = Only\n\t}\n\tfr-fr\n\t{\n\t\t#a = Bonjour\n\t}\n}'), names);
+  const label = (titleKey, lang, from = names) => mergeDefinitions([{ id: 'x', titleKey, sit: 1 }], from, lang).at(-1).label;
+  assert.deepEqual([label('#a', 'fr'), label('#a', 'ar'), label('#b', 'fr')], ['Bonjour', 'Hello', 'Only']);
+  assert.equal(label('#a', 'de', { '#a': 'Ancien' }), 'Ancien'); // format des versions précédentes
 });
 
 test('jeux de couleurs : tranches de luminosité bien séparées, repli si inconnu', () => {
