@@ -48,6 +48,10 @@ Le choix vaut pour la page comme pour les exports.
 
 Au-dessus des colonnes du tableau, un bouton radio choisit ce que montre la vue « Avancement » : tout, posé, vol bas, vol haut, espace bas ou espace haut. Il est grisé dans les autres vues. Le globe, les vignettes, leurs pourcentages et l'export PDF suivent ; un tiret signale un astre sans cette couche (pas de vol sans atmosphère). Les relevés amerris ne comptent que dans « Tout ».
 
+## Légende des biomes
+
+Quand la carte est colorée par biome, une légende repliable donne le nom de chaque couleur. Elle ne cite que les biomes visibles sur la carte. Dans l'export PDF, les couleurs figurent dans le tableau « Relevés par biome ».
+
 ## Vue SCANsat
 
 Son menu regroupe les couches de SCANsat : altimétrie, visuel, biomes, ressources et anomalies. Pour les deux dernières, seule la couverture est montrée. L'altimétrie et le visuel fonctionnent sur le globe et dans l'export PDF. En altimétrie, la bulle donne l'altitude sous le pointeur.

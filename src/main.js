@@ -317,6 +317,26 @@ function drawBorders() {
   highlight();
 }
 
+/** Légende des biomes : seulement ceux que la carte montre, donc aucun nom de zone voilée. */
+let listed = null;
+function renderBiomeLegend() {
+  const b = body(), map = maps[b.name];
+  $('biome-legend').hidden = picture() !== 'biomes' || !b.biomes.length || !map;
+  if ($('biome-legend').hidden) return;
+  const now = [b.name, veilBit(b), store.save];
+  if (!listed?.every((x, i) => x === now[i])) {
+    listed = now;
+    const seen = new Set(), covered = visible(b);
+    for (let i = 0; i < map.data.length; i++) {
+      if (seen.has(map.data[i])) continue;
+      const x = i % map.width, y = Math.floor(i / map.width);
+      if (!covered || covered(((x + 0.5) / map.width) * 360 - 180, 90 - ((y + 0.5) / map.height) * 180)) seen.add(map.data[i]);
+    }
+    $('biome-list').replaceChildren(...b.biomes.filter((_, i) => seen.has(i)).map((x) => swatchStep(x.display, x.color)));
+  }
+  $('biome-legend').hidden = !$('biome-list').children.length;
+}
+
 function select(target) {
   biome = target;
   highlight();
@@ -386,6 +406,7 @@ function render() {
   drawBorders();
   renderCoverage(b, cover);
   renderRamp();
+  renderBiomeLegend();
   $('pdf-current').textContent = `${b.display} · ${viewName(mode)}`;
   for (const m of MODES) $(`mode-${m}`).setAttribute('aria-pressed', mode === m);
   for (const button of $('bodies').children) {
@@ -896,6 +917,7 @@ $('guest-adopt').addEventListener('click', () => {
 });
 
 // ---- Démarrage ----
+$('biome-legend').open = matchMedia('(min-width: 901px)').matches; // repliée sur petit écran, où elle couvrirait le globe
 $('layer').value = layer;
 refresh();
 $('bodies').append(...bodies.map((b) => {
