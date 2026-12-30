@@ -1,0 +1,11 @@
+services:
+  globe:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"   # visible depuis cet ordinateur seulement
+    volumes:
+      - type: bind
+        source: ${KSP_SAVES:?Indique le dossier saves de KSP dans .env}
+        target: /saves
+        read_only: true
+    restart: unless-stopped

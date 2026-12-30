@@ -1,0 +1,188 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseAny, parseNames, parseSave, parseScienceDefs } from '../src/sfs.js';
+import { decodeCoverage, isCovered, coveragePercent, readyPoints } from '../src/scansat.js';
+import { CLASSES, PALETTES, classColor, classOf, paletteById } from '../src/palettes.js';
+import { encodeCoverage } from '../tools/scansat_encode.mjs';
+import { bodySubjects, buildState, mergeDefinitions, tally } from '../src/model.js';
+
+const bodies = JSON.parse(readFileSync(new URL('../public/data/bodies.json', import.meta.url)));
+const body = (n) => bodies.find((b) => b.name === n);
+const save = (science, vessel = '') => `GAME\n{\n\tTitle = Test (CAREER)\n\tSCENARIO\n\t{\n${science}\n\t}\n${vessel}\n}`;
+const sci = (id, got, cap, sbv) => `\t\tScience\n\t\t{\n\t\t\tid = ${id}\n\t\t\tsbv = ${sbv}\n\t\t\tsci = ${got}\n\t\t\tcap = ${cap}\n\t\t}`;
+
+test('lit les relevés, le titre et la science à bord, y compris en CRLF', () => {
+  const text = save(sci('evaReport@KerbinInSpaceLowWater', 8, 8, 1),
+    '\tVESSEL\n\t{\n\t\tname = Test 1\n\t\tPART\n\t\t{\n\t\t\tScienceData\n\t\t\t{\n\t\t\t\tsubjectID = crewReport@MunInSpaceLow\n\t\t\t}\n\t\t}\n\t}').replace(/\n/g, '\r\n');
+  const s = parseSave(text);
+  assert.equal(s.title, 'Test');
+  assert.deepEqual(s.subjects.get('evaReport@KerbinInSpaceLowWater'), { sci: 8, cap: 8, mult: 1 });
+  assert.deepEqual(s.aboard.get('crewReport@MunInSpaceLow'), ['Test 1']);
+});
+
+test('refuse un fichier étranger', () => assert.throws(() => parseAny('bonjour'), /sauvegarde KSP/));
+
+test('nom interne ou nom affiché : même biome (Duna, Northern / Northeast Basin)', () => {
+  for (const biome of ['NorthernBasin', 'NortheastBasin']) {
+    const st = buildState(bodies, { save: parseSave(save(sci(`surfaceSample@DunaSrfLanded${biome}`, 320, 320, 8))) });
+    assert.equal(st.subjects.get('Duna').filter((s) => s.done).length, 1);
+    assert.equal(st.extra.length, 0);
+  }
+});
+
+test('plafonds : échantillon sur Mun = 160, analyse atmosphérique absente sans atmosphère', () => {
+  const mun = bodySubjects(body('Mun'), mergeDefinitions());
+  assert.equal(mun.find((s) => s.id === 'surfaceSample@MunSrfLandedMidlands').cap, 160);
+  assert.ok(!mun.some((s) => s.exp.id === 'atmosphereAnalysis' || s.sit.startsWith('Flying')));
+});
+
+test('aucun relevé de surface sur Kerbol et Jool, biomes fantômes de Eve exclus', () => {
+  for (const n of ['Sun', 'Jool']) assert.ok(!bodySubjects(body(n), mergeDefinitions()).some((s) => s.sit.startsWith('Srf')));
+  assert.ok(!bodySubjects(body('Eve'), mergeDefinitions()).some((s) => s.biome === 'Craters'));
+});
+
+test('KSC : relevé rattaché au bon mini-biome, relevés inconnus conservés', () => {
+  const st = buildState(bodies, { save: parseSave(save(sci('crewReport@KerbinSrfLandedR&D', 1.5, 1.5, 0.3) + '\n' + sci('asteroidSample@MunInSpaceLow_X', 5, 5, 1))) });
+  assert.equal(st.subjects.get('Kerbin').find((s) => s.done).biome, 'R&D');
+  assert.deepEqual(st.extra.map((s) => s.id), ['asteroidSample@MunInSpaceLow_X']);
+});
+
+test('relevé partiel, case cochée à la main', () => {
+  const id = 'mysteryGoo@MunSrfLandedPoles';
+  const s = parseSave(save(sci(id, 26, 52, 4)));
+  const find = (st) => st.subjects.get('Mun').find((x) => x.id === id);
+  assert.equal(find(buildState(bodies, { save: s })).ratio, 0.5);
+  assert.equal(find(buildState(bodies, { save: s, manual: { [id]: 1 } })).done, true);
+});
+
+test('ScienceDefs.cfg remplace masques et plafonds', () => {
+  const defs = parseScienceDefs('EXPERIMENT_DEFINITION\n{\n\tid = magnetometer\n\ttitle = #autoLOC_1\n\tscienceCap = 7\n\tsituationMask = 48\n\tbiomeMask = 16\n\tRESULTS\n\t{\n\t\tdefault = #autoLOC_2\n\t}\n}');
+  const list = bodySubjects(body('Mun'), mergeDefinitions(defs)).filter((s) => s.exp.id === 'magnetometer');
+  assert.equal(list.length, 17 + 1);
+  assert.equal(list.at(-1).cap, 14);
+});
+
+test("export du plugin", () => {
+  const r = parseAny('{"format":"ksp-science-export","save":"x","subjects":[{"id":"crewReport@MunInSpaceLow","sci":15,"cap":15,"mult":3}]}');
+  assert.equal(r.subjects.size, 1);
+});
+
+test("sauvegardes d'exemple entièrement reconnues", () => {
+  for (const [file, mods] of [['example', []], ['example-full', ['Breaking Ground', 'SCANsat']]]) {
+  const ex = parseSave(readFileSync(new URL(`../public/data/${file}.txt`, import.meta.url), 'utf8'));
+  const st = buildState(bodies, { save: ex });
+  assert.equal(st.extra.length, 0);
+  assert.deepEqual(st.mods, mods);
+  assert.ok(tally(st.subjects.get('Minmus')).ratio > 0.3);
+  }
+});
+
+const NONE = Array(360 * 180).fill(0);
+const scanSave = (map, extra = '') => parseSave(save(extra, `\tSCENARIO\n\t{\n\t\tname = SCANcontroller\n\t\tProgress\n\t\t{\n\t\t\tBody\n\t\t\t{\n\t\t\t\tName = Mun\n\t\t\t\tMap = ${map}\n\t\t\t}\n\t\t}\n\t}`));
+
+test('SCANsat : aller-retour de la carte, orientation et ancien format', () => {
+  const cells = NONE.map((_, i) => (Math.floor(i / 180) === 10 && i % 180 > 90 ? 9 : 0)); // lon -170, hémisphère nord
+  for (const step of [2, 4]) {
+    const got = decodeCoverage(encodeCoverage(cells, step));
+    assert.deepEqual([...got], cells);
+    assert.ok(isCovered(got, 8, -169.5, 45));
+    assert.ok(!isCovered(got, 8, -169.5, -45) && !isCovered(got, 8, 10, 45) && !isCovered(got, 2, -169.5, 45));
+  }
+  assert.throws(() => decodeCoverage('AAAA'), /illisible/);
+  assert.equal(Math.round(coveragePercent(Uint16Array.from(NONE, () => 1), 1)), 100);
+});
+
+test('SCANsat : seuils de 30 % et 97,5 %', () => {
+  assert.deepEqual([29, 50, 98].map((p) => readyPoints(p, 20, 0)), [0, 10, 20]);
+  assert.equal(readyPoints(98, 20, 20), 0);
+});
+
+test('SCANsat : absent sans le mod, points prêts avec sa carte, plafond moitié sur Jool', () => {
+  const scan = (st, b) => st.subjects.get(b).filter((s) => s.exp.mod === 'SCANsat');
+  assert.equal(scan(buildState(bodies), 'Mun').length, 0);
+  const st = buildState(bodies, { save: scanSave(encodeCoverage(NONE.map(() => 8))) });
+  assert.equal(scan(st, 'Mun').length, 5);
+  assert.deepEqual(scan(st, 'Mun').map((s) => s.ready), [0, 0, 30, 0, 0]);
+  assert.equal(scan(st, 'Jool')[0].cap, 30);
+  assert.equal(scan(buildState(bodies, { save: scanSave('abîmé') }), 'Mun').length, 5);
+});
+
+test('SCANsat : son ScienceDefs.cfg au masque nul garde la bonne situation', () => {
+  const defs = parseScienceDefs('EXPERIMENT_DEFINITION\n{\n\tid = SCANsatVisual\n\tscienceCap = 12\n\tsituationMask = 0\n\tbiomeMask = 0\n}');
+  const st = buildState(bodies, { experiments: mergeDefinitions(defs) });
+  const list = st.subjects.get('Mun').filter((s) => s.exp.mod === 'SCANsat');
+  assert.equal(list.length, 5); // une définition suffit à prouver que le mod est là
+  assert.equal(list.find((s) => s.exp.id === 'SCANsatVisual').id, 'SCANsatVisual@MunInSpaceHigh');
+});
+
+test('mod inconnu : le cache de ModuleManager donne origine, nom et grille', () => {
+  const r = parseAny('patchedNodeCount = 1\nUrlConfig\n{\n\tparentUrl = MonMod/Resources/Science.cfg\n\tEXPERIMENT_DEFINITION\n\t{\n\t\tid = dmTest\n\t\ttitle = #autoLOC_X\n\t\tscienceCap = 10\n\t\tsituationMask = 17\n\t\tbiomeMask = 1\n\t}\n}\nUrlConfig\n{\n\tparentUrl = MonMod/fr.cfg\n\tLocalization\n\t{\n\t\tfr-fr\n\t\t{\n\t\t\t#autoLOC_X = Mon relevé\n\t\t\t#autoLOC_Y = Autre\n\t\t}\n\t}\n}');
+  assert.equal(r.complete, true);
+  assert.deepEqual(r.names, { '#autoLOC_X': 'Mon relevé' });
+  const st = buildState(bodies, { experiments: mergeDefinitions(r.experiments, r.names) });
+  const list = st.subjects.get('Mun').filter((s) => s.exp.mod === 'MonMod');
+  assert.equal(list.length, 17 + 1);
+  assert.equal(list[0].exp.label, 'Mon relevé');
+  assert.ok(st.mods.includes('MonMod'));
+  assert.equal(buildState(bodies, { experiments: mergeDefinitions(r.experiments), choices: { MonMod: false } }).subjects.get('Mun').some((s) => s.exp.id === 'dmTest'), false);
+});
+
+test('mod inconnu sans définitions : le relevé de la sauvegarde est placé dans son biome', () => {
+  const st = buildState(bodies, { save: parseSave(save(sci('modScan@MunSrfLandedNorthernBasin', 20, 20, 4))) });
+  const s = st.subjects.get('Mun').find((x) => x.exp.id === 'modScan');
+  assert.deepEqual([s.biome, s.exp.mod, s.exp.label, s.done], ['Northern Basin', 'Autres mods', 'Mod Scan', true]);
+  assert.equal(st.extra.length, 0);
+});
+
+test('récupérations : plafonds de Kerbin inversés', () => {
+  const caps = (b) => Object.fromEntries(buildState(bodies).subjects.get(b).filter((s) => s.exp.recovery).map((s) => [s.sit, Math.round(s.cap * 10) / 10]));
+  assert.deepEqual(caps('Kerbin'), { Flew: 6, SubOrbited: 9.6, Orbited: 12 });
+  assert.deepEqual(caps('Mun'), { FlewBy: 14.4, SubOrbited: 24, Orbited: 19.2, Surfaced: 36 });
+});
+
+test('fichier de traduction, français prioritaire', () => {
+  assert.deepEqual(parseNames('Localization\n{\n\ten-us\n\t{\n\t\t#a = Hello\n\t\t#b = Only\n\t}\n\tfr-fr\n\t{\n\t\t#a = Bonjour\n\t}\n}'), { '#a': 'Bonjour', '#b': 'Only' });
+});
+
+test('jeux de couleurs : tranches de luminosité bien séparées, repli si inconnu', () => {
+  const light = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  for (const p of PALETTES) for (let i = 1; i < CLASSES.length; i++) assert.ok(light(classColor(p, i)) < light(classColor(p, i - 1)) - 12, p.id);
+  assert.equal(paletteById('inconnu').id, 'green');
+});
+
+test('tranches : vide à zéro seulement, plein à 100 % seulement', () => {
+  assert.deepEqual([0, 0.01, 0.24, 0.25, 0.5, 0.75, 0.99, 1].map(classOf), [0, 1, 1, 2, 3, 4, 4, 5]);
+});
+
+const scenario = (name, body = '') => `\tSCENARIO\n\t{\n\t\tname = ${name}\n${body}\t}\n`;
+const SEISMIC = '\t\tSEISMICENERGY\n\t\t{\n\t\t\tENTRY\n\t\t\t{\n\t\t\t\tBodyName = Mun\n\t\t\t\tEnergy = 1\n\t\t\t}\n\t\t}\n';
+const loader = (lines) => `\tLoaderInfo\n\t{\n${lines.map((l) => `\t\t${l}\n`).join('')}\t}\n`;
+const contentOf = (rest, options = {}) => buildState(bodies, { save: parseSave(save('', rest)), ...options });
+
+test('détection : jeu seul sans sauvegarde, ou si DeployedScience est vide', () => {
+  assert.deepEqual(buildState(bodies).mods, []);
+  assert.ok([...buildState(bodies).subjects.values()].flat().every((s) => !s.exp.mod));
+  assert.deepEqual(contentOf(scenario('DeployedScience')).mods, []);
+});
+
+test('détection : Breaking Ground dès une partie neuve, ou par un relevé', () => {
+  assert.deepEqual(contentOf(scenario('DeployedScience', SEISMIC)).mods, ['Breaking Ground']);
+  const st = buildState(bodies, { save: parseSave(save(sci('ROCScience_MunStone@MunSrfLanded', 120, 120, 4))) });
+  assert.deepEqual(st.mods, ['Breaking Ground']);
+});
+
+test('détection : SCANsat désinstallé, autres mods signalés', () => {
+  assert.deepEqual(contentOf(scenario('SCANcontroller')).mods, ['SCANsat']);
+  assert.deepEqual(contentOf(scenario('SCANcontroller') + loader(['SCANsat = False'])).mods, []);
+  const s = parseSave(save('', loader(['ModuleManager v4.2 = True', 'SCANsat = True', 'MonMod = True', 'Ancien = False'])));
+  assert.deepEqual([s.installed.SCANsat, s.installed.plugins], [true, ['MonMod']]);
+});
+
+test('détection : la sauvegarde prime sur les définitions, le choix manuel sur tout', () => {
+  const experiments = mergeDefinitions(parseScienceDefs('EXPERIMENT_DEFINITION\n{\n\tid = deployedGooObservation\n\tscienceCap = 45\n\tsituationMask = 1\n}'));
+  assert.deepEqual(buildState(bodies, { experiments }).mods, ['Breaking Ground']);
+  assert.deepEqual(contentOf(scenario('DeployedScience'), { experiments }).mods, []);
+  assert.deepEqual(contentOf(scenario('DeployedScience'), { choices: { 'Breaking Ground': true } }).mods, ['Breaking Ground']);
+  assert.deepEqual(contentOf(scenario('DeployedScience', SEISMIC), { choices: { 'Breaking Ground': false } }).mods, []);
+});

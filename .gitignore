@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+plugin/**/bin
+plugin/**/obj
+__pycache__
+*.sfs

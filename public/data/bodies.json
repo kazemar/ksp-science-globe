@@ -1,0 +1,1822 @@
+[
+ {
+  "name": "Sun",
+  "display": "Kerbol",
+  "parent": null,
+  "radius": 261600000.0,
+  "atmosphere": false,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 1.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 1.0,
+   "FlyingHigh": 1.0,
+   "InSpaceLow": 11.0,
+   "InSpaceHigh": 2.0,
+   "Recovery": 4.0
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 1000000000.0,
+  "biomes": []
+ },
+ {
+  "name": "Moho",
+  "display": "Moho",
+  "parent": "Sun",
+  "radius": 250000.0,
+  "atmosphere": false,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 10.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 1.0,
+   "FlyingHigh": 1.0,
+   "InSpaceLow": 8.0,
+   "InSpaceHigh": 7.0,
+   "Recovery": 7.0
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 80000.0,
+  "biomes": [
+   {
+    "name": "North Pole",
+    "display": "North Pole",
+    "color": [
+     214,
+     189,
+     166
+    ],
+    "area": 0.087452
+   },
+   {
+    "name": "Northern Sinkhole Ridge",
+    "display": "Northern Sinkhole Ridge",
+    "color": [
+     166,
+     128,
+     94
+    ],
+    "area": 0.002127
+   },
+   {
+    "name": "Northern Sinkhole",
+    "display": "Northern Sinkhole",
+    "color": [
+     118,
+     107,
+     98
+    ],
+    "area": 0.001393
+   },
+   {
+    "name": "Midlands",
+    "display": "Midlands",
+    "color": [
+     180,
+     143,
+     109
+    ],
+    "area": 0.40822
+   },
+   {
+    "name": "Western Lowlands",
+    "display": "Western Lowlands",
+    "color": [
+     88,
+     75,
+     65
+    ],
+    "area": 0.021354
+   },
+   {
+    "name": "Central Lowlands",
+    "display": "Central Lowlands",
+    "color": [
+     88,
+     79,
+     72
+    ],
+    "area": 0.013801
+   },
+   {
+    "name": "Highlands",
+    "display": "Highlands",
+    "color": [
+     198,
+     159,
+     124
+    ],
+    "area": 0.342416
+   },
+   {
+    "name": "Minor Craters",
+    "display": "Minor Craters",
+    "color": [
+     77,
+     68,
+     61
+    ],
+    "area": 0.027479
+   },
+   {
+    "name": "South Western Lowlands",
+    "display": "South Western Lowlands",
+    "color": [
+     99,
+     88,
+     79
+    ],
+    "area": 0.009622
+   },
+   {
+    "name": "South Eastern Lowlands",
+    "display": "South Eastern Lowlands",
+    "color": [
+     107,
+     96,
+     86
+    ],
+    "area": 0.027076
+   },
+   {
+    "name": "Canyon",
+    "display": "Canyon",
+    "color": [
+     75,
+     62,
+     52
+    ],
+    "area": 0.000777
+   },
+   {
+    "name": "South Pole",
+    "display": "South Pole",
+    "color": [
+     216,
+     178,
+     144
+    ],
+    "area": 0.058282
+   }
+  ]
+ },
+ {
+  "name": "Eve",
+  "display": "Eve",
+  "parent": "Sun",
+  "radius": 700000.0,
+  "atmosphere": true,
+  "ocean": true,
+  "multipliers": {
+   "SrfLanded": 8.0,
+   "SrfSplashed": 8.0,
+   "FlyingLow": 6.0,
+   "FlyingHigh": 6.0,
+   "InSpaceLow": 7.0,
+   "InSpaceHigh": 5.0,
+   "Recovery": 5.0
+  },
+  "flyingAltitude": 22000.0,
+  "spaceAltitude": 400000.0,
+  "biomes": [
+   {
+    "name": "Poles",
+    "display": "Poles",
+    "color": [
+     220,
+     193,
+     254
+    ],
+    "area": 0.098388
+   },
+   {
+    "name": "Midlands",
+    "display": "Midlands",
+    "color": [
+     115,
+     46,
+     134
+    ],
+    "area": 0.131021
+   },
+   {
+    "name": "Explodium Sea",
+    "display": "Explodium Sea",
+    "color": [
+     177,
+     89,
+     131
+    ],
+    "wet": true,
+    "area": 0.23397
+   },
+   {
+    "name": "Lowlands",
+    "display": "Lowlands",
+    "color": [
+     92,
+     25,
+     111
+    ],
+    "area": 0.119179
+   },
+   {
+    "name": "Highlands",
+    "display": "Highlands",
+    "color": [
+     138,
+     73,
+     156
+    ],
+    "area": 0.186898
+   },
+   {
+    "name": "Peaks",
+    "display": "Peaks",
+    "color": [
+     168,
+     113,
+     186
+    ],
+    "area": 0.03611
+   },
+   {
+    "name": "Impact Ejecta",
+    "display": "Impact Ejecta",
+    "color": [
+     167,
+     101,
+     250
+    ],
+    "area": 0.005341
+   },
+   {
+    "name": "Crater Lake",
+    "display": "Crater Lake",
+    "color": [
+     142,
+     47,
+     92
+    ],
+    "wet": true,
+    "area": 0.011249
+   },
+   {
+    "name": "Western Sea",
+    "display": "Western Sea",
+    "color": [
+     213,
+     142,
+     176
+    ],
+    "wet": true,
+    "area": 0.009566
+   },
+   {
+    "name": "Olympus",
+    "display": "Olympus",
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "area": 5.7e-05
+   },
+   {
+    "name": "Eastern Sea",
+    "display": "Eastern Sea",
+    "color": [
+     106,
+     18,
+     60
+    ],
+    "wet": true,
+    "area": 0.045581
+   },
+   {
+    "name": "Craters",
+    "display": "Craters",
+    "color": [
+     167,
+     101,
+     250
+    ],
+    "unreachable": true,
+    "area": 0.0
+   },
+   {
+    "name": "Foothills",
+    "display": "Foothills",
+    "color": [
+     207,
+     166,
+     218
+    ],
+    "area": 0.010938
+   },
+   {
+    "name": "Akatsuki Lake",
+    "display": "Akatsuki Lake",
+    "color": [
+     186,
+     145,
+     189
+    ],
+    "unreachable": true,
+    "area": 6e-06
+   },
+   {
+    "name": "Shallows",
+    "display": "Shallows",
+    "color": [
+     139,
+     102,
+     141
+    ],
+    "wet": true,
+    "area": 0.111696
+   }
+  ]
+ },
+ {
+  "name": "Gilly",
+  "display": "Gilly",
+  "parent": "Eve",
+  "radius": 13000.0,
+  "atmosphere": false,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 9.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 1.0,
+   "FlyingHigh": 1.0,
+   "InSpaceLow": 8.0,
+   "InSpaceHigh": 6.0,
+   "Recovery": 6.0
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 6000.0,
+  "biomes": [
+   {
+    "name": "Midlands",
+    "display": "Midlands",
+    "color": [
+     203,
+     161,
+     93
+    ],
+    "area": 0.407717
+   },
+   {
+    "name": "Lowlands",
+    "display": "Lowlands",
+    "color": [
+     165,
+     129,
+     71
+    ],
+    "area": 0.220242
+   },
+   {
+    "name": "Highlands",
+    "display": "Highlands",
+    "color": [
+     234,
+     202,
+     150
+    ],
+    "area": 0.372041
+   }
+  ]
+ },
+ {
+  "name": "Kerbin",
+  "display": "Kerbin",
+  "parent": "Sun",
+  "radius": 600000.0,
+  "atmosphere": true,
+  "ocean": true,
+  "multipliers": {
+   "SrfLanded": 0.3,
+   "SrfSplashed": 0.4,
+   "FlyingLow": 0.7,
+   "FlyingHigh": 0.9,
+   "InSpaceLow": 1.0,
+   "InSpaceHigh": 1.5,
+   "Recovery": 1.0
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 250000.0,
+  "biomes": [
+   {
+    "name": "Water",
+    "display": "Water",
+    "color": [
+     55,
+     98,
+     171
+    ],
+    "wet": true,
+    "area": 0.474385
+   },
+   {
+    "name": "Grasslands",
+    "display": "Grasslands",
+    "color": [
+     131,
+     188,
+     46
+    ],
+    "area": 0.25209
+   },
+   {
+    "name": "Highlands",
+    "display": "Highlands",
+    "color": [
+     93,
+     133,
+     42
+    ],
+    "area": 0.099126
+   },
+   {
+    "name": "Shores",
+    "display": "Shores",
+    "color": [
+     250,
+     242,
+     183
+    ],
+    "wet": true,
+    "area": 0.052941
+   },
+   {
+    "name": "Mountains",
+    "display": "Mountains",
+    "color": [
+     167,
+     167,
+     167
+    ],
+    "area": 0.040827
+   },
+   {
+    "name": "Deserts",
+    "display": "Deserts",
+    "color": [
+     234,
+     191,
+     111
+    ],
+    "area": 0.023635
+   },
+   {
+    "name": "Badlands",
+    "display": "Badlands",
+    "color": [
+     151,
+     79,
+     35
+    ],
+    "area": 0.012471
+   },
+   {
+    "name": "Tundra",
+    "display": "Tundra",
+    "color": [
+     199,
+     143,
+     223
+    ],
+    "area": 0.006127
+   },
+   {
+    "name": "Ice Caps",
+    "display": "Ice Caps",
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "area": 0.010453
+   },
+   {
+    "name": "Northern Ice Shelf",
+    "display": "Northern Ice Shelf",
+    "color": [
+     228,
+     253,
+     255
+    ],
+    "area": 0.010387
+   },
+   {
+    "name": "Southern Ice Shelf",
+    "display": "Southern Ice Shelf",
+    "color": [
+     216,
+     216,
+     216
+    ],
+    "area": 0.017557
+   }
+  ]
+ },
+ {
+  "name": "Mun",
+  "display": "Mun",
+  "parent": "Kerbin",
+  "radius": 200000.0,
+  "atmosphere": false,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 4.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 1.0,
+   "FlyingHigh": 1.0,
+   "InSpaceLow": 3.0,
+   "InSpaceHigh": 2.0,
+   "Recovery": 2.0
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 60000.0,
+  "biomes": [
+   {
+    "name": "Midlands",
+    "display": "Midlands",
+    "color": [
+     93,
+     117,
+     130
+    ],
+    "area": 0.457131
+   },
+   {
+    "name": "Northern Basin",
+    "display": "Northeast Basin",
+    "color": [
+     108,
+     117,
+     147
+    ],
+    "area": 0.017424
+   },
+   {
+    "name": "East Crater",
+    "display": "East Crater",
+    "color": [
+     148,
+     160,
+     203
+    ],
+    "area": 0.011118
+   },
+   {
+    "name": "Northwest Crater",
+    "display": "Northwest Crater",
+    "color": [
+     104,
+     121,
+     177
+    ],
+    "area": 0.019431
+   },
+   {
+    "name": "Southwest Crater",
+    "display": "Southwest Crater",
+    "color": [
+     168,
+     173,
+     188
+    ],
+    "area": 0.009995
+   },
+   {
+    "name": "Farside Crater",
+    "display": "Farside Crater",
+    "color": [
+     143,
+     165,
+     230
+    ],
+    "area": 0.009149
+   },
+   {
+    "name": "Canyons",
+    "display": "Canyons",
+    "color": [
+     83,
+     94,
+     133
+    ],
+    "area": 0.001444
+   },
+   {
+    "name": "Polar Crater",
+    "display": "Polar Crater",
+    "color": [
+     154,
+     165,
+     171
+    ],
+    "area": 0.016198
+   },
+   {
+    "name": "Poles",
+    "display": "Poles",
+    "color": [
+     234,
+     236,
+     237
+    ],
+    "area": 0.045014
+   },
+   {
+    "name": "Polar Lowlands",
+    "display": "Polar Lowlands",
+    "color": [
+     207,
+     211,
+     214
+    ],
+    "area": 0.004112
+   },
+   {
+    "name": "Highlands",
+    "display": "Highlands",
+    "color": [
+     115,
+     137,
+     149
+    ],
+    "area": 0.198853
+   },
+   {
+    "name": "Highland Craters",
+    "display": "Highland Craters",
+    "color": [
+     177,
+     187,
+     222
+    ],
+    "area": 0.003509
+   },
+   {
+    "name": "Midland Craters",
+    "display": "Midland Craters",
+    "color": [
+     42,
+     63,
+     75
+    ],
+    "area": 0.021249
+   },
+   {
+    "name": "East Farside Crater",
+    "display": "East Farside Crater",
+    "color": [
+     154,
+     156,
+     234
+    ],
+    "area": 0.010992
+   },
+   {
+    "name": "Twin Craters",
+    "display": "Twin Craters",
+    "color": [
+     173,
+     190,
+     241
+    ],
+    "area": 0.004863
+   },
+   {
+    "name": "Lowlands",
+    "display": "Lowlands",
+    "color": [
+     65,
+     91,
+     106
+    ],
+    "area": 0.150825
+   },
+   {
+    "name": "Farside Basin",
+    "display": "Farside Basin",
+    "color": [
+     135,
+     142,
+     163
+    ],
+    "area": 0.018693
+   }
+  ]
+ },
+ {
+  "name": "Minmus",
+  "display": "Minmus",
+  "parent": "Kerbin",
+  "radius": 60000.0,
+  "atmosphere": false,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 5.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 1.0,
+   "FlyingHigh": 1.0,
+   "InSpaceLow": 4.0,
+   "InSpaceHigh": 2.5,
+   "Recovery": 2.5
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 30000.0,
+  "biomes": [
+   {
+    "name": "Highlands",
+    "display": "Highlands",
+    "color": [
+     97,
+     131,
+     130
+    ],
+    "area": 0.046308
+   },
+   {
+    "name": "Midlands",
+    "display": "Midlands",
+    "color": [
+     135,
+     171,
+     157
+    ],
+    "area": 0.255392
+   },
+   {
+    "name": "Lowlands",
+    "display": "Lowlands",
+    "color": [
+     176,
+     225,
+     206
+    ],
+    "area": 0.574103
+   },
+   {
+    "name": "Flats",
+    "display": "Flats",
+    "color": [
+     192,
+     255,
+     231
+    ],
+    "area": 0.006961
+   },
+   {
+    "name": "Great Flats",
+    "display": "Great Flats",
+    "color": [
+     105,
+     194,
+     188
+    ],
+    "area": 0.015325
+   },
+   {
+    "name": "Greater Flats",
+    "display": "Greater Flats",
+    "color": [
+     165,
+     215,
+     217
+    ],
+    "area": 0.029973
+   },
+   {
+    "name": "Lesser Flats",
+    "display": "Lesser Flats",
+    "color": [
+     139,
+     212,
+     207
+    ],
+    "area": 0.019425
+   },
+   {
+    "name": "Poles",
+    "display": "Poles",
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "area": 0.024424
+   },
+   {
+    "name": "Slopes",
+    "display": "Slopes",
+    "color": [
+     153,
+     204,
+     187
+    ],
+    "area": 0.028089
+   }
+  ]
+ },
+ {
+  "name": "Duna",
+  "display": "Duna",
+  "parent": "Sun",
+  "radius": 320000.0,
+  "atmosphere": true,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 8.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 5.0,
+   "FlyingHigh": 5.0,
+   "InSpaceLow": 7.0,
+   "InSpaceHigh": 5.0,
+   "Recovery": 5.0
+  },
+  "flyingAltitude": 12000.0,
+  "spaceAltitude": 140000.0,
+  "biomes": [
+   {
+    "name": "Poles",
+    "display": "Poles",
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "area": 0.217301
+   },
+   {
+    "name": "Midlands",
+    "display": "Midlands",
+    "color": [
+     252,
+     140,
+     89
+    ],
+    "area": 0.242405
+   },
+   {
+    "name": "Lowlands",
+    "display": "Lowlands",
+    "color": [
+     233,
+     106,
+     49
+    ],
+    "area": 0.228604
+   },
+   {
+    "name": "Craters",
+    "display": "Craters",
+    "color": [
+     183,
+     101,
+     1
+    ],
+    "area": 0.016686
+   },
+   {
+    "name": "Highlands",
+    "display": "Highlands",
+    "color": [
+     255,
+     170,
+     131
+    ],
+    "area": 0.084669
+   },
+   {
+    "name": "Midland Sea",
+    "display": "Midland Sea",
+    "color": [
+     255,
+     145,
+     2
+    ],
+    "area": 0.096129
+   },
+   {
+    "name": "Northern Basin",
+    "display": "Northeast Basin",
+    "color": [
+     181,
+     41,
+     34
+    ],
+    "area": 0.009686
+   },
+   {
+    "name": "Southern Basin",
+    "display": "Southern Basin",
+    "color": [
+     210,
+     74,
+     67
+    ],
+    "area": 0.02642
+   },
+   {
+    "name": "Northern Shelf",
+    "display": "Northern Shelf",
+    "color": [
+     148,
+     18,
+     11
+    ],
+    "area": 0.002757
+   },
+   {
+    "name": "Midland Canyon",
+    "display": "Midland Canyon",
+    "color": [
+     187,
+     88,
+     9
+    ],
+    "area": 0.005265
+   },
+   {
+    "name": "Eastern Canyon",
+    "display": "Eastern Canyon",
+    "color": [
+     153,
+     68,
+     0
+    ],
+    "area": 0.00756
+   },
+   {
+    "name": "Western Canyon",
+    "display": "Western Canyon",
+    "color": [
+     111,
+     49,
+     0
+    ],
+    "area": 0.003931
+   },
+   {
+    "name": "Polar Highlands",
+    "display": "Polar Highlands",
+    "color": [
+     230,
+     230,
+     230
+    ],
+    "area": 0.052012
+   },
+   {
+    "name": "Polar Craters",
+    "display": "Polar Craters",
+    "color": [
+     190,
+     190,
+     190
+    ],
+    "area": 0.006577
+   }
+  ]
+ },
+ {
+  "name": "Ike",
+  "display": "Ike",
+  "parent": "Duna",
+  "radius": 130000.0,
+  "atmosphere": false,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 8.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 1.0,
+   "FlyingHigh": 1.0,
+   "InSpaceLow": 7.0,
+   "InSpaceHigh": 5.0,
+   "Recovery": 5.0
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 50000.0,
+  "biomes": [
+   {
+    "name": "Polar Lowlands",
+    "display": "Polar Lowlands",
+    "color": [
+     121,
+     119,
+     118
+    ],
+    "area": 0.003765
+   },
+   {
+    "name": "Midlands",
+    "display": "Midlands",
+    "color": [
+     147,
+     147,
+     147
+    ],
+    "area": 0.434591
+   },
+   {
+    "name": "Eastern Mountain Ridge",
+    "display": "Eastern Mountain Ridge",
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "area": 0.102465
+   },
+   {
+    "name": "Western Mountain Ridge",
+    "display": "Western Mountain Ridge",
+    "color": [
+     236,
+     236,
+     236
+    ],
+    "area": 0.115698
+   },
+   {
+    "name": "Lowlands",
+    "display": "Lowlands",
+    "color": [
+     104,
+     104,
+     104
+    ],
+    "area": 0.104675
+   },
+   {
+    "name": "South Eastern Mountain Range",
+    "display": "South Eastern Mountain Range",
+    "color": [
+     218,
+     218,
+     218
+    ],
+    "area": 0.079212
+   },
+   {
+    "name": "South Pole",
+    "display": "South Pole",
+    "color": [
+     132,
+     132,
+     132
+    ],
+    "area": 0.032009
+   },
+   {
+    "name": "Central Mountain Range",
+    "display": "Central Mountain Range",
+    "color": [
+     204,
+     204,
+     204
+    ],
+    "area": 0.127585
+   }
+  ]
+ },
+ {
+  "name": "Dres",
+  "display": "Dres",
+  "parent": "Sun",
+  "radius": 138000.0,
+  "atmosphere": false,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 8.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 1.0,
+   "FlyingHigh": 1.0,
+   "InSpaceLow": 7.0,
+   "InSpaceHigh": 6.0,
+   "Recovery": 6.0
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 25000.0,
+  "biomes": [
+   {
+    "name": "Poles",
+    "display": "Poles",
+    "color": [
+     248,
+     237,
+     220
+    ],
+    "area": 0.038778
+   },
+   {
+    "name": "Midlands",
+    "display": "Midlands",
+    "color": [
+     134,
+     129,
+     120
+    ],
+    "area": 0.201929
+   },
+   {
+    "name": "Lowlands",
+    "display": "Lowlands",
+    "color": [
+     117,
+     113,
+     107
+    ],
+    "area": 0.453925
+   },
+   {
+    "name": "Ridges",
+    "display": "Ridges",
+    "color": [
+     177,
+     167,
+     151
+    ],
+    "area": 0.244085
+   },
+   {
+    "name": "Highlands",
+    "display": "Highlands",
+    "color": [
+     209,
+     194,
+     171
+    ],
+    "area": 0.047983
+   },
+   {
+    "name": "Impact Craters",
+    "display": "Impact Craters",
+    "color": [
+     97,
+     93,
+     89
+    ],
+    "area": 0.008272
+   },
+   {
+    "name": "Impact Ejecta",
+    "display": "Impact Ejecta",
+    "color": [
+     156,
+     148,
+     136
+    ],
+    "area": 0.004797
+   },
+   {
+    "name": "Canyons",
+    "display": "Canyons",
+    "color": [
+     85,
+     82,
+     78
+    ],
+    "area": 0.000231
+   }
+  ]
+ },
+ {
+  "name": "Jool",
+  "display": "Jool",
+  "parent": "Sun",
+  "radius": 6000000.0,
+  "atmosphere": true,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 30.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 12.0,
+   "FlyingHigh": 9.0,
+   "InSpaceLow": 7.0,
+   "InSpaceHigh": 6.0,
+   "Recovery": 6.0
+  },
+  "flyingAltitude": 120000.0,
+  "spaceAltitude": 4000000.0,
+  "biomes": []
+ },
+ {
+  "name": "Laythe",
+  "display": "Laythe",
+  "parent": "Jool",
+  "radius": 500000.0,
+  "atmosphere": true,
+  "ocean": true,
+  "multipliers": {
+   "SrfLanded": 14.0,
+   "SrfSplashed": 12.0,
+   "FlyingLow": 11.0,
+   "FlyingHigh": 10.0,
+   "InSpaceLow": 9.0,
+   "InSpaceHigh": 8.0,
+   "Recovery": 8.0
+  },
+  "flyingAltitude": 10000.0,
+  "spaceAltitude": 200000.0,
+  "biomes": [
+   {
+    "name": "Poles",
+    "display": "Poles",
+    "color": [
+     185,
+     213,
+     227
+    ],
+    "area": 0.008644
+   },
+   {
+    "name": "Shores",
+    "display": "Shores",
+    "color": [
+     255,
+     236,
+     165
+    ],
+    "wet": true,
+    "area": 0.057754
+   },
+   {
+    "name": "Dunes",
+    "display": "Dunes",
+    "color": [
+     214,
+     190,
+     98
+    ],
+    "area": 0.01682
+   },
+   {
+    "name": "Crescent Bay",
+    "display": "Crescent Bay",
+    "color": [
+     94,
+     112,
+     204
+    ],
+    "wet": true,
+    "area": 0.000337
+   },
+   {
+    "name": "The Sagen Sea",
+    "display": "The Sagen Sea",
+    "color": [
+     38,
+     98,
+     175
+    ],
+    "wet": true,
+    "area": 0.702117
+   },
+   {
+    "name": "Crater Island",
+    "display": "Crater Island",
+    "color": [
+     173,
+     148,
+     50
+    ],
+    "area": 9.7e-05
+   },
+   {
+    "name": "Shallows",
+    "display": "Shallows",
+    "color": [
+     113,
+     158,
+     215
+    ],
+    "wet": true,
+    "area": 0.062146
+   },
+   {
+    "name": "Crater Bay",
+    "display": "Crater Bay",
+    "color": [
+     72,
+     125,
+     194
+    ],
+    "wet": true,
+    "area": 0.00589
+   },
+   {
+    "name": "DeGrasse Sea",
+    "display": "Degrasse Sea",
+    "color": [
+     12,
+     68,
+     140
+    ],
+    "wet": true,
+    "area": 0.142238
+   },
+   {
+    "name": "Peaks",
+    "display": "Peaks",
+    "color": [
+     255,
+     246,
+     213
+    ],
+    "area": 0.003956
+   }
+  ]
+ },
+ {
+  "name": "Vall",
+  "display": "Vall",
+  "parent": "Jool",
+  "radius": 300000.0,
+  "atmosphere": false,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 12.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 1.0,
+   "FlyingHigh": 1.0,
+   "InSpaceLow": 9.0,
+   "InSpaceHigh": 8.0,
+   "Recovery": 8.0
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 90000.0,
+  "biomes": [
+   {
+    "name": "Poles",
+    "display": "Poles",
+    "color": [
+     190,
+     247,
+     252
+    ],
+    "area": 0.04161
+   },
+   {
+    "name": "Midlands",
+    "display": "Midlands",
+    "color": [
+     107,
+     198,
+     206
+    ],
+    "area": 0.30412
+   },
+   {
+    "name": "Highlands",
+    "display": "Highlands",
+    "color": [
+     69,
+     178,
+     188
+    ],
+    "area": 0.30345
+   },
+   {
+    "name": "Lowlands",
+    "display": "Lowlands",
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "area": 0.169989
+   },
+   {
+    "name": "Northeast Basin",
+    "display": "Northeast Basin",
+    "color": [
+     178,
+     178,
+     178
+    ],
+    "area": 0.024172
+   },
+   {
+    "name": "Northwest Basin",
+    "display": "Northwest Basin",
+    "color": [
+     150,
+     150,
+     150
+    ],
+    "area": 0.023168
+   },
+   {
+    "name": "Southern Basin",
+    "display": "Southern Basin",
+    "color": [
+     221,
+     221,
+     221
+    ],
+    "area": 0.019209
+   },
+   {
+    "name": "Southern Valleys",
+    "display": "Southern Valleys",
+    "color": [
+     199,
+     199,
+     199
+    ],
+    "area": 0.02662
+   },
+   {
+    "name": "Mountains",
+    "display": "Mountains",
+    "color": [
+     156,
+     217,
+     222
+    ],
+    "area": 0.087662
+   }
+  ]
+ },
+ {
+  "name": "Tylo",
+  "display": "Tylo",
+  "parent": "Jool",
+  "radius": 600000.0,
+  "atmosphere": false,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 12.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 1.0,
+   "FlyingHigh": 1.0,
+   "InSpaceLow": 10.0,
+   "InSpaceHigh": 8.0,
+   "Recovery": 8.0
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 250000.0,
+  "biomes": [
+   {
+    "name": "Midlands",
+    "display": "Midlands",
+    "color": [
+     179,
+     163,
+     154
+    ],
+    "area": 0.373304
+   },
+   {
+    "name": "Highlands",
+    "display": "Highlands",
+    "color": [
+     202,
+     187,
+     179
+    ],
+    "area": 0.20974
+   },
+   {
+    "name": "Lowlands",
+    "display": "Lowlands",
+    "color": [
+     158,
+     142,
+     132
+    ],
+    "area": 0.391605
+   },
+   {
+    "name": "Mara",
+    "display": "Mara",
+    "color": [
+     137,
+     121,
+     111
+    ],
+    "area": 0.004488
+   },
+   {
+    "name": "Minor Craters",
+    "display": "Minor Craters",
+    "color": [
+     114,
+     99,
+     90
+    ],
+    "area": 0.001295
+   },
+   {
+    "name": "Tycho Crater",
+    "display": "Tycho Crater",
+    "color": [
+     211,
+     164,
+     136
+    ],
+    "area": 0.005701
+   },
+   {
+    "name": "Galileio Crater",
+    "display": "Galileio Crater",
+    "color": [
+     189,
+     138,
+     108
+    ],
+    "area": 0.004104
+   },
+   {
+    "name": "Grissom Crater",
+    "display": "Grissom Crater",
+    "color": [
+     170,
+     117,
+     86
+    ],
+    "area": 0.0
+   },
+   {
+    "name": "Gagarin Crater",
+    "display": "Gagarin Crater",
+    "color": [
+     149,
+     99,
+     70
+    ],
+    "area": 0.009763
+   }
+  ]
+ },
+ {
+  "name": "Bop",
+  "display": "Bop",
+  "parent": "Jool",
+  "radius": 65000.0,
+  "atmosphere": false,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 12.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 1.0,
+   "FlyingHigh": 1.0,
+   "InSpaceLow": 9.0,
+   "InSpaceHigh": 8.0,
+   "Recovery": 8.0
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 25000.0,
+  "biomes": [
+   {
+    "name": "Peaks",
+    "display": "Peaks",
+    "color": [
+     221,
+     204,
+     167
+    ],
+    "area": 0.395853
+   },
+   {
+    "name": "Ridges",
+    "display": "Ridges",
+    "color": [
+     196,
+     178,
+     139
+    ],
+    "area": 0.060072
+   },
+   {
+    "name": "Poles",
+    "display": "Poles",
+    "color": [
+     245,
+     226,
+     185
+    ],
+    "area": 0.060883
+   },
+   {
+    "name": "Slopes",
+    "display": "Slopes",
+    "color": [
+     174,
+     157,
+     120
+    ],
+    "area": 0.372546
+   },
+   {
+    "name": "Valley",
+    "display": "Valley",
+    "color": [
+     151,
+     140,
+     115
+    ],
+    "area": 0.110647
+   }
+  ]
+ },
+ {
+  "name": "Pol",
+  "display": "Pol",
+  "parent": "Jool",
+  "radius": 44000.0,
+  "atmosphere": false,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 12.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 1.0,
+   "FlyingHigh": 1.0,
+   "InSpaceLow": 9.0,
+   "InSpaceHigh": 8.0,
+   "Recovery": 8.0
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 22000.0,
+  "biomes": [
+   {
+    "name": "Poles",
+    "display": "Poles",
+    "color": [
+     255,
+     243,
+     197
+    ],
+    "area": 0.02705
+   },
+   {
+    "name": "Lowlands",
+    "display": "Lowlands",
+    "color": [
+     182,
+     165,
+     104
+    ],
+    "area": 0.205215
+   },
+   {
+    "name": "Highlands",
+    "display": "Highlands",
+    "color": [
+     245,
+     228,
+     163
+    ],
+    "area": 0.324608
+   },
+   {
+    "name": "Midlands",
+    "display": "Midlands",
+    "color": [
+     212,
+     193,
+     122
+    ],
+    "area": 0.443126
+   }
+  ]
+ },
+ {
+  "name": "Eeloo",
+  "display": "Eeloo",
+  "parent": "Sun",
+  "radius": 210000.0,
+  "atmosphere": false,
+  "ocean": false,
+  "multipliers": {
+   "SrfLanded": 15.0,
+   "SrfSplashed": 1.0,
+   "FlyingLow": 1.0,
+   "FlyingHigh": 1.0,
+   "InSpaceLow": 12.0,
+   "InSpaceHigh": 10.0,
+   "Recovery": 10.0
+  },
+  "flyingAltitude": 18000.0,
+  "spaceAltitude": 60000.0,
+  "biomes": [
+   {
+    "name": "Poles",
+    "display": "Poles",
+    "color": [
+     255,
+     255,
+     255
+    ],
+    "area": 0.053176
+   },
+   {
+    "name": "Northern Glaciers",
+    "display": "Northern Glaciers",
+    "color": [
+     202,
+     202,
+     202
+    ],
+    "area": 0.026455
+   },
+   {
+    "name": "Lowlands",
+    "display": "Lowlands",
+    "color": [
+     123,
+     163,
+     231
+    ],
+    "area": 0.060685
+   },
+   {
+    "name": "Highlands",
+    "display": "Highlands",
+    "color": [
+     213,
+     218,
+     225
+    ],
+    "area": 0.057331
+   },
+   {
+    "name": "Ice Canyons",
+    "display": "Ice Canyons",
+    "color": [
+     255,
+     181,
+     99
+    ],
+    "area": 0.047925
+   },
+   {
+    "name": "Craters",
+    "display": "Craters",
+    "color": [
+     224,
+     136,
+     34
+    ],
+    "area": 0.003127
+   },
+   {
+    "name": "Midlands",
+    "display": "Midlands",
+    "color": [
+     190,
+     206,
+     232
+    ],
+    "area": 0.580946
+   },
+   {
+    "name": "Fragipan",
+    "display": "Fragipan",
+    "color": [
+     255,
+     205,
+     148
+    ],
+    "area": 0.068327
+   },
+   {
+    "name": "Babbage Patch",
+    "display": "Babbage Patch",
+    "color": [
+     151,
+     179,
+     228
+    ],
+    "area": 0.066043
+   },
+   {
+    "name": "Southern Glaciers",
+    "display": "Southern Glaciers",
+    "color": [
+     224,
+     224,
+     224
+    ],
+    "area": 0.035321
+   },
+   {
+    "name": "Mu Glacier",
+    "display": "Mu Glacier",
+    "color": [
+     124,
+     124,
+     124
+    ],
+    "area": 0.000664
+   }
+  ]
+ }
+]

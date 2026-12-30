@@ -1,0 +1,7702 @@
+GAME
+{
+	version = 1.12.5
+	Title = Exemple (CAREER)
+	SCENARIO
+	{
+		name = ResearchAndDevelopment
+		sci = 128.4
+		Science
+		{
+			id = crewReport@SunInSpaceLow
+			title = crewReport
+			dsc = 1
+			scv = 0.351
+			sbv = 11
+			sci = 35.715
+			cap = 55
+		}
+		Science
+		{
+			id = evaReport@SunInSpaceLow
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 11
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = evaReport@SunInSpaceHigh
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 16
+			cap = 16
+		}
+		Science
+		{
+			id = evaScience@SunInSpaceLow
+			title = evaScience
+			dsc = 1
+			scv = 0.345
+			sbv = 11
+			sci = 180.18
+			cap = 275
+		}
+		Science
+		{
+			id = mysteryGoo@SunInSpaceLow
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 11
+			sci = 143
+			cap = 143
+		}
+		Science
+		{
+			id = mobileMaterialsLab@SunInSpaceLow
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.28
+			sbv = 11
+			sci = 253.396
+			cap = 352
+		}
+		Science
+		{
+			id = temperatureScan@SunInSpaceLow
+			title = temperatureScan
+			dsc = 1
+			scv = 0.677
+			sbv = 11
+			sci = 28.402
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@SunInSpaceLow
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 11
+			sci = 242
+			cap = 242
+		}
+		Science
+		{
+			id = infraredTelescope@SunInSpaceHigh
+			title = infraredTelescope
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 44
+			cap = 44
+		}
+		Science
+		{
+			id = magnetometer@SunInSpaceLow
+			title = magnetometer
+			dsc = 1
+			scv = 0
+			sbv = 11
+			sci = 495
+			cap = 495
+		}
+		Science
+		{
+			id = recovery@SunFlewBy
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 28.8
+			cap = 28.8
+		}
+		Science
+		{
+			id = recovery@SunSubOrbited
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 48
+			cap = 48
+		}
+		Science
+		{
+			id = crewReport@EveSrfLandedExplodiumSea
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = crewReport@EveSrfSplashedExplodiumSea
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = crewReport@EveFlyingLowExplodiumSea
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 6
+			sci = 30
+			cap = 30
+		}
+		Science
+		{
+			id = evaReport@EveSrfLandedExplodiumSea
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 64
+			cap = 64
+		}
+		Science
+		{
+			id = evaReport@EveSrfSplashedExplodiumSea
+			title = evaReport
+			dsc = 1
+			scv = 0.68
+			sbv = 8
+			sci = 20.464
+			cap = 64
+		}
+		Science
+		{
+			id = evaReport@EveFlyingLowExplodiumSea
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 6
+			sci = 48
+			cap = 48
+		}
+		Science
+		{
+			id = surfaceSample@EveSrfLandedExplodiumSea
+			title = surfaceSample
+			dsc = 1
+			scv = 0.601
+			sbv = 8
+			sci = 127.714
+			cap = 320
+		}
+		Science
+		{
+			id = surfaceSample@EveSrfSplashedExplodiumSea
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 320
+			cap = 320
+		}
+		Science
+		{
+			id = mysteryGoo@EveSrfLandedExplodiumSea
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 104
+			cap = 104
+		}
+		Science
+		{
+			id = mysteryGoo@EveSrfSplashedExplodiumSea
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 104
+			cap = 104
+		}
+		Science
+		{
+			id = mysteryGoo@EveFlyingLow
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 6
+			sci = 78
+			cap = 78
+		}
+		Science
+		{
+			id = mobileMaterialsLab@EveSrfLandedExplodiumSea
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 256
+			cap = 256
+		}
+		Science
+		{
+			id = mobileMaterialsLab@EveSrfSplashedExplodiumSea
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 256
+			cap = 256
+		}
+		Science
+		{
+			id = mobileMaterialsLab@EveFlyingLow
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 6
+			sci = 192
+			cap = 192
+		}
+		Science
+		{
+			id = temperatureScan@EveSrfLandedExplodiumSea
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 64
+			cap = 64
+		}
+		Science
+		{
+			id = temperatureScan@EveSrfSplashedExplodiumSea
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 64
+			cap = 64
+		}
+		Science
+		{
+			id = temperatureScan@EveFlyingLowExplodiumSea
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 6
+			sci = 48
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@EveSrfLandedExplodiumSea
+			title = barometerScan
+			dsc = 1
+			scv = 0.273
+			sbv = 8
+			sci = 69.827
+			cap = 96
+		}
+		Science
+		{
+			id = barometerScan@EveFlyingLow
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 6
+			sci = 72
+			cap = 72
+		}
+		Science
+		{
+			id = gravityScan@EveSrfLandedExplodiumSea
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 176
+			cap = 176
+		}
+		Science
+		{
+			id = gravityScan@EveSrfLandedOlympus
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 176
+			cap = 176
+		}
+		Science
+		{
+			id = gravityScan@EveSrfSplashedExplodiumSea
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 176
+			cap = 176
+		}
+		Science
+		{
+			id = gravityScan@EveInSpaceLowExplodiumSea
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 7
+			sci = 154
+			cap = 154
+		}
+		Science
+		{
+			id = gravityScan@EveInSpaceHighExplodiumSea
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = seismicScan@EveSrfLandedExplodiumSea
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 176
+			cap = 176
+		}
+		Science
+		{
+			id = atmosphereAnalysis@EveSrfLandedExplodiumSea
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0.313
+			sbv = 8
+			sci = 131.87
+			cap = 192
+		}
+		Science
+		{
+			id = atmosphereAnalysis@EveFlyingLowExplodiumSea
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 6
+			sci = 144
+			cap = 144
+		}
+		Science
+		{
+			id = atmosphereAnalysis@EveFlyingHighExplodiumSea
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 6
+			sci = 144
+			cap = 144
+		}
+		Science
+		{
+			id = crewReport@GillySrfLandedHighlands
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 9
+			sci = 45
+			cap = 45
+		}
+		Science
+		{
+			id = crewReport@GillyInSpaceLow
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = crewReport@GillyInSpaceHigh
+			title = crewReport
+			dsc = 1
+			scv = 0.469
+			sbv = 6
+			sci = 15.927
+			cap = 30
+		}
+		Science
+		{
+			id = evaReport@GillySrfLandedLowlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 9
+			sci = 72
+			cap = 72
+		}
+		Science
+		{
+			id = evaReport@GillySrfLandedHighlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 9
+			sci = 72
+			cap = 72
+		}
+		Science
+		{
+			id = evaReport@GillyInSpaceLowHighlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 64
+			cap = 64
+		}
+		Science
+		{
+			id = evaScience@GillyInSpaceLow
+			title = evaScience
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 200
+			cap = 200
+		}
+		Science
+		{
+			id = evaScience@GillyInSpaceHigh
+			title = evaScience
+			dsc = 1
+			scv = 0
+			sbv = 6
+			sci = 150
+			cap = 150
+		}
+		Science
+		{
+			id = mysteryGoo@GillySrfLandedHighlands
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.363
+			sbv = 9
+			sci = 74.545
+			cap = 117
+		}
+		Science
+		{
+			id = mysteryGoo@GillyInSpaceLow
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 104
+			cap = 104
+		}
+		Science
+		{
+			id = mysteryGoo@GillyInSpaceHigh
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 6
+			sci = 78
+			cap = 78
+		}
+		Science
+		{
+			id = mobileMaterialsLab@GillySrfLandedHighlands
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 9
+			sci = 288
+			cap = 288
+		}
+		Science
+		{
+			id = mobileMaterialsLab@GillyInSpaceLow
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 256
+			cap = 256
+		}
+		Science
+		{
+			id = mobileMaterialsLab@GillyInSpaceHigh
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 6
+			sci = 192
+			cap = 192
+		}
+		Science
+		{
+			id = temperatureScan@GillySrfLandedHighlands
+			title = temperatureScan
+			dsc = 1
+			scv = 0.246
+			sbv = 9
+			sci = 54.257
+			cap = 72
+		}
+		Science
+		{
+			id = temperatureScan@GillyInSpaceLow
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 64
+			cap = 64
+		}
+		Science
+		{
+			id = temperatureScan@GillyInSpaceHigh
+			title = temperatureScan
+			dsc = 1
+			scv = 0.662
+			sbv = 6
+			sci = 16.243
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@GillySrfLandedMidlands
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 9
+			sci = 108
+			cap = 108
+		}
+		Science
+		{
+			id = barometerScan@GillySrfLandedLowlands
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 9
+			sci = 108
+			cap = 108
+		}
+		Science
+		{
+			id = barometerScan@GillySrfLandedHighlands
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 9
+			sci = 108
+			cap = 108
+		}
+		Science
+		{
+			id = barometerScan@GillyInSpaceLow
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 96
+			cap = 96
+		}
+		Science
+		{
+			id = barometerScan@GillyInSpaceHigh
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 6
+			sci = 72
+			cap = 72
+		}
+		Science
+		{
+			id = gravityScan@GillySrfLandedHighlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 9
+			sci = 198
+			cap = 198
+		}
+		Science
+		{
+			id = gravityScan@GillyInSpaceLowHighlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 176
+			cap = 176
+		}
+		Science
+		{
+			id = gravityScan@GillyInSpaceHighHighlands
+			title = gravityScan
+			dsc = 1
+			scv = 0.609
+			sbv = 6
+			sci = 51.607
+			cap = 132
+		}
+		Science
+		{
+			id = seismicScan@GillySrfLandedHighlands
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 9
+			sci = 198
+			cap = 198
+		}
+		Science
+		{
+			id = infraredTelescope@GillyInSpaceHigh
+			title = infraredTelescope
+			dsc = 1
+			scv = 0.533
+			sbv = 6
+			sci = 61.586
+			cap = 132
+		}
+		Science
+		{
+			id = magnetometer@GillyInSpaceLow
+			title = magnetometer
+			dsc = 1
+			scv = 0.242
+			sbv = 8
+			sci = 273.037
+			cap = 360
+		}
+		Science
+		{
+			id = recovery@GillyFlewBy
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 43.2
+			cap = 43.2
+		}
+		Science
+		{
+			id = recovery@GillySubOrbited
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 72
+			cap = 72
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedWater
+			title = crewReport
+			dsc = 1
+			scv = 0.469
+			sbv = 0.3
+			sci = 0.796
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedGrasslands
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedMountains
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedBadlands
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedIceCaps
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedSouthernIceShelf
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedKSC
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedAstronautComplex
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedCrawlerway
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedFlagPole
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedLaunchPad
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedR&D
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedR&DCornerLab
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedR&DMainBuilding
+			title = crewReport
+			dsc = 1
+			scv = 0.665
+			sbv = 0.3
+			sci = 0.503
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedR&DObservatory
+			title = crewReport
+			dsc = 1
+			scv = 0.308
+			sbv = 0.3
+			sci = 1.038
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedR&DSideLab
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedR&DWindTunnel
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedSPH
+			title = crewReport
+			dsc = 1
+			scv = 0.552
+			sbv = 0.3
+			sci = 0.672
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedSPHWaterTower
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedTrackingStation
+			title = crewReport
+			dsc = 1
+			scv = 0.556
+			sbv = 0.3
+			sci = 0.667
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedTrackingStationHub
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedTrackingStationDishEast
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedTrackingStationDishSouth
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedVAB
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedVABPodMemorial
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedVABRoundTank
+			title = crewReport
+			dsc = 1
+			scv = 0.687
+			sbv = 0.3
+			sci = 0.47
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedVABSouthComplex
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfLandedBaikerbanur
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 1.5
+			cap = 1.5
+		}
+		Science
+		{
+			id = crewReport@KerbinSrfSplashedShores
+			title = crewReport
+			dsc = 1
+			scv = 0.216
+			sbv = 0.4
+			sci = 1.568
+			cap = 2
+		}
+		Science
+		{
+			id = crewReport@KerbinFlyingLowWater
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 3.5
+			cap = 3.5
+		}
+		Science
+		{
+			id = crewReport@KerbinFlyingLowGrasslands
+			title = crewReport
+			dsc = 1
+			scv = 0.216
+			sbv = 0.7
+			sci = 2.743
+			cap = 3.5
+		}
+		Science
+		{
+			id = crewReport@KerbinFlyingLowShores
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 3.5
+			cap = 3.5
+		}
+		Science
+		{
+			id = crewReport@KerbinFlyingLowMountains
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 3.5
+			cap = 3.5
+		}
+		Science
+		{
+			id = crewReport@KerbinFlyingLowBadlands
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 3.5
+			cap = 3.5
+		}
+		Science
+		{
+			id = crewReport@KerbinFlyingLowIceCaps
+			title = crewReport
+			dsc = 1
+			scv = 0.244
+			sbv = 0.7
+			sci = 2.647
+			cap = 3.5
+		}
+		Science
+		{
+			id = crewReport@KerbinFlyingLowSouthernIceShelf
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 3.5
+			cap = 3.5
+		}
+		Science
+		{
+			id = crewReport@KerbinFlyingHigh
+			title = crewReport
+			dsc = 1
+			scv = 0.229
+			sbv = 0.9
+			sci = 3.467
+			cap = 4.5
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedWater
+			title = evaReport
+			dsc = 1
+			scv = 0.318
+			sbv = 0.3
+			sci = 1.636
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedGrasslands
+			title = evaReport
+			dsc = 1
+			scv = 0.443
+			sbv = 0.3
+			sci = 1.338
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedShores
+			title = evaReport
+			dsc = 1
+			scv = 0.367
+			sbv = 0.3
+			sci = 1.52
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedMountains
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedDeserts
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedIceCaps
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedSouthernIceShelf
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedKSC
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedCrawlerway
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedFlagPole
+			title = evaReport
+			dsc = 1
+			scv = 0.686
+			sbv = 0.3
+			sci = 0.753
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedLaunchPad
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedR&D
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedR&DCornerLab
+			title = evaReport
+			dsc = 1
+			scv = 0.457
+			sbv = 0.3
+			sci = 1.304
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedR&DMainBuilding
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedR&DObservatory
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedR&DSideLab
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedSPH
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedSPHMainBuilding
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedSPHRoundTank
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedSPHWaterTower
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedTrackingStation
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedTrackingStationHub
+			title = evaReport
+			dsc = 1
+			scv = 0.421
+			sbv = 0.3
+			sci = 1.39
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedTrackingStationDishEast
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedTrackingStationDishNorth
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedTrackingStationDishSouth
+			title = evaReport
+			dsc = 1
+			scv = 0.201
+			sbv = 0.3
+			sci = 1.917
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedVAB
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedVABMainBuilding
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedVABPodMemorial
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedVABRoundTank
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedVABSouthComplex
+			title = evaReport
+			dsc = 1
+			scv = 0.595
+			sbv = 0.3
+			sci = 0.973
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfLandedVABTanks
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfSplashedWater
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.4
+			sci = 3.2
+			cap = 3.2
+		}
+		Science
+		{
+			id = evaReport@KerbinSrfSplashedShores
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.4
+			sci = 3.2
+			cap = 3.2
+		}
+		Science
+		{
+			id = evaReport@KerbinFlyingLowWater
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 5.6
+			cap = 5.6
+		}
+		Science
+		{
+			id = evaReport@KerbinFlyingLowGrasslands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 5.6
+			cap = 5.6
+		}
+		Science
+		{
+			id = evaReport@KerbinFlyingLowShores
+			title = evaReport
+			dsc = 1
+			scv = 0.629
+			sbv = 0.7
+			sci = 2.075
+			cap = 5.6
+		}
+		Science
+		{
+			id = evaReport@KerbinFlyingLowDeserts
+			title = evaReport
+			dsc = 1
+			scv = 0.563
+			sbv = 0.7
+			sci = 2.447
+			cap = 5.6
+		}
+		Science
+		{
+			id = evaReport@KerbinFlyingLowBadlands
+			title = evaReport
+			dsc = 1
+			scv = 0.601
+			sbv = 0.7
+			sci = 2.236
+			cap = 5.6
+		}
+		Science
+		{
+			id = evaReport@KerbinFlyingLowIceCaps
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 5.6
+			cap = 5.6
+		}
+		Science
+		{
+			id = evaReport@KerbinFlyingLowSouthernIceShelf
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 5.6
+			cap = 5.6
+		}
+		Science
+		{
+			id = evaReport@KerbinFlyingHigh
+			title = evaReport
+			dsc = 1
+			scv = 0.315
+			sbv = 0.9
+			sci = 4.935
+			cap = 7.2
+		}
+		Science
+		{
+			id = evaReport@KerbinInSpaceLowWater
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 8
+			cap = 8
+		}
+		Science
+		{
+			id = evaReport@KerbinInSpaceLowGrasslands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 8
+			cap = 8
+		}
+		Science
+		{
+			id = evaReport@KerbinInSpaceLowHighlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 8
+			cap = 8
+		}
+		Science
+		{
+			id = evaReport@KerbinInSpaceLowShores
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 8
+			cap = 8
+		}
+		Science
+		{
+			id = evaReport@KerbinInSpaceLowMountains
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 8
+			cap = 8
+		}
+		Science
+		{
+			id = evaReport@KerbinInSpaceLowDeserts
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 8
+			cap = 8
+		}
+		Science
+		{
+			id = evaReport@KerbinInSpaceLowBadlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 8
+			cap = 8
+		}
+		Science
+		{
+			id = evaReport@KerbinInSpaceLowIceCaps
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 8
+			cap = 8
+		}
+		Science
+		{
+			id = evaReport@KerbinInSpaceLowSouthernIceShelf
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 8
+			cap = 8
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedWater
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedGrasslands
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedShores
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedMountains
+			title = surfaceSample
+			dsc = 1
+			scv = 0.589
+			sbv = 0.3
+			sci = 4.937
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedDeserts
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedIceCaps
+			title = surfaceSample
+			dsc = 1
+			scv = 0.699
+			sbv = 0.3
+			sci = 3.61
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedSouthernIceShelf
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedKSC
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedCrawlerway
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedFlagPole
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedLaunchPad
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedR&D
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedR&DCornerLab
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedR&DMainBuilding
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedR&DObservatory
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedR&DSideLab
+			title = surfaceSample
+			dsc = 1
+			scv = 0.46
+			sbv = 0.3
+			sci = 6.484
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedR&DWindTunnel
+			title = surfaceSample
+			dsc = 1
+			scv = 0.209
+			sbv = 0.3
+			sci = 9.487
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedSPH
+			title = surfaceSample
+			dsc = 1
+			scv = 0.586
+			sbv = 0.3
+			sci = 4.971
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedSPHRoundTank
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedSPHWaterTower
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedTrackingStation
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedTrackingStationHub
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedTrackingStationDishEast
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedTrackingStationDishSouth
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedVAB
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedVABPodMemorial
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedVABRoundTank
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedIslandAirfield
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfLandedBaikerbanur
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfSplashedWater
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.4
+			sci = 16
+			cap = 16
+		}
+		Science
+		{
+			id = surfaceSample@KerbinSrfSplashedShores
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 0.4
+			sci = 16
+			cap = 16
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedWater
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedGrasslands
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedShores
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedMountains
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedDeserts
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedBadlands
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedTundra
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedIceCaps
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedSouthernIceShelf
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedKSC
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedCrawlerway
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedFlagPole
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedLaunchPad
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedR&D
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedR&DCornerLab
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.483
+			sbv = 0.3
+			sci = 2.016
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedR&DMainBuilding
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedR&DObservatory
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedR&DSideLab
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedSPH
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedSPHRoundTank
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedSPHWaterTower
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedTrackingStation
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedTrackingStationHub
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.21
+			sbv = 0.3
+			sci = 3.081
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedTrackingStationDishEast
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedVAB
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.383
+			sbv = 0.3
+			sci = 2.406
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedVABPodMemorial
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedVABRoundTank
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedVABSouthComplex
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedIslandAirfield
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfLandedBaikerbanur
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.9
+			cap = 3.9
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfSplashedWater
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.4
+			sci = 5.2
+			cap = 5.2
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinSrfSplashedShores
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 0.4
+			sci = 5.2
+			cap = 5.2
+		}
+		Science
+		{
+			id = mysteryGoo@KerbinFlyingLow
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.291
+			sbv = 0.7
+			sci = 6.448
+			cap = 9.1
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedWater
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedGrasslands
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.258
+			sbv = 0.3
+			sci = 7.125
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedShores
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedMountains
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedDeserts
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.402
+			sbv = 0.3
+			sci = 5.737
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedBadlands
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.378
+			sbv = 0.3
+			sci = 5.968
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedIceCaps
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.532
+			sbv = 0.3
+			sci = 4.491
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedSouthernIceShelf
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.688
+			sbv = 0.3
+			sci = 3
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedKSC
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedCrawlerway
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedFlagPole
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedLaunchPad
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedR&D
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedR&DCornerLab
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedR&DMainBuilding
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedR&DObservatory
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedR&DSideLab
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedR&DWindTunnel
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedSPH
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedSPHRoundTank
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedSPHWaterTower
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedTrackingStationHub
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedTrackingStationDishEast
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedTrackingStationDishNorth
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.541
+			sbv = 0.3
+			sci = 4.408
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedTrackingStationDishSouth
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedVAB
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedVABMainBuilding
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedVABPodMemorial
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.291
+			sbv = 0.3
+			sci = 6.807
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedVABRoundTank
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedVABSouthComplex
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfLandedBaikerbanur
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfSplashedWater
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.4
+			sci = 12.8
+			cap = 12.8
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinSrfSplashedShores
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.4
+			sci = 12.8
+			cap = 12.8
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinFlyingLow
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 22.4
+			cap = 22.4
+		}
+		Science
+		{
+			id = mobileMaterialsLab@KerbinFlyingHigh
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.202
+			sbv = 0.9
+			sci = 22.987
+			cap = 28.8
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedWater
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedGrasslands
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedShores
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedMountains
+			title = temperatureScan
+			dsc = 1
+			scv = 0.469
+			sbv = 0.3
+			sci = 1.275
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedDeserts
+			title = temperatureScan
+			dsc = 1
+			scv = 0.561
+			sbv = 0.3
+			sci = 1.053
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedBadlands
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedIceCaps
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedNorthernIceShelf
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedSouthernIceShelf
+			title = temperatureScan
+			dsc = 1
+			scv = 0.538
+			sbv = 0.3
+			sci = 1.108
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedKSC
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedCrawlerway
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedFlagPole
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedLaunchPad
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedR&D
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedR&DCornerLab
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedR&DMainBuilding
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedR&DObservatory
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedR&DSideLab
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedR&DWindTunnel
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedSPH
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedSPHRoundTank
+			title = temperatureScan
+			dsc = 1
+			scv = 0.307
+			sbv = 0.3
+			sci = 1.664
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedSPHWaterTower
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedTrackingStation
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedTrackingStationHub
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedTrackingStationDishEast
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedTrackingStationDishSouth
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedVAB
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedVABPodMemorial
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedVABRoundTank
+			title = temperatureScan
+			dsc = 1
+			scv = 0.406
+			sbv = 0.3
+			sci = 1.427
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedVABSouthComplex
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 2.4
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedIslandAirfield
+			title = temperatureScan
+			dsc = 1
+			scv = 0.368
+			sbv = 0.3
+			sci = 1.516
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfLandedBaikerbanur
+			title = temperatureScan
+			dsc = 1
+			scv = 0.406
+			sbv = 0.3
+			sci = 1.425
+			cap = 2.4
+		}
+		Science
+		{
+			id = temperatureScan@KerbinSrfSplashedWater
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.4
+			sci = 3.2
+			cap = 3.2
+		}
+		Science
+		{
+			id = temperatureScan@KerbinFlyingLowWater
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 5.6
+			cap = 5.6
+		}
+		Science
+		{
+			id = temperatureScan@KerbinFlyingLowShores
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 5.6
+			cap = 5.6
+		}
+		Science
+		{
+			id = temperatureScan@KerbinFlyingLowMountains
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 5.6
+			cap = 5.6
+		}
+		Science
+		{
+			id = temperatureScan@KerbinFlyingLowDeserts
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 5.6
+			cap = 5.6
+		}
+		Science
+		{
+			id = temperatureScan@KerbinFlyingLowBadlands
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 5.6
+			cap = 5.6
+		}
+		Science
+		{
+			id = temperatureScan@KerbinFlyingLowIceCaps
+			title = temperatureScan
+			dsc = 1
+			scv = 0.43
+			sbv = 0.7
+			sci = 3.19
+			cap = 5.6
+		}
+		Science
+		{
+			id = temperatureScan@KerbinFlyingLowSouthernIceShelf
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 5.6
+			cap = 5.6
+		}
+		Science
+		{
+			id = temperatureScan@KerbinFlyingHigh
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 0.9
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedWater
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedGrasslands
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedShores
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedMountains
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedDeserts
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedBadlands
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedIceCaps
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedSouthernIceShelf
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedCrawlerway
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedFlagPole
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedLaunchPad
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedRunway
+			title = barometerScan
+			dsc = 1
+			scv = 0.644
+			sbv = 0.3
+			sci = 1.28
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedR&D
+			title = barometerScan
+			dsc = 1
+			scv = 0.272
+			sbv = 0.3
+			sci = 2.619
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedR&DCornerLab
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedR&DMainBuilding
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedR&DSideLab
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedR&DWindTunnel
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedSPH
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedSPHRoundTank
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedSPHWaterTower
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedTrackingStation
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedTrackingStationHub
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedTrackingStationDishEast
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedTrackingStationDishSouth
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedVAB
+			title = barometerScan
+			dsc = 1
+			scv = 0.563
+			sbv = 0.3
+			sci = 1.573
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedVABPodMemorial
+			title = barometerScan
+			dsc = 1
+			scv = 0.688
+			sbv = 0.3
+			sci = 1.123
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedVABRoundTank
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedVABSouthComplex
+			title = barometerScan
+			dsc = 1
+			scv = 0.372
+			sbv = 0.3
+			sci = 2.26
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedIslandAirfield
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 3.6
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfLandedBaikerbanur
+			title = barometerScan
+			dsc = 1
+			scv = 0.581
+			sbv = 0.3
+			sci = 1.509
+			cap = 3.6
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfSplashedWater
+			title = barometerScan
+			dsc = 1
+			scv = 0.201
+			sbv = 0.4
+			sci = 3.838
+			cap = 4.8
+		}
+		Science
+		{
+			id = barometerScan@KerbinSrfSplashedShores
+			title = barometerScan
+			dsc = 1
+			scv = 0.383
+			sbv = 0.4
+			sci = 2.963
+			cap = 4.8
+		}
+		Science
+		{
+			id = barometerScan@KerbinFlyingLow
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 8.4
+			cap = 8.4
+		}
+		Science
+		{
+			id = barometerScan@KerbinFlyingHigh
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 0.9
+			sci = 10.8
+			cap = 10.8
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedWater
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedGrasslands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedShores
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedMountains
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedDeserts
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedBadlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedSouthernIceShelf
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedAdministration
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedCrawlerway
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedFlagPole
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedR&D
+			title = gravityScan
+			dsc = 1
+			scv = 0.283
+			sbv = 0.3
+			sci = 4.733
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedR&DCornerLab
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedR&DMainBuilding
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedR&DObservatory
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedR&DSideLab
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedR&DWindTunnel
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedSPHRoundTank
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedSPHWaterTower
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedTrackingStation
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedTrackingStationHub
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedTrackingStationDishEast
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedTrackingStationDishSouth
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedVAB
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedVABRoundTank
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedVABSouthComplex
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedIslandAirfield
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfLandedBaikerbanur
+			title = gravityScan
+			dsc = 1
+			scv = 0.344
+			sbv = 0.3
+			sci = 4.328
+			cap = 6.6
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfSplashedWater
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.4
+			sci = 8.8
+			cap = 8.8
+		}
+		Science
+		{
+			id = gravityScan@KerbinSrfSplashedShores
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 0.4
+			sci = 8.8
+			cap = 8.8
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceLowWater
+			title = gravityScan
+			dsc = 1
+			scv = 0.568
+			sbv = 1
+			sci = 9.501
+			cap = 22
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceLowShores
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 22
+			cap = 22
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceLowMountains
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 22
+			cap = 22
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceLowBadlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 22
+			cap = 22
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceLowIceCaps
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 22
+			cap = 22
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceLowSouthernIceShelf
+			title = gravityScan
+			dsc = 1
+			scv = 0.275
+			sbv = 1
+			sci = 15.955
+			cap = 22
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceHighWater
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 1.5
+			sci = 33
+			cap = 33
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceHighGrasslands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 1.5
+			sci = 33
+			cap = 33
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceHighShores
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 1.5
+			sci = 33
+			cap = 33
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceHighMountains
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 1.5
+			sci = 33
+			cap = 33
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceHighDeserts
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 1.5
+			sci = 33
+			cap = 33
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceHighBadlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 1.5
+			sci = 33
+			cap = 33
+		}
+		Science
+		{
+			id = gravityScan@KerbinInSpaceHighIceCaps
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 1.5
+			sci = 33
+			cap = 33
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedWater
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedGrasslands
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedMountains
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedDeserts
+			title = seismicScan
+			dsc = 1
+			scv = 0.609
+			sbv = 0.3
+			sci = 2.581
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedBadlands
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedIceCaps
+			title = seismicScan
+			dsc = 1
+			scv = 0.535
+			sbv = 0.3
+			sci = 3.071
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedSouthernIceShelf
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedKSC
+			title = seismicScan
+			dsc = 1
+			scv = 0.286
+			sbv = 0.3
+			sci = 4.713
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedCrawlerway
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedLaunchPad
+			title = seismicScan
+			dsc = 1
+			scv = 0.353
+			sbv = 0.3
+			sci = 4.273
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedR&D
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedR&DCornerLab
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedR&DMainBuilding
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedR&DObservatory
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedR&DSideLab
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedR&DWindTunnel
+			title = seismicScan
+			dsc = 1
+			scv = 0.336
+			sbv = 0.3
+			sci = 4.385
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedSPH
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedSPHRoundTank
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedSPHWaterTower
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedTrackingStation
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedTrackingStationHub
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedTrackingStationDishEast
+			title = seismicScan
+			dsc = 1
+			scv = 0.589
+			sbv = 0.3
+			sci = 2.709
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedTrackingStationDishNorth
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedTrackingStationDishSouth
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedVAB
+			title = seismicScan
+			dsc = 1
+			scv = 0.661
+			sbv = 0.3
+			sci = 2.237
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedVABPodMemorial
+			title = seismicScan
+			dsc = 1
+			scv = 0.414
+			sbv = 0.3
+			sci = 3.867
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedVABRoundTank
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedVABSouthComplex
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedIslandAirfield
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 6.6
+			cap = 6.6
+		}
+		Science
+		{
+			id = seismicScan@KerbinSrfLandedBaikerbanur
+			title = seismicScan
+			dsc = 1
+			scv = 0.436
+			sbv = 0.3
+			sci = 3.72
+			cap = 6.6
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedWater
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedGrasslands
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedShores
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedMountains
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedDeserts
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedBadlands
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0.57
+			sbv = 0.3
+			sci = 3.093
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedSouthernIceShelf
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0.325
+			sbv = 0.3
+			sci = 4.858
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedKSC
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedCrawlerway
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedFlagPole
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedLaunchPad
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedR&DCornerLab
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedR&DMainBuilding
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedR&DObservatory
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedR&DSideLab
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedR&DWindTunnel
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedSPH
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedSPHRoundTank
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedSPHWaterTower
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedTrackingStation
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedTrackingStationHub
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedTrackingStationDishSouth
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedVAB
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0.599
+			sbv = 0.3
+			sci = 2.886
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedVABPodMemorial
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0.534
+			sbv = 0.3
+			sci = 3.356
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedIslandAirfield
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinSrfLandedBaikerbanur
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.3
+			sci = 7.2
+			cap = 7.2
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingLowWater
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 16.8
+			cap = 16.8
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingLowGrasslands
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0.421
+			sbv = 0.7
+			sci = 9.731
+			cap = 16.8
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingLowShores
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 16.8
+			cap = 16.8
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingLowMountains
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 16.8
+			cap = 16.8
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingLowDeserts
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 16.8
+			cap = 16.8
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingLowIceCaps
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 16.8
+			cap = 16.8
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingLowSouthernIceShelf
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.7
+			sci = 16.8
+			cap = 16.8
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingHighWater
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.9
+			sci = 21.6
+			cap = 21.6
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingHighGrasslands
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0.41
+			sbv = 0.9
+			sci = 12.748
+			cap = 21.6
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingHighShores
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.9
+			sci = 21.6
+			cap = 21.6
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingHighDeserts
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.9
+			sci = 21.6
+			cap = 21.6
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingHighIceCaps
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0.456
+			sbv = 0.9
+			sci = 11.74
+			cap = 21.6
+		}
+		Science
+		{
+			id = atmosphereAnalysis@KerbinFlyingHighSouthernIceShelf
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 0.9
+			sci = 21.6
+			cap = 21.6
+		}
+		Science
+		{
+			id = recovery@KerbinFlew
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 6
+			cap = 6
+		}
+		Science
+		{
+			id = recovery@KerbinSubOrbited
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 9.6
+			cap = 9.6
+		}
+		Science
+		{
+			id = recovery@KerbinOrbited
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 12
+			cap = 12
+		}
+		Science
+		{
+			id = crewReport@MunSrfLandedMidlands
+			title = crewReport
+			dsc = 1
+			scv = 0.567
+			sbv = 4
+			sci = 8.656
+			cap = 20
+		}
+		Science
+		{
+			id = crewReport@MunSrfLandedNorthernBasin
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 20
+			cap = 20
+		}
+		Science
+		{
+			id = crewReport@MunSrfLandedNorthwestCrater
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 20
+			cap = 20
+		}
+		Science
+		{
+			id = crewReport@MunSrfLandedSouthwestCrater
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 20
+			cap = 20
+		}
+		Science
+		{
+			id = crewReport@MunSrfLandedFarsideCrater
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 20
+			cap = 20
+		}
+		Science
+		{
+			id = crewReport@MunSrfLandedCanyons
+			title = crewReport
+			dsc = 1
+			scv = 0.686
+			sbv = 4
+			sci = 6.27
+			cap = 20
+		}
+		Science
+		{
+			id = crewReport@MunSrfLandedPoles
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 20
+			cap = 20
+		}
+		Science
+		{
+			id = crewReport@MunSrfLandedPolarLowlands
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 20
+			cap = 20
+		}
+		Science
+		{
+			id = crewReport@MunSrfLandedHighlands
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 20
+			cap = 20
+		}
+		Science
+		{
+			id = crewReport@MunSrfLandedMidlandCraters
+			title = crewReport
+			dsc = 1
+			scv = 0.646
+			sbv = 4
+			sci = 7.07
+			cap = 20
+		}
+		Science
+		{
+			id = crewReport@MunSrfLandedTwinCraters
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 20
+			cap = 20
+		}
+		Science
+		{
+			id = crewReport@MunSrfLandedFarsideBasin
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 20
+			cap = 20
+		}
+		Science
+		{
+			id = crewReport@MunInSpaceLow
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 15
+			cap = 15
+		}
+		Science
+		{
+			id = crewReport@MunInSpaceHigh
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 10
+			cap = 10
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedMidlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedNorthernBasin
+			title = evaReport
+			dsc = 1
+			scv = 0.679
+			sbv = 4
+			sci = 10.276
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedNorthwestCrater
+			title = evaReport
+			dsc = 1
+			scv = 0.608
+			sbv = 4
+			sci = 12.532
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedSouthwestCrater
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedFarsideCrater
+			title = evaReport
+			dsc = 1
+			scv = 0.214
+			sbv = 4
+			sci = 25.157
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedCanyons
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedPoles
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedPolarLowlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedMidlandCraters
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedEastFarsideCrater
+			title = evaReport
+			dsc = 1
+			scv = 0.552
+			sbv = 4
+			sci = 14.328
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedTwinCraters
+			title = evaReport
+			dsc = 1
+			scv = 0.657
+			sbv = 4
+			sci = 10.987
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedLowlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunSrfLandedFarsideBasin
+			title = evaReport
+			dsc = 1
+			scv = 0.456
+			sbv = 4
+			sci = 17.403
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowMidlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowNorthernBasin
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowNorthwestCrater
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowFarsideCrater
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowCanyons
+			title = evaReport
+			dsc = 1
+			scv = 0.212
+			sbv = 3
+			sci = 18.922
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowPolarCrater
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowPoles
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowPolarLowlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowHighlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowMidlandCraters
+			title = evaReport
+			dsc = 1
+			scv = 0.505
+			sbv = 3
+			sci = 11.891
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowEastFarsideCrater
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowTwinCraters
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowLowlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceLowFarsideBasin
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = evaReport@MunInSpaceHigh
+			title = evaReport
+			dsc = 1
+			scv = 0.402
+			sbv = 2
+			sci = 9.57
+			cap = 16
+		}
+		Science
+		{
+			id = evaScience@MunSrfLanded
+			title = evaScience
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 100
+			cap = 100
+		}
+		Science
+		{
+			id = evaScience@MunInSpaceLow
+			title = evaScience
+			dsc = 1
+			scv = 0.376
+			sbv = 3
+			sci = 46.805
+			cap = 75
+		}
+		Science
+		{
+			id = evaScience@MunInSpaceHigh
+			title = evaScience
+			dsc = 1
+			scv = 0.505
+			sbv = 2
+			sci = 24.745
+			cap = 50
+		}
+		Science
+		{
+			id = surfaceSample@MunSrfLandedMidlands
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = surfaceSample@MunSrfLandedNorthernBasin
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = surfaceSample@MunSrfLandedNorthwestCrater
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = surfaceSample@MunSrfLandedSouthwestCrater
+			title = surfaceSample
+			dsc = 1
+			scv = 0.441
+			sbv = 4
+			sci = 89.407
+			cap = 160
+		}
+		Science
+		{
+			id = surfaceSample@MunSrfLandedFarsideCrater
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = surfaceSample@MunSrfLandedCanyons
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = surfaceSample@MunSrfLandedPoles
+			title = surfaceSample
+			dsc = 1
+			scv = 0.341
+			sbv = 4
+			sci = 105.405
+			cap = 160
+		}
+		Science
+		{
+			id = surfaceSample@MunSrfLandedPolarLowlands
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = surfaceSample@MunSrfLandedHighlands
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = surfaceSample@MunSrfLandedMidlandCraters
+			title = surfaceSample
+			dsc = 1
+			scv = 0.309
+			sbv = 4
+			sci = 110.589
+			cap = 160
+		}
+		Science
+		{
+			id = surfaceSample@MunSrfLandedTwinCraters
+			title = surfaceSample
+			dsc = 1
+			scv = 0.339
+			sbv = 4
+			sci = 105.756
+			cap = 160
+		}
+		Science
+		{
+			id = mysteryGoo@MunSrfLandedNorthwestCrater
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.564
+			sbv = 4
+			sci = 22.663
+			cap = 52
+		}
+		Science
+		{
+			id = mysteryGoo@MunSrfLandedSouthwestCrater
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 52
+			cap = 52
+		}
+		Science
+		{
+			id = mysteryGoo@MunSrfLandedFarsideCrater
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 52
+			cap = 52
+		}
+		Science
+		{
+			id = mysteryGoo@MunSrfLandedCanyons
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 52
+			cap = 52
+		}
+		Science
+		{
+			id = mysteryGoo@MunSrfLandedPoles
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.367
+			sbv = 4
+			sci = 32.925
+			cap = 52
+		}
+		Science
+		{
+			id = mysteryGoo@MunSrfLandedPolarLowlands
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 52
+			cap = 52
+		}
+		Science
+		{
+			id = mysteryGoo@MunSrfLandedHighlands
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 52
+			cap = 52
+		}
+		Science
+		{
+			id = mysteryGoo@MunSrfLandedMidlandCraters
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 52
+			cap = 52
+		}
+		Science
+		{
+			id = mysteryGoo@MunSrfLandedTwinCraters
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 52
+			cap = 52
+		}
+		Science
+		{
+			id = mysteryGoo@MunSrfLandedLowlands
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.243
+			sbv = 4
+			sci = 39.383
+			cap = 52
+		}
+		Science
+		{
+			id = mysteryGoo@MunSrfLandedFarsideBasin
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 52
+			cap = 52
+		}
+		Science
+		{
+			id = mysteryGoo@MunInSpaceLow
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.256
+			sbv = 3
+			sci = 29.022
+			cap = 39
+		}
+		Science
+		{
+			id = mysteryGoo@MunInSpaceHigh
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.425
+			sbv = 2
+			sci = 14.952
+			cap = 26
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedMidlands
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 128
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedNorthernBasin
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 128
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedNorthwestCrater
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.557
+			sbv = 4
+			sci = 56.725
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedSouthwestCrater
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 128
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedFarsideCrater
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 128
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedCanyons
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 128
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedPoles
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 128
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedPolarLowlands
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.212
+			sbv = 4
+			sci = 100.925
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedHighlands
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 128
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedMidlandCraters
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.638
+			sbv = 4
+			sci = 46.319
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedEastFarsideCrater
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 128
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedTwinCraters
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 128
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedLowlands
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 128
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunSrfLandedFarsideBasin
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 128
+			cap = 128
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MunInSpaceLow
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 96
+			cap = 96
+		}
+		Science
+		{
+			id = temperatureScan@MunSrfLandedMidlands
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = temperatureScan@MunSrfLandedNorthernBasin
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = temperatureScan@MunSrfLandedNorthwestCrater
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = temperatureScan@MunSrfLandedSouthwestCrater
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = temperatureScan@MunSrfLandedFarsideCrater
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = temperatureScan@MunSrfLandedCanyons
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = temperatureScan@MunSrfLandedPoles
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = temperatureScan@MunSrfLandedPolarLowlands
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = temperatureScan@MunSrfLandedHighlands
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = temperatureScan@MunSrfLandedMidlandCraters
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = temperatureScan@MunSrfLandedTwinCraters
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = temperatureScan@MunSrfLandedFarsideBasin
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = temperatureScan@MunInSpaceHigh
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 16
+			cap = 16
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedMidlands
+			title = barometerScan
+			dsc = 1
+			scv = 0.402
+			sbv = 4
+			sci = 28.691
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedNorthernBasin
+			title = barometerScan
+			dsc = 1
+			scv = 0.623
+			sbv = 4
+			sci = 18.113
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedEastCrater
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 48
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedNorthwestCrater
+			title = barometerScan
+			dsc = 1
+			scv = 0.539
+			sbv = 4
+			sci = 22.142
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedSouthwestCrater
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 48
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedFarsideCrater
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 48
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedCanyons
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 48
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedPoles
+			title = barometerScan
+			dsc = 1
+			scv = 0.228
+			sbv = 4
+			sci = 37.049
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedPolarLowlands
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 48
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedHighlands
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 48
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedHighlandCraters
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 48
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedMidlandCraters
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 48
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedTwinCraters
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 48
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedLowlands
+			title = barometerScan
+			dsc = 1
+			scv = 0.297
+			sbv = 4
+			sci = 33.736
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunSrfLandedFarsideBasin
+			title = barometerScan
+			dsc = 1
+			scv = 0.334
+			sbv = 4
+			sci = 31.968
+			cap = 48
+		}
+		Science
+		{
+			id = barometerScan@MunInSpaceLow
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 36
+			cap = 36
+		}
+		Science
+		{
+			id = barometerScan@MunInSpaceHigh
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = gravityScan@MunSrfLandedNorthwestCrater
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MunSrfLandedSouthwestCrater
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MunSrfLandedFarsideCrater
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MunSrfLandedCanyons
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MunSrfLandedPoles
+			title = gravityScan
+			dsc = 1
+			scv = 0.383
+			sbv = 4
+			sci = 54.288
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MunSrfLandedPolarLowlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MunSrfLandedHighlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MunSrfLandedMidlandCraters
+			title = gravityScan
+			dsc = 1
+			scv = 0.28
+			sbv = 4
+			sci = 63.369
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MunSrfLandedTwinCraters
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MunSrfLandedFarsideBasin
+			title = gravityScan
+			dsc = 1
+			scv = 0.247
+			sbv = 4
+			sci = 66.223
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceLowMidlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 66
+			cap = 66
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceLowNorthernBasin
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 66
+			cap = 66
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceLowNorthwestCrater
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 66
+			cap = 66
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceLowSouthwestCrater
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 66
+			cap = 66
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceLowFarsideCrater
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 66
+			cap = 66
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceLowCanyons
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 66
+			cap = 66
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceLowPoles
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 66
+			cap = 66
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceLowPolarLowlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 66
+			cap = 66
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceLowHighlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 66
+			cap = 66
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceLowMidlandCraters
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 66
+			cap = 66
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceLowLowlands
+			title = gravityScan
+			dsc = 1
+			scv = 0.483
+			sbv = 3
+			sci = 34.126
+			cap = 66
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceLowFarsideBasin
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 66
+			cap = 66
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceHighMidlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 44
+			cap = 44
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceHighNorthernBasin
+			title = gravityScan
+			dsc = 1
+			scv = 0.25
+			sbv = 2
+			sci = 32.989
+			cap = 44
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceHighNorthwestCrater
+			title = gravityScan
+			dsc = 1
+			scv = 0.633
+			sbv = 2
+			sci = 16.164
+			cap = 44
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceHighSouthwestCrater
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 44
+			cap = 44
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceHighPoles
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 44
+			cap = 44
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceHighPolarLowlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 44
+			cap = 44
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceHighHighlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 44
+			cap = 44
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceHighMidlandCraters
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 44
+			cap = 44
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceHighTwinCraters
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 44
+			cap = 44
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceHighLowlands
+			title = gravityScan
+			dsc = 1
+			scv = 0.243
+			sbv = 2
+			sci = 33.306
+			cap = 44
+		}
+		Science
+		{
+			id = gravityScan@MunInSpaceHighFarsideBasin
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 44
+			cap = 44
+		}
+		Science
+		{
+			id = seismicScan@MunSrfLandedMidlands
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = seismicScan@MunSrfLandedNorthernBasin
+			title = seismicScan
+			dsc = 1
+			scv = 0.607
+			sbv = 4
+			sci = 34.613
+			cap = 88
+		}
+		Science
+		{
+			id = seismicScan@MunSrfLandedSouthwestCrater
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = seismicScan@MunSrfLandedFarsideCrater
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = seismicScan@MunSrfLandedPoles
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = seismicScan@MunSrfLandedPolarLowlands
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = seismicScan@MunSrfLandedHighlands
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = seismicScan@MunSrfLandedTwinCraters
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = seismicScan@MunSrfLandedLowlands
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = seismicScan@MunSrfLandedFarsideBasin
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = infraredTelescope@MunInSpaceHigh
+			title = infraredTelescope
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 44
+			cap = 44
+		}
+		Science
+		{
+			id = magnetometer@MunInSpaceLow
+			title = magnetometer
+			dsc = 1
+			scv = 0
+			sbv = 3
+			sci = 135
+			cap = 135
+		}
+		Science
+		{
+			id = magnetometer@MunInSpaceHigh
+			title = magnetometer
+			dsc = 1
+			scv = 0
+			sbv = 2
+			sci = 90
+			cap = 90
+		}
+		Science
+		{
+			id = recovery@MunFlewBy
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 14.4
+			cap = 14.4
+		}
+		Science
+		{
+			id = recovery@MunSurfaced
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 36
+			cap = 36
+		}
+		Science
+		{
+			id = crewReport@MinmusSrfLandedHighlands
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 25
+			cap = 25
+		}
+		Science
+		{
+			id = crewReport@MinmusSrfLandedMidlands
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 25
+			cap = 25
+		}
+		Science
+		{
+			id = crewReport@MinmusSrfLandedFlats
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 25
+			cap = 25
+		}
+		Science
+		{
+			id = crewReport@MinmusSrfLandedGreaterFlats
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 25
+			cap = 25
+		}
+		Science
+		{
+			id = crewReport@MinmusSrfLandedLesserFlats
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 25
+			cap = 25
+		}
+		Science
+		{
+			id = crewReport@MinmusSrfLandedPoles
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 25
+			cap = 25
+		}
+		Science
+		{
+			id = crewReport@MinmusSrfLandedSlopes
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 25
+			cap = 25
+		}
+		Science
+		{
+			id = evaReport@MinmusSrfLandedHighlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = evaReport@MinmusSrfLandedMidlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = evaReport@MinmusSrfLandedGreaterFlats
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = evaReport@MinmusSrfLandedLesserFlats
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = evaReport@MinmusSrfLandedPoles
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = evaReport@MinmusSrfLandedSlopes
+			title = evaReport
+			dsc = 1
+			scv = 0.556
+			sbv = 5
+			sci = 17.743
+			cap = 40
+		}
+		Science
+		{
+			id = evaReport@MinmusInSpaceLowHighlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MinmusInSpaceLowMidlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MinmusInSpaceLowFlats
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MinmusInSpaceLowGreaterFlats
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MinmusInSpaceLowLesserFlats
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MinmusInSpaceLowPoles
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaReport@MinmusInSpaceLowSlopes
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 32
+			cap = 32
+		}
+		Science
+		{
+			id = evaScience@MinmusSrfLanded
+			title = evaScience
+			dsc = 1
+			scv = 0.636
+			sbv = 5
+			sci = 45.513
+			cap = 125
+		}
+		Science
+		{
+			id = surfaceSample@MinmusSrfLandedHighlands
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 200
+			cap = 200
+		}
+		Science
+		{
+			id = surfaceSample@MinmusSrfLandedMidlands
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 200
+			cap = 200
+		}
+		Science
+		{
+			id = surfaceSample@MinmusSrfLandedFlats
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 200
+			cap = 200
+		}
+		Science
+		{
+			id = surfaceSample@MinmusSrfLandedGreaterFlats
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 200
+			cap = 200
+		}
+		Science
+		{
+			id = surfaceSample@MinmusSrfLandedLesserFlats
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 200
+			cap = 200
+		}
+		Science
+		{
+			id = surfaceSample@MinmusSrfLandedSlopes
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 200
+			cap = 200
+		}
+		Science
+		{
+			id = mysteryGoo@MinmusSrfLandedHighlands
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.245
+			sbv = 5
+			sci = 49.059
+			cap = 65
+		}
+		Science
+		{
+			id = mysteryGoo@MinmusSrfLandedMidlands
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 65
+			cap = 65
+		}
+		Science
+		{
+			id = mysteryGoo@MinmusSrfLandedFlats
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 65
+			cap = 65
+		}
+		Science
+		{
+			id = mysteryGoo@MinmusSrfLandedGreaterFlats
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 65
+			cap = 65
+		}
+		Science
+		{
+			id = mysteryGoo@MinmusSrfLandedLesserFlats
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 65
+			cap = 65
+		}
+		Science
+		{
+			id = mysteryGoo@MinmusSrfLandedPoles
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 65
+			cap = 65
+		}
+		Science
+		{
+			id = mysteryGoo@MinmusSrfLandedSlopes
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 65
+			cap = 65
+		}
+		Science
+		{
+			id = mysteryGoo@MinmusInSpaceLow
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 52
+			cap = 52
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MinmusSrfLandedHighlands
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MinmusSrfLandedMidlands
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.271
+			sbv = 5
+			sci = 116.602
+			cap = 160
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MinmusSrfLandedFlats
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MinmusSrfLandedGreaterFlats
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MinmusSrfLandedPoles
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = mobileMaterialsLab@MinmusSrfLandedSlopes
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = temperatureScan@MinmusSrfLandedHighlands
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = temperatureScan@MinmusSrfLandedMidlands
+			title = temperatureScan
+			dsc = 1
+			scv = 0.222
+			sbv = 5
+			sci = 31.112
+			cap = 40
+		}
+		Science
+		{
+			id = temperatureScan@MinmusSrfLandedFlats
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = temperatureScan@MinmusSrfLandedGreaterFlats
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = temperatureScan@MinmusSrfLandedPoles
+			title = temperatureScan
+			dsc = 1
+			scv = 0.357
+			sbv = 5
+			sci = 25.729
+			cap = 40
+		}
+		Science
+		{
+			id = temperatureScan@MinmusSrfLandedSlopes
+			title = temperatureScan
+			dsc = 1
+			scv = 0.304
+			sbv = 5
+			sci = 27.848
+			cap = 40
+		}
+		Science
+		{
+			id = barometerScan@MinmusSrfLandedFlats
+			title = barometerScan
+			dsc = 1
+			scv = 0.41
+			sbv = 5
+			sci = 35.373
+			cap = 60
+		}
+		Science
+		{
+			id = barometerScan@MinmusSrfLandedGreaterFlats
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 60
+			cap = 60
+		}
+		Science
+		{
+			id = barometerScan@MinmusSrfLandedLesserFlats
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 60
+			cap = 60
+		}
+		Science
+		{
+			id = barometerScan@MinmusSrfLandedPoles
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 60
+			cap = 60
+		}
+		Science
+		{
+			id = barometerScan@MinmusSrfLandedSlopes
+			title = barometerScan
+			dsc = 1
+			scv = 0.335
+			sbv = 5
+			sci = 39.929
+			cap = 60
+		}
+		Science
+		{
+			id = gravityScan@MinmusSrfLandedHighlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = gravityScan@MinmusSrfLandedLowlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = gravityScan@MinmusSrfLandedFlats
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = gravityScan@MinmusSrfLandedLesserFlats
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = gravityScan@MinmusSrfLandedPoles
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = gravityScan@MinmusSrfLandedSlopes
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceLowHighlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceLowMidlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceLowLowlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceLowFlats
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceLowGreatFlats
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceLowGreaterFlats
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceLowLesserFlats
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceLowPoles
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceLowSlopes
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 4
+			sci = 88
+			cap = 88
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceHighHighlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 2.5
+			sci = 55
+			cap = 55
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceHighMidlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 2.5
+			sci = 55
+			cap = 55
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceHighFlats
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 2.5
+			sci = 55
+			cap = 55
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceHighGreaterFlats
+			title = gravityScan
+			dsc = 1
+			scv = 0.561
+			sbv = 2.5
+			sci = 24.157
+			cap = 55
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceHighPoles
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 2.5
+			sci = 55
+			cap = 55
+		}
+		Science
+		{
+			id = gravityScan@MinmusInSpaceHighSlopes
+			title = gravityScan
+			dsc = 1
+			scv = 0.545
+			sbv = 2.5
+			sci = 25.037
+			cap = 55
+		}
+		Science
+		{
+			id = seismicScan@MinmusSrfLandedHighlands
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = seismicScan@MinmusSrfLandedMidlands
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = seismicScan@MinmusSrfLandedFlats
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = seismicScan@MinmusSrfLandedGreatFlats
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = seismicScan@MinmusSrfLandedLesserFlats
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = seismicScan@MinmusSrfLandedPoles
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = seismicScan@MinmusSrfLandedSlopes
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = recovery@MinmusSubOrbited
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 30
+			cap = 30
+		}
+		Science
+		{
+			id = recovery@MinmusOrbited
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 24
+			cap = 24
+		}
+		Science
+		{
+			id = crewReport@DunaFlyingLowCraters
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 25
+			cap = 25
+		}
+		Science
+		{
+			id = crewReport@DunaFlyingHigh
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 25
+			cap = 25
+		}
+		Science
+		{
+			id = evaReport@DunaFlyingHigh
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = evaScience@DunaSrfLanded
+			title = evaScience
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 200
+			cap = 200
+		}
+		Science
+		{
+			id = evaScience@DunaInSpaceHigh
+			title = evaScience
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 125
+			cap = 125
+		}
+		Science
+		{
+			id = mysteryGoo@DunaSrfLandedHighlands
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 104
+			cap = 104
+		}
+		Science
+		{
+			id = mysteryGoo@DunaFlyingHigh
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 65
+			cap = 65
+		}
+		Science
+		{
+			id = mobileMaterialsLab@DunaFlyingHigh
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = temperatureScan@DunaFlyingLowMidlands
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = temperatureScan@DunaFlyingLowMidlandSea
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = temperatureScan@DunaFlyingHigh
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = barometerScan@DunaSrfLandedMidlands
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 96
+			cap = 96
+		}
+		Science
+		{
+			id = barometerScan@DunaFlyingHigh
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 60
+			cap = 60
+		}
+		Science
+		{
+			id = gravityScan@DunaSrfLandedMidlandSea
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 176
+			cap = 176
+		}
+		Science
+		{
+			id = gravityScan@DunaInSpaceHighNorthernBasin
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = atmosphereAnalysis@DunaSrfLandedMidlands
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 192
+			cap = 192
+		}
+		Science
+		{
+			id = atmosphereAnalysis@DunaSrfLandedCraters
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 192
+			cap = 192
+		}
+		Science
+		{
+			id = atmosphereAnalysis@DunaFlyingLowHighlands
+			title = atmosphereAnalysis
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 120
+			cap = 120
+		}
+		Science
+		{
+			id = recovery@DunaFlewBy
+			title = recovery
+			dsc = 1
+			scv = 0.649
+			sbv = 1
+			sci = 12.62
+			cap = 36
+		}
+		Science
+		{
+			id = recovery@DunaSubOrbited
+			title = recovery
+			dsc = 1
+			scv = 0.248
+			sbv = 1
+			sci = 45.149
+			cap = 60
+		}
+		Science
+		{
+			id = crewReport@IkeSrfLandedSouthPole
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = crewReport@IkeSrfLandedCentralMountainRange
+			title = crewReport
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = crewReport@IkeInSpaceHigh
+			title = crewReport
+			dsc = 1
+			scv = 0.652
+			sbv = 5
+			sci = 8.704
+			cap = 25
+		}
+		Science
+		{
+			id = evaReport@IkeSrfLandedPolarLowlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 64
+			cap = 64
+		}
+		Science
+		{
+			id = evaReport@IkeSrfLandedSouthEasternMountainRange
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 64
+			cap = 64
+		}
+		Science
+		{
+			id = evaReport@IkeSrfLandedSouthPole
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 64
+			cap = 64
+		}
+		Science
+		{
+			id = evaReport@IkeSrfLandedCentralMountainRange
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 64
+			cap = 64
+		}
+		Science
+		{
+			id = evaReport@IkeInSpaceLowPolarLowlands
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 7
+			sci = 56
+			cap = 56
+		}
+		Science
+		{
+			id = evaReport@IkeInSpaceLowSouthEasternMountainRange
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 7
+			sci = 56
+			cap = 56
+		}
+		Science
+		{
+			id = evaReport@IkeInSpaceLowSouthPole
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 7
+			sci = 56
+			cap = 56
+		}
+		Science
+		{
+			id = evaReport@IkeInSpaceLowCentralMountainRange
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 7
+			sci = 56
+			cap = 56
+		}
+		Science
+		{
+			id = evaReport@IkeInSpaceHigh
+			title = evaReport
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 40
+			cap = 40
+		}
+		Science
+		{
+			id = evaScience@IkeSrfLanded
+			title = evaScience
+			dsc = 1
+			scv = 0.575
+			sbv = 8
+			sci = 85.067
+			cap = 200
+		}
+		Science
+		{
+			id = evaScience@IkeInSpaceHigh
+			title = evaScience
+			dsc = 1
+			scv = 0.358
+			sbv = 5
+			sci = 80.222
+			cap = 125
+		}
+		Science
+		{
+			id = surfaceSample@IkeSrfLandedPolarLowlands
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 320
+			cap = 320
+		}
+		Science
+		{
+			id = surfaceSample@IkeSrfLandedSouthEasternMountainRange
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 320
+			cap = 320
+		}
+		Science
+		{
+			id = surfaceSample@IkeSrfLandedSouthPole
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 320
+			cap = 320
+		}
+		Science
+		{
+			id = surfaceSample@IkeSrfLandedCentralMountainRange
+			title = surfaceSample
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 320
+			cap = 320
+		}
+		Science
+		{
+			id = mysteryGoo@IkeSrfLandedPolarLowlands
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.408
+			sbv = 8
+			sci = 61.527
+			cap = 104
+		}
+		Science
+		{
+			id = mysteryGoo@IkeSrfLandedSouthEasternMountainRange
+			title = mysteryGoo
+			dsc = 1
+			scv = 0.584
+			sbv = 8
+			sci = 43.267
+			cap = 104
+		}
+		Science
+		{
+			id = mysteryGoo@IkeSrfLandedSouthPole
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 104
+			cap = 104
+		}
+		Science
+		{
+			id = mysteryGoo@IkeSrfLandedCentralMountainRange
+			title = mysteryGoo
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 104
+			cap = 104
+		}
+		Science
+		{
+			id = mobileMaterialsLab@IkeSrfLandedPolarLowlands
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 256
+			cap = 256
+		}
+		Science
+		{
+			id = mobileMaterialsLab@IkeSrfLandedLowlands
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 256
+			cap = 256
+		}
+		Science
+		{
+			id = mobileMaterialsLab@IkeSrfLandedSouthEasternMountainRange
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0.501
+			sbv = 8
+			sci = 127.83
+			cap = 256
+		}
+		Science
+		{
+			id = mobileMaterialsLab@IkeSrfLandedSouthPole
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 256
+			cap = 256
+		}
+		Science
+		{
+			id = mobileMaterialsLab@IkeSrfLandedCentralMountainRange
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 256
+			cap = 256
+		}
+		Science
+		{
+			id = mobileMaterialsLab@IkeInSpaceHigh
+			title = mobileMaterialsLab
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 160
+			cap = 160
+		}
+		Science
+		{
+			id = temperatureScan@IkeSrfLandedPolarLowlands
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 64
+			cap = 64
+		}
+		Science
+		{
+			id = temperatureScan@IkeSrfLandedSouthEasternMountainRange
+			title = temperatureScan
+			dsc = 1
+			scv = 0.592
+			sbv = 8
+			sci = 26.139
+			cap = 64
+		}
+		Science
+		{
+			id = temperatureScan@IkeSrfLandedSouthPole
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 64
+			cap = 64
+		}
+		Science
+		{
+			id = temperatureScan@IkeSrfLandedCentralMountainRange
+			title = temperatureScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 64
+			cap = 64
+		}
+		Science
+		{
+			id = temperatureScan@IkeInSpaceHigh
+			title = temperatureScan
+			dsc = 1
+			scv = 0.309
+			sbv = 5
+			sci = 27.623
+			cap = 40
+		}
+		Science
+		{
+			id = barometerScan@IkeSrfLandedPolarLowlands
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 96
+			cap = 96
+		}
+		Science
+		{
+			id = barometerScan@IkeSrfLandedSouthEasternMountainRange
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 96
+			cap = 96
+		}
+		Science
+		{
+			id = barometerScan@IkeSrfLandedSouthPole
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 96
+			cap = 96
+		}
+		Science
+		{
+			id = barometerScan@IkeSrfLandedCentralMountainRange
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 96
+			cap = 96
+		}
+		Science
+		{
+			id = barometerScan@IkeInSpaceHigh
+			title = barometerScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 60
+			cap = 60
+		}
+		Science
+		{
+			id = gravityScan@IkeSrfLandedPolarLowlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 176
+			cap = 176
+		}
+		Science
+		{
+			id = gravityScan@IkeSrfLandedSouthPole
+			title = gravityScan
+			dsc = 1
+			scv = 0.615
+			sbv = 8
+			sci = 67.838
+			cap = 176
+		}
+		Science
+		{
+			id = gravityScan@IkeInSpaceLowPolarLowlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 7
+			sci = 154
+			cap = 154
+		}
+		Science
+		{
+			id = gravityScan@IkeInSpaceLowSouthEasternMountainRange
+			title = gravityScan
+			dsc = 1
+			scv = 0.646
+			sbv = 7
+			sci = 54.52
+			cap = 154
+		}
+		Science
+		{
+			id = gravityScan@IkeInSpaceLowSouthPole
+			title = gravityScan
+			dsc = 1
+			scv = 0.473
+			sbv = 7
+			sci = 81.234
+			cap = 154
+		}
+		Science
+		{
+			id = gravityScan@IkeInSpaceLowCentralMountainRange
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 7
+			sci = 154
+			cap = 154
+		}
+		Science
+		{
+			id = gravityScan@IkeInSpaceHighPolarLowlands
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = gravityScan@IkeInSpaceHighSouthEasternMountainRange
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = gravityScan@IkeInSpaceHighSouthPole
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = gravityScan@IkeInSpaceHighCentralMountainRange
+			title = gravityScan
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = seismicScan@IkeSrfLandedPolarLowlands
+			title = seismicScan
+			dsc = 1
+			scv = 0.318
+			sbv = 8
+			sci = 120.048
+			cap = 176
+		}
+		Science
+		{
+			id = seismicScan@IkeSrfLandedSouthEasternMountainRange
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 176
+			cap = 176
+		}
+		Science
+		{
+			id = seismicScan@IkeSrfLandedSouthPole
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 176
+			cap = 176
+		}
+		Science
+		{
+			id = seismicScan@IkeSrfLandedCentralMountainRange
+			title = seismicScan
+			dsc = 1
+			scv = 0
+			sbv = 8
+			sci = 176
+			cap = 176
+		}
+		Science
+		{
+			id = infraredTelescope@IkeInSpaceHigh
+			title = infraredTelescope
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 110
+			cap = 110
+		}
+		Science
+		{
+			id = magnetometer@IkeInSpaceHigh
+			title = magnetometer
+			dsc = 1
+			scv = 0
+			sbv = 5
+			sci = 225
+			cap = 225
+		}
+		Science
+		{
+			id = recovery@IkeSubOrbited
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 60
+			cap = 60
+		}
+		Science
+		{
+			id = recovery@IkeSurfaced
+			title = recovery
+			dsc = 1
+			scv = 0
+			sbv = 1
+			sci = 90
+			cap = 90
+		}
+	}
+	SCENARIO
+	{
+		name = DeployedScience
+	}
+	FLIGHTSTATE
+	{
+		VESSEL
+		{
+			name = Sonde Ike 2
+			PART
+			{
+				MODULE
+				{
+					name = ModuleScienceContainer
+					ScienceData
+					{
+						data = 25
+						subjectID = surfaceSample@IkeSrfLandedLowlands
+						xmit = 1
+					}
+					ScienceData
+					{
+						data = 25
+						subjectID = evaReport@DunaSrfLandedNorthernBasin
+						xmit = 1
+					}
+					ScienceData
+					{
+						data = 25
+						subjectID = crewReport@DunaSrfLandedPoles
+						xmit = 1
+					}
+					ScienceData
+					{
+						data = 25
+						subjectID = infraredTelescope@DunaInSpaceHigh
+						xmit = 1
+					}
+				}
+			}
+		}
+	}
+}

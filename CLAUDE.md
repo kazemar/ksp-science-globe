@@ -1,0 +1,54 @@
+# Relevés de science KSP
+
+Application web statique (Vite, Three.js, JavaScript sans framework) qui montre l'avancement de la science de KSP 1.12.5 sur des globes. Interface en français.
+
+## Commandes
+
+- `npm run dev`, `npm run build`, `npm test` (Node 22.12 ou plus)
+- `SAVES_DIR=... npm start` après un build : serveur local utilisé par Docker
+- `python tools/build_biomes.py <kittopia-dumps>` puis `node tools/make_example.mjs` : régénère `public/data/`, ne jamais l'éditer à la main
+
+## Repères
+
+- `src/experiments.js` : catalogue des expériences, masques, mini-biomes du KSC
+- `src/sfs.js` : lecture de `persistent.sfs`, `ScienceDefs.cfg` et de l'export du plugin
+- `src/scansat.js` : décodage de la couverture SCANsat, seuils de science
+- `src/model.js` : relevés possibles, croisement avec la sauvegarde, totaux
+- `src/palettes.js` : jeux de couleurs et motifs de la vue Avancement (motifs dessinés deux fois : shader de `globe.js` et `hasInk` pour les vignettes, à garder identiques)
+- `src/globe.js` : rendu ; `src/sources.js` : accès aux fichiers et au serveur ; `src/main.js` : interface
+- `sfs.js` et `model.js` ne touchent pas au DOM : toute règle de jeu y va, avec un test
+
+## Pièges
+
+- Identifiant d'un relevé : `<expérience>@<astre><situation><biome sans espaces>`, par exemple `surfaceSample@MunSrfLandedMidlands`.
+- Nom interne et nom affiché d'un biome diffèrent parfois : « Northern Basin » s'affiche « Northeast Basin » sur Mun et Duna. Accepter les deux.
+- Le Soleil s'appelle `Sun` dans les fichiers, Kerbol à l'écran.
+- Les cartes brutes de KSP ont la longitude inversée et décalée de 90° : u = 1 - (lon - 90) / 360. `build_biomes.py` les redresse, le reste du code travaille en lon/lat normales (est positif).
+- Sur Eve, Craters et Akatsuki Lake sont inaccessibles et exclus des totaux. Grissom Crater (Tylo) manque sur la carte mais compte.
+- `evaScience` annonce un masque de 63 dans ScienceDefs.cfg, mais ne sert que posé ou dans l'espace (49).
+- Détection : sans indice, seul le jeu de base est affiché. Ordre de priorité dans `buildState` : choix manuel, sauvegarde (`installed`), définitions chargées. `ROCScenario`, `ROCSeed` et `DeployedScience` existent aussi sans le DLC : seul un `SEISMICENERGY` rempli prouve Breaking Ground.
+- `ScienceDefs.cfg` : un masque de situation nul veut dire que le mod gère lui-même. SCANsat utilise toujours `InSpaceHigh` sans biome (`SCAN_EXPERIMENTS`). Un autre mod de ce type demande une règle dans `experiments.js`, sinon seuls ses relevés déjà faits s'affichent.
+- Carte SCANsat : base64 (`/` devient `-`, `=` devient `_`), LZF, puis tableau .NET BinaryFormatter ; 360 x 180, longitude d'abord, sud en premier, 2 octets par case (4 avant la version 19).
+- Science SCANsat : rien sous 30 % de couverture, plafond entier au-dessus de 97,5 %, proportionnelle entre les deux.
+- `recovery@<astre><étape>` : pour Kerbin, les valeurs de Orbited et SubOrbited sont inversées par rapport aux autres astres.
+- `applyScienceScale = false` (Breaking Ground) : le plafond reste multiplié par le coefficient de l'astre d'après les commentaires du fichier ; à confirmer sur un premier relevé réel.
+- Un plafond n'est jamais tout à fait atteint : un relevé est « fait » à 95 %.
+- Chrome refuse les fichiers sous `Program Files` avec `showOpenFilePicker`, pas avec le glisser-déposer.
+
+## Règles
+
+- La sauvegarde ne quitte jamais l'appareil : aucun envoi, aucune mesure d'audience.
+- Le jeu et ses fichiers sont en lecture seule.
+- Texte issu d'une sauvegarde : `textContent`, jamais `innerHTML`.
+- Avant d'utiliser une API de bibliothèque ou de changer de version, vérifier la documentation à jour (Context7).
+
+## Feuille de route
+
+1. Confirmer la détection « sans DLC » sur une vraie sauvegarde 1.12 du jeu seul (vérifiée seulement sur une partie publique en 1.8.1).
+2. Compiler et tester le plugin, puis lui faire exporter la couverture SCANsat.
+3. Importer les biomes exportés par le plugin (packs de planètes, Tylo corrigé).
+4. Confirmer les plafonds de Breaking Ground dès qu'un relevé existe dans une sauvegarde.
+5. Recherche des relevés les plus rentables restants.
+
+Validé le 30/12/2026 sur une sauvegarde 1.12.5 réelle (153 relevés, SCANsat 22.3) : tous reconnus, aucun écart de plafond.
+Ne jamais ajouter une sauvegarde personnelle au dépôt : les tests utilisent des données fictives.

@@ -1,0 +1,448 @@
+import { Globe, drawThumb } from './globe.js';
+import { KSC, RECOVERY, SITUATIONS } from './experiments.js';
+import { buildState, coverageOf, mergeDefinitions, tally } from './model.js';
+import { CLASSES, PALETTES, classColor, classOf, paletteById, shade } from './palettes.js';
+import { LAYERS, isCovered } from './scansat.js';
+import { parseAny } from './sfs.js';
+import * as sources from './sources.js';
+
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...children) => {
+  const { data, ...rest } = props;
+  const node = Object.assign(document.createElement(tag), rest);
+  Object.assign(node.dataset, data);
+  node.append(...children);
+  return node;
+};
+const nf = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
+const nf1 = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 1 });
+const plural = (n, word) => `${nf.format(n)} ${word}${n >= 2 ? 's' : ''}`;
+
+const PLAIN = { Sun: [244, 196, 72], Jool: [112, 158, 58] };
+
+// ---- État ----
+const KEY = 'ksp-globe-v1';
+const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', save: null, example: false };
+try {
+  const saved = JSON.parse(localStorage.getItem(KEY));
+  if (saved) Object.assign(store, saved, { save: saved.save && { ...saved.save, subjects: new Map(saved.save.subjects), aboard: new Map(saved.save.aboard), coverage: new Map(saved.save.coverage) } });
+  // Réglage des versions précédentes : liste de contenus masqués, commune à toutes les parties.
+  if (store.hidden?.length && store.save) store.choices[store.save.title] ??= Object.fromEntries(store.hidden.map((x) => [x, false]));
+  delete store.hidden;
+} catch { /* stockage absent ou illisible : on repart de zéro */ }
+function persist() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ ...store, save: store.save && { ...store.save, subjects: [...store.save.subjects], aboard: [...store.save.aboard], coverage: [...store.save.coverage] } }));
+  } catch { /* navigation privée ou quota : la page reste utilisable */ }
+}
+
+const bodies = await (await fetch('data/bodies.json')).json();
+const maps = {}, shapes = {};
+let current = 'Kerbin', biome = null, mode = 'progress', layer = LAYERS[0].bit, state;
+
+const body = () => bodies.find((b) => b.name === current);
+const manual = () => (store.manual[store.save?.title ?? ''] ??= {});
+const choices = () => (store.choices[store.save?.title ?? ''] ??= {});
+const ofBiome = (name, b) => state.subjects.get(name).filter((s) => s.biome === b && !s.ksc);
+const ofKsc = (b) => state.subjects.get('Kerbin').filter((s) => s.ksc && s.biome === b);
+
+function colorsFor(b, m = mode) {
+  if (m !== 'progress') return b.biomes.length ? b.biomes.map((x) => x.color) : [PLAIN[b.name]];
+  return ratios(b).map((r) => classColor(palette(), classOf(r)));
+}
+const palette = () => paletteById(store.palette);
+const ratios = (b) => (b.biomes.length ? b.biomes.map((x) => tally(ofBiome(b.name, x.name)).ratio) : [tally(state.subjects.get(b.name)).ratio]);
+const levelsFor = (b) => (mode === 'progress' && palette().patterns ? ratios(b).map(classOf) : null);
+
+/** Légende, barres et cases suivent le jeu de couleurs choisi. */
+function applyPalette() {
+  const p = palette(), css = (c) => `rgb(${c})`, root = document.documentElement.style;
+  root.setProperty('--done', css(p.stops.at(-1)));
+  root.setProperty('--part', css(shade(p, p.patterns ? 0.3 : 0.4)));
+  $('ramp').replaceChildren(...CLASSES.map((label, i) => {
+    const box = el('i', { className: p.patterns ? `p${i}` : '' });
+    if (!p.patterns) box.style.background = css(classColor(p, i));
+    return el('span', { className: 'step' }, box, label);
+  }));
+}
+
+const scanned = () => !!store.save?.coverage?.size && state.mods.includes('SCANsat');
+function isScanned(name, lon, lat) {
+  const c = coverageOf(store.save, name);
+  return !!c && isCovered(c.cells, layer, lon, lat);
+}
+const BLANK = new Uint16Array(360 * 180);
+
+// ---- Globe ----
+const globe = new Globe($('globe'), {
+  onHover(hit, e) {
+    const tip = $('tip');
+    tip.hidden = !hit;
+    if (!hit) return;
+    const b = body(), x = b.biomes[hit.index];
+    const t = tally(x ? ofBiome(b.name, x.name) : state.subjects.get(b.name));
+    tip.replaceChildren(el('b', { textContent: x?.display ?? b.display }),
+      mode === 'scan' ? (isScanned(b.name, hit.lon, hit.lat) ? 'Cartographié' : 'Pas encore cartographié') : `${t.done} sur ${plural(t.total, 'relevé')}`, el('br'),
+      `${nf1.format(Math.abs(hit.lat))}° ${hit.lat < 0 ? 'S' : 'N'}, ${nf1.format(Math.abs(hit.lon))}° ${hit.lon < 0 ? 'O' : 'E'}`);
+    const r = $('globe').getBoundingClientRect();
+    const stage = document.querySelector('.stage').getBoundingClientRect();
+    const left = Math.min(e.clientX - stage.left + 16, r.width - tip.offsetWidth - 8);
+    tip.style.transform = `translate(${left}px, ${Math.max(8, e.clientY - stage.top - tip.offsetHeight - 12)}px)`;
+  },
+  onPick(hit) {
+    const x = hit && body().biomes[hit.index];
+    select(x ? { biome: x.name } : null);
+  },
+});
+
+async function loadMap(name) {
+  const image = new Image();
+  image.src = `data/biomes/${name}.png`;
+  await image.decode();
+  const canvas = el('canvas', { width: image.width, height: image.height });
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(image, 0, 0);
+  const rgba = ctx.getImageData(0, 0, image.width, image.height).data;
+  const data = new Uint8Array(image.width * image.height);
+  for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4] >> 3; // gris = indice * 8 + 4
+  maps[name] = { width: image.width, height: image.height, data };
+}
+
+async function openBody(name) {
+  if (!bodies.some((b) => b.name === name)) name = 'Kerbin';
+  current = name;
+  biome = null;
+  if (location.hash.slice(1) !== name) history.replaceState(null, '', `#${name}`);
+  const b = body();
+  if (b.biomes.length && !maps[name]) await loadMap(name);
+  if (current !== name) return;
+  globe.setMap(maps[name] ?? null);
+  render();
+  if (!b.biomes.length) return;
+  shapes[name] ??= (await (await fetch(`data/biomes/${name}.json`)).json()).features;
+  if (current !== name) return;
+  globe.setBorders(shapes[name]);
+  highlight();
+}
+const highlight = () => globe.setSelected(biome?.ksc ? null : shapes[current]?.find((f) => f.properties.name === biome?.biome));
+
+function select(target) {
+  biome = target;
+  highlight();
+  renderDetail();
+  document.querySelector('.sheet').scrollTop = 0;
+}
+
+// ---- Affichage ----
+function refresh() {
+  state = buildState(bodies, { experiments: mergeDefinitions(store.definitions, store.names), save: store.save, manual: manual(), choices: choices() });
+  if (mode === 'scan' && !scanned()) mode = 'progress';
+  $('mods').replaceChildren(el('legend', { textContent: 'Contenu du jeu' }), ...state.content.map(({ name, detected, on }) => {
+    const box = el('input', { type: 'checkbox', checked: on });
+    box.addEventListener('change', () => {
+      // Revenir à la valeur détectée rend la main à la détection automatique.
+      if (box.checked === detected) delete choices()[name]; else choices()[name] = box.checked;
+      persist();
+      refresh();
+      render();
+    });
+    return el('label', {}, box, name, el('span', { className: 'auto', textContent: `${detected ? 'détecté' : 'non détecté'}${on === detected ? '' : ', choix manuel'}` }));
+  }));
+  // Seul le nom des mods figure dans la sauvegarde, pas leurs expériences.
+  $('mods-hint').hidden = store.complete || !store.save?.installed?.plugins?.length;
+  const old = store.save?.version && !/^1\.12/.test(store.save.version);
+  $('game').textContent = `KSP ${store.save?.version || '1.12'}${state.mods.length ? ` + ${state.mods.join(' + ')}` : ', jeu de base'}` + (old ? ' (grille prévue pour la 1.12)' : '');
+}
+
+function thumb(b) {
+  drawThumb(document.querySelector(`[data-body=${b.name}] canvas`), maps[b.name], colorsFor(b),
+    { covered: mode === 'scan' ? (lon, lat) => isScanned(b.name, lon, lat) : null, levels: levelsFor(b) });
+}
+
+function render() {
+  const b = body(), t = tally(state.subjects.get(current));
+  $('body-name').textContent = b.display;
+  $('body-sum').textContent = `${nf.format(t.done)} sur ${plural(t.total, 'relevé')}, soit ${nf.format(Math.floor(t.ratio * 100))} %. Reste ${plural(Math.round(t.left), 'point')}.`;
+  globe.setColors(colorsFor(b), levelsFor(b), mode === 'progress' ? palette().outline : undefined);
+  const cover = coverageOf(store.save, current);
+  globe.setCoverage(mode === 'scan' ? cover?.cells ?? BLANK : null, layer);
+  $('mode-scan').hidden = !scanned();
+  $('scan-panel').hidden = mode !== 'scan';
+  $('layer-sum').textContent = `${nf1.format(cover?.percent[layer] ?? 0)} % de la surface cartographiée`;
+  $('ramp').hidden = mode !== 'progress';
+  $('mode-progress').setAttribute('aria-pressed', mode === 'progress');
+  $('mode-biomes').setAttribute('aria-pressed', mode === 'biomes');
+  $('mode-scan').setAttribute('aria-pressed', mode === 'scan');
+  for (const button of $('bodies').children) {
+    const x = bodies.find((y) => y.name === button.dataset.body);
+    button.setAttribute('aria-current', x.name === current);
+    button.querySelector('span').textContent = `${nf.format(Math.floor(tally(state.subjects.get(x.name)).ratio * 100))} %`;
+    if (maps[x.name] || !x.biomes.length) thumb(x);
+  }
+  renderDetail();
+}
+
+function describe(s) {
+  const parts = [s.exp.label, [...SITUATIONS, ...RECOVERY].find((x) => x.id === s.sit).label];
+  if (s.manual) parts.push('coché à la main');
+  else if (s.done) parts.push('fait');
+  else if (s.ratio) parts.push(`${nf.format(s.ratio * 100)} % récoltés`);
+  else parts.push('à faire');
+  if (s.cap) parts.push(`${nf1.format(s.cap)} points au maximum`);
+  if (s.aboard) parts.push(`à bord de ${s.aboard.join(', ')}`);
+  return parts.join(', ');
+}
+
+function cell(s) {
+  const text = describe(s);
+  const button = el('button', {
+    className: ['cell', s.done && 'done', s.manual && 'manual', s.aboard && !s.done && 'aboard'].filter(Boolean).join(' '),
+    title: text, ariaLabel: text, ariaPressed: String(s.done), data: { id: s.id },
+  });
+  if (!s.done && s.ratio) button.style.setProperty('--fill', `${s.ratio * 100}%`);
+  button.addEventListener('click', () => {
+    if (s.done && !s.manual) return; // confirmé par la sauvegarde
+    if (s.manual) delete manual()[s.id]; else manual()[s.id] = 1;
+    persist();
+    refresh();
+    render();
+    document.querySelector(`[data-id="${CSS.escape(s.id)}"]`)?.focus();
+  });
+  return button;
+}
+
+function grid(list) {
+  const sits = SITUATIONS.filter((x) => list.some((s) => s.sit === x.id));
+  const rows = [...new Map(list.map((s) => [s.exp.id, s.exp])).values()];
+  return el('table', { className: 'grid' },
+    el('thead', {}, el('tr', {}, el('th', { textContent: 'Expérience', scope: 'col' }), ...sits.map((x) => el('th', { textContent: x.label, scope: 'col' })))),
+    el('tbody', {}, ...rows.map((e) => el('tr', {}, el('th', { textContent: e.label, scope: 'row' }),
+      ...sits.map((x) => {
+        const s = list.find((y) => y.exp.id === e.id && y.sit === x.id);
+        return el('td', {}, ...(s ? [cell(s)] : []));
+      })))));
+}
+
+function key() {
+  const item = (cls, text, fill) => {
+    const box = el('i', { className: `cell ${cls}` });
+    if (fill) box.style.setProperty('--fill', fill);
+    return el('span', {}, box, text);
+  };
+  return el('p', { className: 'key' }, item('done', 'Dans la sauvegarde'), item('done manual', 'Coché à la main'), item('', 'Partiel', '50%'), item('aboard', 'À bord, à rapporter'));
+}
+
+function progressRows(items) {
+  return el('ul', { className: 'rows' }, ...items.map(({ label, color, list, target }) => {
+    const t = tally(list), bar = el('b');
+    bar.style.width = `${t.ratio * 100}%`;
+    const swatch = el('i');
+    if (color) swatch.style.background = `rgb(${color})`; else swatch.style.visibility = 'hidden';
+    const button = el('button', {}, swatch, el('span', { textContent: label }), el('span', { className: 'bar' }, bar), el('span', { className: 'n', textContent: `${t.done} / ${t.total}` }));
+    button.addEventListener('click', () => select(target));
+    return el('li', {}, button);
+  }));
+}
+
+function renderDetail() {
+  const box = $('detail'), b = body(), all = state.subjects.get(current);
+  const summary = (list) => {
+    const t = tally(list);
+    return el('p', { className: 'meta', textContent: `${nf.format(t.done)} sur ${plural(t.total, 'relevé')}. Reste ${plural(Math.round(t.left), 'point')} à prendre${t.aboard ? `, dont ${plural(t.aboard, 'relevé')} déjà à bord` : ''}.` });
+  };
+  if (biome) {
+    const info = (biome.ksc ? KSC : b.biomes).find((x) => x.name === biome.biome);
+    const list = biome.ksc ? ofKsc(biome.biome) : ofBiome(current, biome.biome);
+    const back = el('button', { className: 'back', textContent: `Retour à ${b.display}` });
+    back.addEventListener('click', () => select(null));
+    box.replaceChildren(back, el('h2', { textContent: info.display }), summary(list));
+    if (list.length) box.append(grid(list), key());
+    if (info.unreachable) box.append(el('p', { className: 'note', textContent: 'Ce biome est déclaré par le jeu mais trop petit ou mal colorié sur sa carte : il est exclu du total.' }));
+    else if (info.area === 0) box.append(el('p', { className: 'note', textContent: "Ce biome existe dans le jeu mais manque sur la carte utilisée ici : il ne peut pas être montré sur le globe." }));
+    return;
+  }
+  const global = all.filter((s) => !s.biome && !s.exp.mod && !s.exp.recovery);
+  box.replaceChildren(el('h2', { textContent: b.biomes.length ? "Valables pour tout l'astre" : 'Relevés possibles' }), summary(global), grid(global), key());
+  if (b.biomes.length) {
+    box.append(el('h3', { textContent: 'Biomes' }), progressRows(b.biomes.filter((x) => !x.unreachable).map((x) => ({
+      label: x.display, color: x.color, list: ofBiome(current, x.name), target: { biome: x.name },
+    }))));
+  }
+  if (current === 'Kerbin') {
+    box.append(el('h3', { textContent: 'Centre spatial' }), progressRows(KSC.map((x) => ({ label: x.display, list: ofKsc(x.name), target: { biome: x.name, ksc: true } }))));
+  }
+  const list = (items, label) => el('ul', { className: 'list' }, ...items.map((s) => {
+    const what = el('span', { className: 'what', textContent: label(s) });
+    if (s.coverage != null) {
+      const bar = el('b');
+      bar.style.width = `${s.coverage}%`;
+      what.append(el('span', { className: 'scan' }, bar));
+    }
+    const points = s.ready >= 0.05 ? `${nf1.format(s.ready)} points prêts` : s.coverage != null && !s.done ? `${nf1.format(s.coverage)} % cartographié` : s.cap ? `${nf1.format(s.sci)} / ${nf1.format(s.cap)}` : '';
+    return el('li', {}, cell(s), what, el('span', { className: 'points', textContent: points }));
+  }));
+  // Une section par mod : liste si chaque expérience n'a qu'une situation, grille sinon.
+  for (const mod of state.mods) {
+    const items = all.filter((s) => s.exp.mod === mod && !s.biome);
+    if (!items.length) continue;
+    box.append(el('h3', { textContent: mod }));
+    const ready = tally(items).ready;
+    if (ready >= 0.05) box.append(el('p', { className: 'ready', textContent: `${nf1.format(ready)} points à prendre tout de suite : lance « Analyze Data » sur un satellite équipé en orbite, puis transmets.` }));
+    box.append(new Set(items.map((s) => s.exp.id)).size === items.length ? list(items, (s) => s.exp.label) : grid(items));
+  }
+  const returns = all.filter((s) => s.exp.recovery);
+  box.append(el('h3', { textContent: 'Récupération de vaisseaux' }), list(returns, (s) => RECOVERY.find((x) => x.id === s.sit).label));
+  if (state.extra.length) {
+    box.append(el('details', { className: 'note' }, el('summary', { textContent: `${plural(state.extra.length, 'relevé')} de la sauvegarde hors de cette grille` }),
+      el('p', { textContent: state.extra.map((s) => s.id).join(', ') })));
+  }
+}
+
+// ---- Sources ----
+function info(text, error = false) {
+  $('save-info').textContent = text;
+  $('save-info').classList.toggle('error', error);
+}
+function showSource(note = '') {
+  $('save-title').textContent = store.example ? 'Partie fictive' : store.save?.title || 'Aucune sauvegarde';
+  info(note || (store.example ? 'pour essayer, remplace-la par la tienne' : store.save ? plural(store.save.subjects.size, 'relevé') + ' dans la sauvegarde' : 'coche à la main ou ouvre ta partie'));
+}
+function accept(text, { example = false, note = '' } = {}) {
+  const result = parseAny(text);
+  if (result.experiments?.length) {
+    // Le cache de ModuleManager est complet : il remplace tout ce qui a été chargé avant.
+    const map = new Map(result.complete ? [] : store.definitions.map((d) => [d.id, d]));
+    for (const d of result.experiments) map.set(d.id, d);
+    store.definitions = [...map.values()];
+    if (result.complete) store.complete = true;
+  }
+  if (result.names) {
+    const wanted = new Set(store.definitions.map((d) => d.titleKey));
+    for (const [k, v] of Object.entries(result.names)) if (wanted.has(k)) store.names[k] = v;
+  }
+  if (result.kind === 'state') {
+    store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, version: result.version, installed: result.installed };
+    store.example = example;
+  }
+  if (!example) persist();
+  refresh();
+  render();
+  showSource(result.kind === 'defs' ? `${result.experiments.length} expériences chargées` : result.kind === 'names' ? 'noms des expériences chargés' : note);
+  return result.kind;
+}
+const fail = (e) => info(e.message || String(e), true);
+
+const time = (d) => new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+const follow = (handle) => sources.watch(handle,
+  (text, file) => accept(text, { note: `suivi en direct, enregistrée à ${time(file.lastModified)}` }),
+  (e) => { if (e.name !== 'NotReadableError') { sources.stopWatching(); fail(e); } });
+
+async function readFiles(files) {
+  try {
+    // Les traductions en dernier : elles ne servent qu'aux expériences déjà connues.
+    const texts = await Promise.all(files.map((f) => f.text()));
+    texts.sort((a, b) => /^\s*Localization/m.test(a.slice(0, 500)) - /^\s*Localization/m.test(b.slice(0, 500)));
+    for (const text of texts) {
+      // Ajouter des définitions n'interrompt pas le suivi de la sauvegarde.
+      if (accept(text) === 'state') { sources.stopWatching(); sources.forgetHandle(); }
+    }
+  } catch (e) { fail(e); }
+}
+
+$('open').addEventListener('click', async () => {
+  if (!sources.canWatch) return $('file').click();
+  try {
+    const handle = await sources.pickHandle();
+    sources.rememberHandle(handle);
+    await follow(handle);
+  } catch (e) {
+    if (e.name !== 'AbortError') fail(e);
+    else if (!store.save || store.example) info('Dossier refusé par le navigateur (Program Files) ? Glisse le fichier sur la page.');
+  }
+});
+$('file').addEventListener('change', (e) => { readFiles([...e.target.files]); e.target.value = ''; });
+addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('drop'); });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
+addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); if (e.dataTransfer.files.length) readFiles([...e.dataTransfer.files]); });
+
+$('more').addEventListener('click', () => {
+  $('options').hidden = !$('options').hidden;
+  $('more').setAttribute('aria-expanded', String(!$('options').hidden));
+});
+$('add-defs').addEventListener('click', () => $('file').click());
+$('layer').append(...LAYERS.map((l) => el('option', { value: l.bit, textContent: l.label })));
+$('layer').addEventListener('change', () => { layer = Number($('layer').value); render(); });
+const loadExample = async (name = 'example') => accept(await (await fetch(`data/${name}.txt`)).text(), { example: true });
+for (const name of ['example', 'example-full']) $(name).addEventListener('click', () => { sources.stopWatching(); loadExample(name).catch(fail); });
+let armed = 0;
+$('reset').addEventListener('click', () => {
+  if (Date.now() - armed > 4000) { armed = Date.now(); $('reset').textContent = 'Confirmer : tout effacer'; setTimeout(() => { $('reset').textContent = 'Tout effacer'; }, 4000); return; }
+  armed = 0;
+  sources.stopWatching();
+  sources.forgetHandle();
+  Object.assign(store, { manual: {}, definitions: [], names: {}, choices: {}, complete: false, save: null, example: false });
+  persist();
+  refresh();
+  render();
+  showSource();
+  $('reset').textContent = 'Tout effacer';
+});
+for (const m of ['progress', 'biomes', 'scan']) $(`mode-${m}`).addEventListener('click', () => { mode = m; render(); });
+addEventListener('hashchange', () => { if (location.hash.slice(1) !== current) openBody(location.hash.slice(1)); });
+
+$('palettes').append(...PALETTES.map((p) => {
+  const radio = el('input', { type: 'radio', name: 'palette', id: `palette-${p.id}`, checked: p === palette() });
+  const sample = el('span', { className: 'sample' }, ...CLASSES.map((_, i) => {
+    const box = el('i', { className: p.patterns ? `p${i}` : '' });
+    if (!p.patterns) box.style.background = `rgb(${classColor(p, i)})`;
+    return box;
+  }));
+  radio.addEventListener('change', () => { store.palette = p.id; persist(); mode = 'progress'; applyPalette(); render(); });
+  return el('label', {}, radio, sample, p.label);
+}));
+applyPalette();
+
+// ---- Démarrage ----
+refresh();
+$('bodies').append(...bodies.map((b) => {
+  const moon = b.parent && b.parent !== 'Sun', size = moon ? 34 : 48;
+  const canvas = el('canvas', { width: size * 2, height: size * 2 });
+  canvas.style.width = canvas.style.height = `${size}px`;
+  const button = el('button', { className: moon ? 'moon' : 'planet', data: { body: b.name } }, canvas, b.display, el('span'));
+  button.addEventListener('click', () => openBody(b.name));
+  return button;
+}));
+await openBody(location.hash.slice(1) || 'Kerbin');
+showSource();
+
+if (sources.hasServer) {
+  let last = '';
+  const load = async (save) => {
+    try { accept(await sources.serverSave(save.name), { note: `suivi en direct, enregistrée à ${time(save.modified)}` }); } catch (e) { fail(e); }
+  };
+  sources.followServer((saves) => {
+    const list = $('saves'), chosen = saves.find((s) => s.name === list.value) ?? saves[0];
+    list.replaceChildren(...saves.map((s) => el('option', { value: s.name, textContent: s.name })));
+    $('saves-row').hidden = !saves.length;
+    if (!chosen) return info('Aucune partie dans le dossier monté.', true);
+    list.value = chosen.name;
+    list.onchange = () => { last = ''; load(saves.find((s) => s.name === list.value)); };
+    const stamp = chosen.name + chosen.modified;
+    if (stamp !== last) { last = stamp; load(chosen); }
+  });
+} else {
+  const handle = await sources.recallHandle();
+  if (handle && (await handle.queryPermission({ mode: 'read' })) === 'granted') follow(handle);
+  else if (handle) {
+    const resume = el('button', { textContent: 'Reprendre le suivi' });
+    resume.addEventListener('click', async () => {
+      if ((await handle.requestPermission({ mode: 'read' })) !== 'granted') return;
+      resume.remove();
+      follow(handle);
+    });
+    $('open').after(resume);
+  } else if (!store.save && !Object.keys(manual()).length) loadExample().catch(fail);
+}
+
+// Vignettes : chargées après le premier globe pour l'afficher au plus vite.
+for (const b of bodies) if (b.biomes.length && !maps[b.name]) { await loadMap(b.name); thumb(b); }

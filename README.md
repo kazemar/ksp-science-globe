@@ -1,0 +1,92 @@
+# Relevés de science KSP
+
+Globes 3D des astres de Kerbal Space Program 1.12.5, colorés selon l'avancement des relevés de science.
+L'application lit la sauvegarde du jeu, dans le navigateur : pas de compte, pas de base de données.
+
+## Démarrer
+
+```
+npm install
+npm run dev
+```
+
+Puis « Ouvrir ma sauvegarde » et choisir `Kerbal Space Program/saves/<partie>/persistent.sfs`.
+
+## Trois façons de suivre une partie
+
+| Façon | Mise à jour | À savoir |
+|---|---|---|
+| Fichier choisi dans Chrome ou Edge | automatique, à chaque sauvegarde du jeu | impossible si KSP est dans `Program Files`, que ces navigateurs bloquent |
+| Fichier glissé sur la page (tous navigateurs) | à refaire à la main | marche même depuis `Program Files` |
+| Docker | automatique | marche même depuis `Program Files` |
+
+Le plugin du dossier `plugin/` (facultatif, non testé) écrit un export dans `Documents`, lisible par Chrome et Edge.
+
+## Couleurs
+
+Dans « Options », la vue « Avancement » se règle en gris, rouge, vert, « Colorblind friendly » (jaune vers bleu) ou motifs.
+L'avancement est rangé en six tranches : 0 %, 1 à 24, 25 à 49, 50 à 74, 75 à 99 et 100 %.
+Le choix est conservé dans le navigateur.
+
+## Docker
+
+Copier `.env.example` en `.env`, indiquer le dossier `saves`, puis :
+
+```
+docker compose up --build
+```
+
+L'application est sur http://localhost:8080, accessible depuis cet ordinateur seulement. Le dossier est monté en lecture seule.
+
+## GitHub Pages
+
+Dans le dépôt : Settings, Pages, Source « GitHub Actions ». Chaque envoi sur `main` teste, construit et publie le site.
+
+## Contenu détecté
+
+L'application part du jeu de base et s'enrichit selon la sauvegarde ouverte :
+
+| Contenu | Indice lu dans `persistent.sfs` |
+|---|---|
+| Breaking Ground | réglages sismiques du scénario `DeployedScience`, ou un relevé du DLC |
+| SCANsat | mod chargé d'après `LoaderInfo`, ou un relevé SCANsat |
+| Autres mods | noms dans `LoaderInfo` ; leurs expériences demandent le fichier décrit plus bas |
+
+Making History n'ajoute aucune expérience et n'est donc pas affiché.
+Chaque contenu peut être forcé ou retiré dans « Options », partie par partie.
+
+## Mods
+
+Les valeurs du jeu de base, de Breaking Ground et de SCANsat sont intégrées. Pour les autres mods, dans « Options » :
+
+- glisser `GameData/ModuleManager.ConfigCache` : un seul fichier, avec les expériences de tous les mods après correctifs ;
+- ou glisser le `ScienceDefs.cfg` de chaque mod, et au besoin son fichier de traduction pour les noms.
+
+Sans ces fichiers, les relevés de mods déjà faits apparaissent quand même sous « Autres mods », mais pas ceux qui restent à faire.
+
+**SCANsat** : la couverture est lue dans la sauvegarde. La vue « Cartographie » assombrit les zones non balayées,
+et la section SCANsat indique les points à prendre avec « Analyze Data ».
+
+Non pris en charge : les planètes ajoutées par des mods, et les échantillons d'astéroïdes et de comètes.
+
+## Régénérer les cartes
+
+```
+git clone https://github.com/Kopernicus/kittopia-dumps
+pip install numpy pillow shapely
+python tools/build_biomes.py kittopia-dumps
+```
+
+## Sources
+
+- Cartes et légendes de biomes : [Kopernicus/kittopia-dumps](https://github.com/Kopernicus/kittopia-dumps), publié sous WTFPL. Les images d'origine viennent du jeu.
+- Mini-biomes du KSC : [Amorymeltzer/ksp](https://github.com/Amorymeltzer/ksp).
+- Format de couverture : [KSPModStewards/SCANsat](https://github.com/KSPModStewards/SCANsat).
+- Projet de fan, sans lien avec les éditeurs de Kerbal Space Program.
+
+## Licence
+
+[Beerware](LICENSE) : fais ce que tu veux du code en gardant la mention, et offre une bière à l'auteur si l'occasion se présente.
+
+La licence couvre le code de ce dépôt. Elle ne couvre pas les cartes et noms de biomes de `public/data/`, tirés de Kerbal Space Program,
+ni les bibliothèques installées par npm (Three.js sous MIT, police Barlow sous SIL OFL), qui gardent leur propre licence.

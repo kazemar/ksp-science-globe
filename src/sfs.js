@@ -1,0 +1,162 @@
+// Lecture des fichiers de KSP (ConfigNode) et de l'export JSON du plugin. Aucune dépendance au DOM.
+
+/**
+ * Parcourt un ConfigNode ligne à ligne sans construire l'arbre complet : une sauvegarde
+ * peut dépasser 50 Mo. `onClose(nom, valeurs, pile)` est appelé à la fermeture des nœuds voulus.
+ */
+export function scan(text, wanted, onClose) {
+  const stack = [];
+  let pending = '';
+  let start = 0;
+  while (start < text.length) {
+    let end = text.indexOf('\n', start);
+    if (end < 0) end = text.length;
+    let line = text.slice(start, end).trim();
+    start = end + 1;
+    const comment = line.indexOf('//');
+    if (comment === 0 || (comment > 0 && line[comment - 1] !== ':')) line = line.slice(0, comment).trim();
+    if (!line) continue;
+    if (line.endsWith('{')) {
+      stack.push({ name: line.slice(0, -1).trim() || pending, values: {} });
+      pending = '';
+    } else if (line === '}') {
+      const node = stack.pop();
+      if (node && wanted.has(node.name)) onClose(node.name, node.values, stack);
+    } else {
+      const eq = line.indexOf('=');
+      if (eq < 0) pending = line;
+      else if (stack.length) {
+        const { values } = stack[stack.length - 1];
+        const key = line.slice(0, eq).trim();
+        if (!(key in values)) values[key] = line.slice(eq + 1).trim();
+      }
+    }
+  }
+}
+
+const num = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0);
+
+/** Sauvegarde .sfs vers { title, subjects: Map(id vers {sci, cap, mult}), aboard: Map(id vers [vaisseaux]),
+ *  coverage: Map(astre vers carte SCANsat encodée), version, installed: contenu détecté (voir detect) } */
+export function parseSave(text) {
+  const subjects = new Map();
+  const aboard = new Map();
+  let title = '';
+  const coverage = new Map();
+  let scanScenario = false;
+  let deployed = false; // scénario DeployedScience présent : KSP 1.7.1 ou plus
+  let seismic = false;
+  let loaded = null;
+  let version = '';
+  let isSave = false;
+  scan(text, new Set(['GAME', 'Science', 'ScienceData', 'SCENARIO', 'Body', 'ENTRY', 'LoaderInfo']), (name, v, stack) => {
+    if (name === 'GAME') {
+      isSave = true;
+      version = v.version || '';
+      title = (v.Title || '').replace(/\s*\((CAREER|SCIENCE|SANDBOX)[^)]*\)\s*$/, '');
+    } else if (name === 'Science' && v.id) {
+      subjects.set(v.id, { sci: num(v.sci), cap: num(v.cap), mult: num(v.sbv) });
+    } else if (name === 'SCENARIO') {
+      if (v.name === 'SCANcontroller') scanScenario = true;
+      if (v.name === 'DeployedScience') deployed = true;
+    } else if (name === 'ENTRY') {
+      // Le jeu écrit toujours DeployedScience, mais ne le remplit que si le fichier de réglages de
+      // Breaking Ground (Serenity/Resources/DeployedScience.cfg) est installé, même sur une partie neuve.
+      if (v.BodyName && stack.at(-1)?.name === 'SEISMICENERGY') seismic = true;
+    } else if (name === 'LoaderInfo') {
+      loaded = v; // dossiers et DLL vus par le jeu : True = chargé au dernier lancement
+    } else if (name === 'Body') {
+      if (v.Name && v.Map && stack.some((n) => n.values.name === 'SCANcontroller')) coverage.set(v.Name, v.Map);
+    } else if (name === 'ScienceData' && v.subjectID) {
+      const vessel = stack.find((n) => n.name === 'VESSEL')?.values.name || 'vaisseau';
+      if (!aboard.has(v.subjectID)) aboard.set(v.subjectID, new Set());
+      aboard.get(v.subjectID).add(vessel);
+    }
+  });
+  if (!isSave) throw new Error("Ce fichier n'est pas une sauvegarde KSP (nœud GAME absent).");
+  return { title, subjects, aboard: new Map([...aboard].map(([k, s]) => [k, [...s]])), coverage, version, installed: detect() };
+
+  /** true = présent, false = absent, clé manquante = la sauvegarde ne permet pas de savoir. */
+  function detect() {
+    const ids = [...subjects.keys()];
+    const on = (value) => value === 'True';
+    const scan = ids.some((id) => id.startsWith('SCANsat')) || (loaded && 'SCANsat' in loaded ? on(loaded.SCANsat) : scanScenario);
+    const dlc = seismic || ids.some((id) => /^(deployed|ROCScience_)/.test(id));
+    const plugins = Object.keys(loaded ?? {}).filter((k) => on(loaded[k]) && !/ v|^ModuleManager|^SCAN(sat|mechjeb)/.test(k));
+    return { ...(dlc || deployed ? { 'Breaking Ground': dlc } : {}), SCANsat: scan, plugins };
+  }
+}
+
+/** Export du plugin (voir plugin/README.md) */
+export function parseExport(text) {
+  const data = JSON.parse(text);
+  if (data.format !== 'ksp-science-export') throw new Error("Ce JSON n'est pas un export du plugin KspScienceExport.");
+  return {
+    title: String(data.save ?? ''),
+    subjects: new Map(data.subjects.map((s) => [String(s.id), { sci: num(s.sci), cap: num(s.cap), mult: num(s.mult) }])),
+    aboard: new Map(),
+    coverage: new Map(),
+    experiments: data.experiments?.map(fromDefinition),
+  };
+}
+
+function fromDefinition(d) {
+  const flag = (x) => String(x).toLowerCase() === 'true';
+  return {
+    id: String(d.id),
+    label: d.title && !String(d.title).startsWith('#') ? String(d.title) : null,
+    titleKey: String(d.title ?? '').startsWith('#') ? String(d.title) : null,
+    cap: num(d.scienceCap),
+    sit: num(d.situationMask),
+    biome: num(d.biomeMask),
+    atmosphere: flag(d.requireAtmosphere),
+    noAtmosphere: flag(d.requireNoAtmosphere),
+  };
+}
+
+/** Dossier d'origine dans GameData vers nom affiché ; null pour le jeu de base. */
+function modFromPath(path) {
+  if (/^Squad\//i.test(path)) return null;
+  if (/^SquadExpansion\/Serenity\//i.test(path)) return 'Breaking Ground';
+  return path.split('/')[path.startsWith('SquadExpansion/') ? 1 : 0];
+}
+
+/**
+ * ScienceDefs.cfg d'un mod, ou GameData/ModuleManager.ConfigCache qui rassemble ceux de tous les mods
+ * après application des correctifs. Dans le cache, chaque nœud est rangé sous UrlConfig { parentUrl = ... }.
+ */
+export function parseScienceDefs(text) {
+  const list = [];
+  scan(text, new Set(['EXPERIMENT_DEFINITION']), (_, v, stack) => {
+    if (!v.id) return;
+    const origin = stack.find((n) => n.name === 'UrlConfig')?.values.parentUrl;
+    list.push({ ...fromDefinition(v), ...(origin && { mod: modFromPath(origin) }) });
+  });
+  if (!list.length) throw new Error('Aucune expérience trouvée dans ce fichier.');
+  return list;
+}
+
+/** Fichiers de traduction (Localization) : clé vers texte, en français de préférence. */
+export function parseNames(text, keys = null) {
+  const names = {}, fallback = {};
+  scan(text, new Set(['fr-fr', 'en-us']), (language, values) => {
+    for (const [key, value] of Object.entries(values)) {
+      if (keys && !keys.has(key)) continue;
+      (language === 'fr-fr' ? names : fallback)[key] = value.replace(/<<.*?>>/g, '').trim();
+    }
+  });
+  return { ...fallback, ...names };
+}
+
+/** Reconnaît le type de fichier d'après son contenu */
+export function parseAny(text) {
+  if (/^\s*\{/.test(text.slice(0, 200).replace(/^\uFEFF/, ''))) return { kind: 'state', ...parseExport(text) };
+  if (/^\s*GAME\s*\{/m.test(text.slice(0, 2000))) return { kind: 'state', ...parseSave(text) };
+  if (text.includes('EXPERIMENT_DEFINITION')) {
+    const experiments = parseScienceDefs(text);
+    const names = parseNames(text, new Set(experiments.map((e) => e.titleKey).filter(Boolean)));
+    return { kind: 'defs', experiments, names, complete: /\bUrlConfig\b/.test(text) };
+  }
+  if (/\bLocalization\s*\{/.test(text)) return { kind: 'names', names: parseNames(text) };
+  return { kind: 'state', ...parseSave(text) };
+}

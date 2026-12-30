@@ -1,0 +1,65 @@
+// Fabrique public/data/example.txt (jeu de base) et example-full.txt (DLC et SCANsat) : parties fictives au format de persistent.sfs (démo et tests).
+import { readFileSync, writeFileSync } from 'node:fs';
+import { encodeCoverage } from './scansat_encode.mjs';
+import { bodySubjects, mergeDefinitions } from '../src/model.js';
+
+const root = new URL('../public/data/', import.meta.url);
+const bodies = JSON.parse(readFileSync(new URL('bodies.json', root)));
+const experiments = mergeDefinitions();
+for (const full of [false, true]) {
+let seed = 42;
+const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+const effort = { Kerbin: 0.75, Mun: 0.6, Minmus: 0.8, Duna: 0.25, Ike: 0.3, Sun: 0.6, Eve: 0.06, Gilly: 0.35 };
+const round = (x) => String(Math.round(x * 1000) / 1000);
+const nodes = [];
+for (const body of bodies) {
+  const chance = {};
+  for (const s of bodySubjects(body, experiments)) {
+    if (s.rare || s.exp.mod === 'SCANsat' || (!full && s.exp.mod)) continue;
+    const place = (chance[s.biome ?? s.sit] ??= rnd() < (effort[body.name] ?? 0) ? 0.9 : 0.12 * (effort[body.name] ?? 0));
+    if (rnd() > place) continue;
+    const mult = body.multipliers[s.sit] ?? 1;
+    const got = rnd() < 0.8 ? s.cap : s.cap * (0.3 + rnd() * 0.5);
+    nodes.push(`\t\tScience\n\t\t{\n\t\t\tid = ${s.id}\n\t\t\ttitle = ${s.exp.id}\n\t\t\tdsc = 1\n\t\t\tscv = ${round(1 - got / s.cap)}\n\t\t\tsbv = ${round(mult)}\n\t\t\tsci = ${round(got)}\n\t\t\tcap = ${round(s.cap)}\n\t\t}`);
+  }
+}
+// Bandes balayées par un satellite fictif, pour montrer une cartographie incomplète.
+const strips = (bit, share, tilt) => Uint16Array.from({ length: 360 * 180 }, (_, i) => {
+  const lon = Math.floor(i / 180), lat = i % 180;
+  return Math.abs(lat - 90) < 78 && (lon + lat * tilt) % 24 < 24 * share ? bit : 0;
+});
+const both = (a, b) => a.map((v, i) => v | b[i]);
+const scans = { Kerbin: both(strips(1, 1, 0), strips(8, 0.8, 0.4)), Mun: both(strips(1, 0.7, 0.3), strips(8, 0.35, 0.3)), Minmus: strips(1, 0.5, 0.6), Duna: strips(2, 0.25, 0.5) };
+const progress = Object.entries(scans).map(([name, cells]) => `\t\t\tBody\n\t\t\t{\n\t\t\t\tName = ${name}\n\t\t\t\tDisabled = False\n\t\t\t\tMap = ${encodeCoverage(cells)}\n\t\t\t}`).join('\n');
+const extras = `\tSCENARIO\n\t{\n\t\tname = DeployedScience\n\t\tSEISMICENERGY\n\t\t{\n\t\t\tENTRY\n\t\t\t{\n\t\t\t\tBodyName = Mun\n\t\t\t\tEnergy = 782000000\n\t\t\t}\n\t\t}\n\t}\n\tSCENARIO\n\t{\n\t\tname = SCANcontroller\n\t\tProgress\n\t\t{\n${progress}\n\t\t}\n\t}`;
+const data = (id) => `\t\t\t\t\tScienceData\n\t\t\t\t\t{\n\t\t\t\t\t\tdata = 25\n\t\t\t\t\t\tsubjectID = ${id}\n\t\t\t\t\t\txmit = 1\n\t\t\t\t\t}`;
+writeFileSync(new URL(full ? 'example-full.txt' : 'example.txt', root), `GAME
+{
+\tversion = 1.12.5
+\tTitle = Exemple (CAREER)
+\tSCENARIO
+\t{
+\t\tname = ResearchAndDevelopment
+\t\tsci = 128.4
+${nodes.join('\n')}
+\t}
+${full ? extras : `\tSCENARIO\n\t{\n\t\tname = DeployedScience\n\t}`}
+\tFLIGHTSTATE
+\t{
+\t\tVESSEL
+\t\t{
+\t\t\tname = Sonde Ike 2
+\t\t\tPART
+\t\t\t{
+\t\t\t\tMODULE
+\t\t\t\t{
+\t\t\t\t\tname = ModuleScienceContainer
+${['surfaceSample@IkeSrfLandedLowlands', 'evaReport@DunaSrfLandedNorthernBasin', 'crewReport@DunaSrfLandedPoles', 'infraredTelescope@DunaInSpaceHigh'].map(data).join('\n')}
+\t\t\t\t}
+\t\t\t}
+\t\t}
+\t}
+}
+`);
+console.log(full ? 'complet' : 'base', nodes.length, 'relevés');
+}

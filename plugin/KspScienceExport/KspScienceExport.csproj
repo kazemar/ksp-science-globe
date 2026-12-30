@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- dotnet build -c Release -p:KSPRoot="C:/.../Kerbal Space Program" -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <AssemblyName>KspScienceExport</AssemblyName>
+    <Version>0.1.0</Version>
+    <Managed Condition="Exists('$(KSPRoot)/KSP_x64_Data/Managed')">$(KSPRoot)/KSP_x64_Data/Managed</Managed>
+    <Managed Condition="'$(Managed)' == '' And Exists('$(KSPRoot)/KSP_Data/Managed')">$(KSPRoot)/KSP_Data/Managed</Managed>
+    <Managed Condition="'$(Managed)' == ''">$(KSPRoot)/KSP.app/Contents/Resources/Data/Managed</Managed>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="$(Managed)/Assembly-CSharp*.dll" Private="false" />
+    <Reference Include="$(Managed)/UnityEngine*.dll" Private="false" />
+  </ItemGroup>
+</Project>

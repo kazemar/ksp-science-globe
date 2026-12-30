@@ -1,0 +1,209 @@
+import {
+  BufferGeometry, DataTexture, Float32BufferAttribute, LineBasicMaterial, LineSegments, Mesh, NearestFilter,
+  PerspectiveCamera, Raycaster, RedFormat, RepeatWrapping, RGBAFormat, Scene, ShaderMaterial, Sphere, SphereGeometry,
+  Vector2, Vector3, WebGLRenderer,
+} from 'three';
+import { hasInk } from './palettes.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const RAD = Math.PI / 180;
+/** Longitude est positive, nord en haut, est à droite. */
+export function toVector(lon, lat, r = 1) {
+  const c = Math.cos(lat * RAD) * r;
+  return new Vector3(c * Math.cos(lon * RAD), Math.sin(lat * RAD) * r, -c * Math.sin(lon * RAD));
+}
+export const toLonLat = (v) => [Math.atan2(-v.z, v.x) / RAD, Math.asin(Math.max(-1, Math.min(1, v.y))) / RAD];
+
+/** Indice de biome à une position, d'après la carte { width, height, data } */
+export function biomeAt(map, lon, lat) {
+  if (!map) return 0;
+  const x = Math.min(map.width - 1, Math.max(0, Math.floor(((lon + 180) / 360) * map.width)));
+  const y = Math.min(map.height - 1, Math.max(0, Math.floor(((90 - lat) / 180) * map.height)));
+  return map.data[y * map.width + x];
+}
+
+export class Globe {
+  constructor(canvas, { onHover, onPick }) {
+    this.canvas = canvas;
+    this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
+    this.scene = new Scene();
+    this.camera = new PerspectiveCamera(32, 1, 0.1, 50);
+    this.controls = new OrbitControls(this.camera, canvas);
+    Object.assign(this.controls, { enablePan: false, enableDamping: true, dampingFactor: 0.12, minDistance: 1.4, maxDistance: 9 });
+    this.palette = new DataTexture(new Uint8Array(32 * 4), 32, 1, RGBAFormat);
+    this.blank = this.indexTexture({ width: 1, height: 1, data: new Uint8Array(1) });
+    this.material = new ShaderMaterial({
+      uniforms: { patterned: { value: 0 }, grain: { value: 16 }, scan: { value: null }, masked: { value: 0 }, index: { value: this.blank }, palette: { value: this.palette }, eye: { value: new Vector3() } },
+      vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      // La position est convertie en longitude / latitude par pixel : pas de couture ni de pincement aux pôles.
+      fragmentShader: `
+        uniform sampler2D index, palette, scan; uniform float masked, patterned, grain; uniform vec3 eye; varying vec3 p;
+        float ink(float d) { float w = fwidth(d); return 1. - smoothstep(-w, w, d); }
+        float stripe(float v) { return ink(abs(fract(v) - .5) - .19); }
+        // Motifs posés sur les faces d'un cube projeté : ils tournent avec le globe sans se resserrer aux pôles.
+        float pattern(float level, vec3 n) {
+          vec3 a = abs(n);
+          vec2 q = (a.x > a.y && a.x > a.z ? n.zy / a.x : a.y > a.z ? n.xz / a.y : n.xy / a.z) * grain;
+          float dots = length(fract(q) - .5);
+          float one = ink(dots - .17), two = ink(dots - .34), s = stripe(q.x + q.y), t = stripe(q.x - q.y);
+          return level < .5 ? 0. : level < 1.5 ? one : level < 2.5 ? two : level < 3.5 ? s : level < 4.5 ? max(s, t) : 1.;
+        }
+        void main() {
+          vec3 n = normalize(p);
+          vec2 uv = vec2(atan(-n.z, n.x) / 6.28318531 + .5, .5 - asin(clamp(n.y, -1., 1.)) / 3.14159265);
+          float i = texture2D(index, uv).r * 255.;
+          vec4 entry = texture2D(palette, vec2((i + .5) / 32., .5));
+          vec3 c = entry.rgb;
+          float drawn = pattern(floor(entry.a * 5. + .5), n);
+          if (patterned > .5) c = mix(vec3(.961, .965, .945), vec3(.09, .161, .184), drawn);
+          if (masked > .5) {
+            // Grille SCANsat : la texture est rangée par longitude, donc axes échangés ; sud en premier.
+            float seen = texture2D(scan, vec2(1. - uv.y, uv.x)).r;
+            if (seen < .5) c = mix(vec3(.13, .29, .35), vec3(dot(c, vec3(.3, .59, .11))), .12);
+          }
+          float facing = max(dot(n, normalize(eye - n)), 0.);
+          gl_FragColor = vec4(c * (.62 + .38 * pow(facing, .55)), 1.);
+        }`,
+    });
+    this.sphere = new Mesh(new SphereGeometry(1, 128, 64), this.material);
+    this.borders = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color: 0x12333f, transparent: true, opacity: 0.55 }));
+    this.outline = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color: 0xf08a24 }));
+    this.outline.renderOrder = 2;
+    this.scene.add(this.sphere, this.borders, this.outline);
+    this.look(-74.5, 12);
+
+    let down = null;
+    canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+    canvas.addEventListener('pointermove', (e) => onHover(e.buttons ? null : this.hit(e), e));
+    canvas.addEventListener('pointerleave', (e) => onHover(null, e));
+    canvas.addEventListener('pointerup', (e) => {
+      if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) onPick(this.hit(e));
+      down = null;
+    });
+    canvas.addEventListener('keydown', (e) => {
+      const step = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] }[e.key];
+      if (!step) return;
+      e.preventDefault();
+      const [lon, lat] = toLonLat(this.camera.position.clone().normalize());
+      this.look(lon + step[0], Math.max(-85, Math.min(85, lat + step[1])));
+    });
+    new ResizeObserver(() => this.resize()).observe(canvas);
+    this.controls.addEventListener('change', () => { this.dirty = true; });
+    this.renderer.setAnimationLoop(() => {
+      this.controls.update();
+      if (!this.dirty) return;
+      this.dirty = false;
+      this.material.uniforms.eye.value.copy(this.camera.position);
+      // Motif plus fin quand on s'approche, par paliers, pour garder une taille lisible à l'écran.
+      this.material.uniforms.grain.value = 14 * 2 ** Math.max(0, Math.round(Math.log2(3.6 / (this.camera.position.length() - 1))));
+      this.renderer.render(this.scene, this.camera);
+    });
+  }
+
+  resize() {
+    const { clientWidth: w, clientHeight: h } = this.canvas;
+    if (!w || !h) return;
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    if (!this.placed) { this.placed = true; this.camera.position.setLength(this.fit()); }
+    this.dirty = true;
+  }
+
+  fit() { return Math.max(4.6, 4.3 / Math.min(1, this.camera.aspect)); }
+
+  look(lon, lat) {
+    this.camera.position.copy(toVector(lon, lat, this.camera.position.length() || this.fit()));
+    this.controls.update();
+    this.dirty = true;
+  }
+
+  indexTexture(map) {
+    const t = new DataTexture(map.data, map.width, map.height, RedFormat);
+    t.minFilter = t.magFilter = NearestFilter;
+    t.wrapS = RepeatWrapping;
+    t.unpackAlignment = 1;
+    t.needsUpdate = true;
+    return t;
+  }
+
+  setMap(map) {
+    if (this.material.uniforms.index.value !== this.blank) this.material.uniforms.index.value.dispose();
+    this.material.uniforms.index.value = map ? this.indexTexture(map) : this.blank;
+    this.map = map;
+    this.setLines(this.borders, []);
+    this.setLines(this.outline, []);
+  }
+
+  /** Assombrit ce que SCANsat n'a pas encore cartographié ; null pour tout montrer. */
+  setCoverage(cells, bit) {
+    const { scan, masked } = this.material.uniforms;
+    scan.value?.dispose();
+    scan.value = cells && this.indexTexture({ width: 180, height: 360, data: Uint8Array.from(cells, (c) => (c & bit ? 255 : 0)) });
+    masked.value = cells ? 1 : 0;
+    this.dirty = true;
+  }
+
+  /** `levels` : motif de chaque biome (0 à 5) à la place des couleurs, ou null. */
+  setColors(colors, levels = null, outline = 0xf08a24) {
+    colors.forEach((c, i) => this.palette.image.data.set([...c, (levels?.[i] ?? 5) * 51], i * 4));
+    this.material.uniforms.patterned.value = levels ? 1 : 0;
+    this.outline.material.color.set(outline);
+    this.palette.needsUpdate = true;
+    this.dirty = true;
+  }
+
+  setBorders(features) { this.setLines(this.borders, features, 1.001); }
+  setSelected(feature) { this.setLines(this.outline, feature ? [feature] : [], 1.003); }
+
+  setLines(lines, features, radius = 1) {
+    const points = [];
+    const frame = (a, b) => (Math.abs(a[0]) === 180 && a[0] === b[0]) || (Math.abs(a[1]) === 90 && a[1] === b[1]);
+    for (const f of features) for (const polygon of f.geometry.coordinates) for (const ring of polygon) {
+      for (let i = 1; i < ring.length; i++) {
+        const a = ring[i - 1], b = ring[i];
+        if (frame(a, b)) continue;
+        // Un long segment droit en lon/lat doit suivre la courbure du globe.
+        const n = Math.ceil(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) / 2) || 1;
+        for (let k = 0; k < n; k++) {
+          for (const t of [k / n, (k + 1) / n]) {
+            points.push(...toVector(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, radius).toArray());
+          }
+        }
+      }
+    }
+    lines.geometry.dispose();
+    lines.geometry = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points, 3));
+    this.dirty = true;
+  }
+
+  hit(e) {
+    const r = this.canvas.getBoundingClientRect();
+    const ray = new Raycaster();
+    ray.setFromCamera(new Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), this.camera);
+    const p = ray.ray.intersectSphere(new Sphere(new Vector3(), 1), new Vector3());
+    if (!p) return null;
+    const [lon, lat] = toLonLat(p);
+    return { lon, lat, index: biomeAt(this.map, lon, lat) };
+  }
+}
+
+/** Vignette 2D d'un astre pour le sélecteur. */
+export function drawThumb(canvas, map, colors, { covered = null, levels = null } = {}, lon0 = -90) {
+  const s = canvas.width, ctx = canvas.getContext('2d'), img = ctx.createImageData(s, s);
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const px = ((x + 0.5) / s) * 2 - 1, py = 1 - ((y + 0.5) / s) * 2, d = px * px + py * py;
+    if (d > 1) continue;
+    const pz = Math.sqrt(1 - d);
+    const lon = ((lon0 + Math.atan2(px, pz) / RAD + 540) % 360) - 180;
+    const lat = Math.asin(py) / RAD;
+    const i = biomeAt(map, lon, lat);
+    let c = colors[i] ?? colors[0];
+    if (covered && !covered(lon, lat)) c = [46, 82, 96];
+    else if (levels) c = hasInk(levels[i] ?? levels[0], x / 10, y / 10) ? [23, 41, 47] : [245, 246, 241];
+    const shade = 0.62 + 0.38 * Math.sqrt(pz);
+    img.data.set([c[0] * shade, c[1] * shade, c[2] * shade, Math.min(255, (1 - Math.sqrt(d)) * s * 255)], (y * s + x) * 4);
+  }
+  ctx.putImageData(img, 0, 0);
+}

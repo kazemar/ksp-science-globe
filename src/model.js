@@ -1,0 +1,208 @@
+// Catalogue des relevés possibles et calcul de l'avancement. Aucune dépendance au DOM.
+import { BREAKING_GROUND, DEFAULT_EXPERIMENTS, KSC, RECOVERY, SCANSAT, SITUATIONS, rocBody } from './experiments.js';
+import { LAYERS, coveragePercent, decodeCoverage, readyPoints } from './scansat.js';
+
+export const OTHER_MODS = 'Autres mods';
+
+/** « Northern Basin », « NorthernBasin » et « northernbasin » désignent le même biome. */
+export const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+export const DONE = 0.95; // KSP n'atteint le plafond qu'asymptotiquement
+
+const SURFACE_LESS = new Set(['Sun', 'Jool']);
+
+/** Remplace les valeurs par défaut par les définitions du jeu et des mods. `names` traduit les clés #autoLOC. */
+export function mergeDefinitions(definitions = [], names = {}) {
+  const map = new Map(DEFAULT_EXPERIMENTS.map((e) => [e.id, e]));
+  for (const d of definitions) {
+    const old = map.get(d.id);
+    // Astéroïdes et comètes : un relevé par objet, pas une grille astre x situation.
+    if (/^(asteroid|comet)Sample/i.test(d.id)) continue;
+    // Masque nul : le mod choisit lui-même la situation. Sans règle connue, seuls les relevés
+    // présents dans la sauvegarde peuvent être montrés (voir buildState).
+    const own = !d.sit;
+    if (own && !old) { map.set(d.id, { ...d, label: labelOf(d, names), mod: d.mod ?? OTHER_MODS, dynamic: true }); continue; }
+    const e = { ...old, ...d, label: old?.label || labelOf(d, names), mod: old ? old.mod : 'mod' in d ? d.mod : OTHER_MODS, defined: true };
+    if (own) Object.assign(e, { sit: old.sit, biome: old.biome });
+    // evaScience : le fichier annonce 63 mais le kit ne sert que posé ou dans l'espace.
+    if (d.id === 'evaScience') e.sit = 49;
+    if (d.id.startsWith('ROCScience_')) {
+      Object.assign(e, { roc: true, mod: BREAKING_GROUND, body: old?.body || rocBody(d.id) });
+      if (!e.body) continue;
+    }
+    map.set(d.id, e);
+  }
+  return [...map.values()];
+}
+
+/** Nom lisible : titre, traduction, ou identifiant découpé (« dmImagingPlatform » devient « Dm Imaging Platform »). */
+export function labelOf(d, names = {}) {
+  const text = d.label || names[d.titleKey];
+  if (text) return text;
+  const words = d.id.replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim();
+  return words[0].toUpperCase() + words.slice(1);
+}
+
+/** Tous les relevés d'un astre : { id, key, exp, sit, biome, ksc, cap, rare } */
+export function bodySubjects(body, experiments) {
+  const list = [];
+  const add = (exp, sit, biome, extra = {}) => {
+    const suffix = biome ? biome.name.replace(/ /g, '') : '';
+    const mult = body.multipliers[sit.id];
+    list.push({
+      id: `${exp.id}@${body.name}${sit.id}${suffix}`,
+      key: `${exp.id}@${body.name}${sit.id}${norm(suffix)}`,
+      alt: biome?.display && !extra.ksc ? `${exp.id}@${body.name}${sit.id}${norm(biome.display)}` : null,
+      exp, sit: sit.id, biome: biome?.name ?? null,
+      cap: exp.cap == null ? null : exp.cap * mult * (exp.halfWithoutTerrain && SURFACE_LESS.has(body.name) ? 0.5 : 1),
+      ...extra,
+    });
+  };
+  for (const exp of experiments) {
+    if (exp.dynamic) continue;
+    if (exp.body && exp.body !== body.name) continue;
+    if (exp.atmosphere && !body.atmosphere) continue;
+    if (exp.noAtmosphere && body.atmosphere) continue;
+    for (const sit of SITUATIONS) {
+      if (!(exp.sit & sit.bit)) continue;
+      if (sit.bit <= 2 && SURFACE_LESS.has(body.name)) continue;
+      if (sit.id === 'SrfSplashed' && !body.ocean) continue;
+      if (sit.id.startsWith('Flying') && (!body.atmosphere || body.name === 'Sun')) continue;
+      const byBiome = exp.biome & sit.bit && body.biomes.length;
+      if (!byBiome) add(exp, sit, null);
+      else {
+        for (const biome of body.biomes) {
+          if (biome.unreachable) continue;
+          add(exp, sit, biome, { rare: sit.id === 'SrfSplashed' && !biome.wet });
+        }
+        if (body.name === 'Kerbin' && sit.id === 'SrfLanded') for (const k of KSC) add(exp, sit, k, { ksc: true });
+      }
+    }
+  }
+  return [...list, ...recoveries(body)];
+}
+
+const RETURN = { id: 'recovery', label: 'Retour de mission', recovery: true };
+function recoveries(body) {
+  const home = body.name === 'Kerbin';
+  return RECOVERY.filter((r) => (home ? !['FlewBy', 'Surfaced'].includes(r.id) : r.id !== 'Flew'))
+    .filter((r) => r.id !== 'Surfaced' || !SURFACE_LESS.has(body.name))
+    .map((r) => {
+      // Depuis Kerbin, l'orbite vaut plus que le suborbital ; ailleurs c'est l'inverse.
+      const base = home && r.id === 'Orbited' ? 12 : home && r.id === 'SubOrbited' ? 9.6 : r.cap;
+      const id = `recovery@${body.name}${r.id}`;
+      return { id, key: id, alt: null, exp: RETURN, sit: r.id, biome: null, cap: base * body.multipliers.Recovery };
+    });
+}
+
+const decoded = new Map(); // carte encodée vers { cells, percent } : le décodage est coûteux
+/** Couverture SCANsat d'un astre, ou null. */
+export function coverageOf(save, body) {
+  const map = save?.coverage?.get(body);
+  if (!map) return null;
+  if (!decoded.has(map)) {
+    try {
+      const cells = decodeCoverage(map);
+      decoded.set(map, { cells, percent: Object.fromEntries(LAYERS.map((l) => [l.bit, coveragePercent(cells, l.bit)])) });
+    } catch { decoded.set(map, null); }
+  }
+  return decoded.get(map);
+}
+
+const split = (id) => { const at = id.indexOf('@'); return at < 0 ? null : [id.slice(0, at), id.slice(at + 1)]; };
+
+/** Croise le catalogue avec une sauvegarde et les cases cochées à la main. 
+ *  Sans indice de DLC ni de mod, seul le jeu de base est compté. `choices` : { contenu: true ou false } imposé. */
+export function buildState(bodies, { experiments = mergeDefinitions(), save = null, manual = {}, choices = {} } = {}) {
+  const saved = new Map();
+  for (const [id, s] of save?.subjects ?? []) {
+    const parts = split(id);
+    if (parts) saved.set(`${parts[0]}@${normTail(parts[1], bodies)}`, { id, ...s });
+  }
+  const aboard = new Map();
+  for (const [id, vessels] of save?.aboard ?? []) {
+    const parts = split(id);
+    if (parts) aboard.set(`${parts[0]}@${normTail(parts[1], bodies)}`, vessels);
+  }
+  // La sauvegarde décrit la partie : elle l'emporte sur les définitions, qui décrivent l'installation.
+  const detected = {};
+  for (const mod of [BREAKING_GROUND, SCANSAT]) detected[mod] = save?.installed?.[mod] ?? experiments.some((e) => e.mod === mod && e.defined);
+  for (const e of experiments) if (e.mod) detected[e.mod] ??= true;
+  const isOn = (mod) => !mod || (choices[mod] ?? detected[mod] ?? true);
+  const active = experiments.filter((e) => isOn(e.mod));
+  const byId = new Map(experiments.map((e) => [e.id, e]));
+  const matched = new Set();
+  const result = new Map();
+  for (const body of bodies) {
+    const catalogue = bodySubjects(body, active);
+    const known = new Set(catalogue.flatMap((s) => [s.key, s.alt]));
+    // Relevés de mods absents du catalogue : la sauvegarde suffit à les placer.
+    for (const key of new Set([...saved.keys(), ...aboard.keys()])) {
+      if (known.has(key)) continue;
+      const s = fromSave(key, saved.get(key)?.id, body, byId);
+      if (!s) continue;
+      if (s.exp.mod) detected[s.exp.mod] ??= true;
+      if (isOn(s.exp.mod)) catalogue.push(s);
+      else matched.add(key);
+    }
+    const coverage = coverageOf(save, body.name);
+    const kept = [];
+    for (const s of catalogue) {
+      const key = saved.has(s.key) || aboard.has(s.key) || !s.alt ? s.key : s.alt;
+      const hit = saved.get(key);
+      if (hit) matched.add(key);
+      if (s.rare && !hit && !manual[s.id]) continue; // amerrissage en biome terrestre : montré s'il existe
+      const cap = hit?.cap || s.cap;
+      const ratio = manual[s.id] ? 1 : hit?.cap ? Math.min(1, hit.sci / hit.cap) : 0;
+      const item = { ...s, cap, ratio, sci: hit?.sci ?? 0, manual: !!manual[s.id], aboard: aboard.get(key) ?? null, done: ratio >= DONE };
+      const layer = LAYERS.find((l) => l.exp === s.exp.id);
+      if (layer) {
+        item.coverage = coverage?.percent[layer.bit] ?? 0;
+        item.ready = item.done ? 0 : readyPoints(item.coverage, cap, item.sci);
+      }
+      kept.push(item);
+    }
+    result.set(body.name, kept);
+  }
+  const extra = [...saved].filter(([k]) => !matched.has(k)).map(([, s]) => s);
+  const content = Object.keys(detected).sort((a, b) => a.localeCompare(b)).map((name) => ({ name, detected: detected[name], on: isOn(name) }));
+  return { subjects: result, extra, content, mods: content.filter((c) => c.on).map((c) => c.name) };
+}
+
+function fromSave(key, id, body, byId) {
+  const [expId, tail] = split(key);
+  if (!tail.startsWith(body.name)) return null;
+  const sit = SITUATIONS.find((s) => tail.slice(body.name.length).startsWith(s.id));
+  if (!sit) return null;
+  const suffix = tail.slice(body.name.length + sit.id.length);
+  const same = (x) => norm(x.name) === suffix || norm(x.display) === suffix;
+  const biome = suffix ? body.biomes.find(same) : null;
+  const ksc = suffix && !biome && body.name === 'Kerbin' ? KSC.find(same) : null;
+  if (suffix && !biome && !ksc) return null;
+  const def = byId.get(expId);
+  const exp = def && !def.dynamic && !def.mod
+    ? def : { ...def, id: expId, label: def?.label ?? labelOf({ id: expId }), mod: def?.mod ?? OTHER_MODS };
+  return { id: id ?? key, key, alt: null, exp, sit: sit.id, biome: (biome ?? ksc)?.name ?? null, cap: def?.cap ? def.cap * body.multipliers[sit.id] : null, ...(ksc && { ksc: true }) };
+}
+
+function normTail(tail, bodies) {
+  const body = bodies.map((b) => b.name).filter((n) => tail.startsWith(n)).sort((a, b) => b.length - a.length)[0];
+  if (!body) return tail;
+  const rest = tail.slice(body.length);
+  const sit = SITUATIONS.find((s) => rest.startsWith(s.id));
+  return sit ? body + sit.id + norm(rest.slice(sit.id.length)) : tail;
+}
+
+export function tally(list) {
+  const t = { total: list.length, done: 0, sci: 0, left: 0, aboard: 0, ready: 0 };
+  for (const s of list) {
+    if (s.done) t.done++;
+    else {
+      if (s.cap) t.left += s.cap * (1 - s.ratio);
+      if (s.aboard) t.aboard++;
+      t.ready += s.ready ?? 0;
+    }
+    t.sci += s.sci;
+  }
+  t.ratio = t.total ? t.done / t.total : 0;
+  return t;
+}
