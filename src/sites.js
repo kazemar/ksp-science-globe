@@ -14,7 +14,7 @@ export const SITES = [
   { id: 'MahiMahi', name: 'Mahi Mahi', lon: -120.75, lat: -49.8, hidden: true },
 ];
 /** Bases qui ne dévoilent rien. Baikerbanur l'est aussi tant qu'aucun relevé n'y est commencé (`veiled`, voir model.js). */
-export const knownSites = (spoilers, veiled) => SITES.filter((s) => spoilers || (!s.hidden && !veiled.has(`Kerbin@${s.id}`)));
+export const knownSites = (spoilers, veiled) => SITES.filter((s) => spoilers || (!s.hidden && !veiled.has(s.id)));
 /** `choices` : { id: vrai ou faux } pour les bases que le joueur a cochées ou décochées. */
 export const isShown = (site, choices) => choices?.[site.id] ?? true;
 

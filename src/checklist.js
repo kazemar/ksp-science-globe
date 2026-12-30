@@ -1,8 +1,7 @@
 // Contenu du classeur Excel : une feuille par astre, sur le modèle des listes papier « KSP Science Checklists ». Aucune dépendance au DOM.
 import { KSC, SITUATIONS } from './experiments.js';
-import { num, t, tallyParams } from './i18n.js';
+import { experimentName, kscName, num, t, tallyParams } from './i18n.js';
 import { OTHER_MODS, gathered, tally } from './model.js';
-import { biomeName, expName, kscName } from './names.js';
 import { ref } from './xlsx.js';
 
 const DONE = '✓';
@@ -57,7 +56,7 @@ export function bodySheet(b, state, { save, date, version, mods }) {
     const cols = exps.flatMap((e) => SITUATIONS.filter((x) => items.some((s) => s.exp.id === e.id && s.sit === x.id)).map((x) => ({ e, sit: x.id })));
     const y = rows.length;
     const cell = (v, s) => ({ v, s });
-    push([cell(t('colBiome'), STYLES.head), ...cols.map((c, i) => cell(cols[i - 1]?.e === c.e ? undefined : expName(state, c.e), STYLES.head)), ...TOTALS.map((k) => cell(t(k), STYLES.head))], 48);
+    push([cell(t('colBiome'), STYLES.head), ...cols.map((c, i) => cell(cols[i - 1]?.e === c.e ? undefined : experimentName(c.e), STYLES.head)), ...TOTALS.map((k) => cell(t(k), STYLES.head))], 48);
     push([cell(undefined, STYLES.head), ...cols.map((c) => cell(t(`sit.${c.sit}`), STYLES.sub)), ...TOTALS.map(() => cell(undefined, STYLES.head))], 28);
     for (const x of [0, ...TOTALS.map((_, i) => cols.length + 1 + i)]) merges.push(`${ref(x, y)}:${ref(x, y + 1)}`);
     for (const e of exps) {
@@ -75,7 +74,7 @@ export function bodySheet(b, state, { save, date, version, mods }) {
     push([t('experiment'), ...sits.map((x) => t(`sit.${x.id}`)), ...TOTALS.map((k) => t(k))].map((v) => ({ v, s: STYLES.head })), 32);
     [...new Map(items.map((s) => [s.exp.id, s.exp])).values()].forEach((e, i) => {
       const list = items.filter((s) => s.exp.id === e.id);
-      line(expName(state, e), sits.map((x) => list.find((s) => s.sit === x.id)), list, i);
+      line(experimentName(e), sits.map((x) => list.find((s) => s.sit === x.id)), list, i);
     });
   };
 
@@ -84,8 +83,8 @@ export function bodySheet(b, state, { save, date, version, mods }) {
   push([{ v: `KSP ${version} · ${mods.length ? t('modsUsed', { mods: mods.join(t('sep')) }) : t('noMods')}`, s: STYLES.note }]);
   push([{ v: `${t('bodySum', tallyParams(sum))} ${t('gathered', { sci: num(science.sci), cap: num(science.cap) })}`, s: { bold: true } }]);
 
-  byPlace(t('biomes'), b.biomes.filter((x) => !x.unreachable).map((x) => ({ label: biomeName(state, b, x), list: all.filter((s) => s.biome === x.name && !s.ksc) })));
-  if (b.name === 'Kerbin') byPlace(t('spaceCenter'), KSC.map((k) => ({ label: kscName(state, k), list: all.filter((s) => s.ksc && s.biome === k.name) })));
+  byPlace(t('biomes'), b.biomes.filter((x) => !x.unreachable).map((x) => ({ label: x.display, list: all.filter((s) => s.biome === x.name && !s.ksc) })));
+  if (b.name === 'Kerbin') byPlace(t('spaceCenter'), KSC.map((k) => ({ label: kscName(state, k.name), list: all.filter((s) => s.ksc && s.biome === k.name) })));
   const global = all.filter((s) => !s.biome && !s.exp.recovery);
   byExperiment(t(b.biomes.length ? 'wholeBody' : 'possible'), global.filter((s) => !s.exp.mod));
   for (const mod of state.mods) byExperiment(mod === OTHER_MODS ? t('otherMods') : mod, global.filter((s) => s.exp.mod === mod));

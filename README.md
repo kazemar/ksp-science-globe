@@ -35,7 +35,7 @@ Sur Kerbin, le menu « Bases » affiche ou masque l'emplacement de chaque base, 
 
 ## Spoilers
 
-Par défaut, « ??? » remplace le nom de ce que la partie n'a pas encore atteint : biomes (sauf ceux de Kerbin), curiosités de Breaking Ground et base secrète. Les totaux restent justes. La case « Dévoiler les spoilers », dans « Options », montre tous les noms, sur la page comme dans les exports.
+Par défaut, les bases à découvrir dans le jeu ne sont pas montrées, et « ??? » remplace le nom de Baikerbanur tant que la partie n'y a aucun relevé. Les totaux restent justes. La case « Dévoiler les spoilers », dans « Options », montre tout, sur la page comme dans les exports.
 
 ## Couleurs
 

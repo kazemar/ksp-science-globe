@@ -82,11 +82,12 @@ test('pdf : table des objets exacte, une page par carte', async () => {
   assert.match(text, /\/Count 2 .*\n?/);
 });
 
-test('Excel : les noms non atteints sont cachés sans spoilers', () => {
+test('Excel : sans spoilers, seul le nom de la base secrète est caché', () => {
   const text = (spoilers) => {
     const state = buildState(bodies, { choices: { 'Breaking Ground': true }, spoilers });
     return JSON.stringify(bodies.map((b) => bodySheet(b, state, { save: 'x', date: 'd', version: '1.12.5', mods: [] }).rows));
   };
-  for (const name of ['Midland Canyon', 'Baobab', 'Baikerbanur']) assert.deepEqual([text(true).includes(name), text(false).includes(name)], [true, false], name);
-  assert.ok(text(false).includes('???') && text(false).includes('Grasslands'));
+  const hidden = text(false);
+  assert.ok(text(true).includes('Baikerbanur') && !hidden.includes('Baikerbanur') && hidden.includes('???'));
+  for (const name of ['Midland Canyon', 'Baobab']) assert.ok(hidden.includes(name), name);
 });

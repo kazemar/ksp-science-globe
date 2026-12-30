@@ -6,7 +6,7 @@ import { parseConfig, makeConfig } from '../src/share.js';
 test('bases : positions valides, bases à découvrir absentes sans spoilers, choix du joueur respecté', () => {
   for (const s of SITES) assert.ok(Math.abs(s.lon) <= 180 && Math.abs(s.lat) <= 90 && (s.name || s.key), s.id);
   assert.equal(new Set(SITES.map((s) => s.id)).size, SITES.length);
-  const ids = (...args) => knownSites(...args).map((s) => s.id), veiled = new Set(['Kerbin@Baikerbanur']);
+  const ids = (...args) => knownSites(...args).map((s) => s.id), veiled = new Set(['Baikerbanur']);
   assert.deepEqual(ids(false, veiled), ['KSC', 'IslandAirfield', 'Dessert', 'Woomerang']);
   assert.ok(ids(false, new Set()).includes('Baikerbanur') && !ids(false, new Set()).includes('Cove'));
   assert.equal(ids(true, veiled).length, SITES.length);

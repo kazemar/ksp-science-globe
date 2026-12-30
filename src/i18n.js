@@ -46,6 +46,9 @@ export function experimentName(exp) {
   return key in en ? t(key) : exp.label ?? exp.id;
 }
 
+/** Nom d'un bâtiment ou d'un site de Kerbin ; « ??? » pour une base secrète pas encore atteinte (`veiled`, voir model.js). */
+export const kscName = (state, name) => (state.veiled.has(name) ? '???' : t(`ksc.${name}`));
+
 /** Valeurs d'un total pour les phrases de synthèse : nombres seuls et groupes déjà accordés, chaque langue prend ce qui lui convient. */
 export const tallyParams = (x) => ({
   done: x.done, count: x.total, readings: t('readings', { n: x.total }), percent: pct(Math.floor(x.ratio * 100)),
