@@ -519,12 +519,13 @@ function cell(s) {
 function grid(list) {
   const sits = SITUATIONS.filter((x) => list.some((s) => s.sit === x.id));
   const rows = [...new Map(list.map((s) => [s.exp.id, s.exp])).values()];
+  const lit = (x) => (mode === 'progress' && x.id === situation ? 'lit' : ''); // colonne de l'altitude choisie
   return el('table', { className: 'grid' },
-    el('thead', {}, el('tr', {}, el('th', { textContent: t('experiment'), scope: 'col' }), ...sits.map((x) => el('th', { scope: 'col', data: { sit: x.id } }, t(`sit.${x.id}`), ...(bandText(body(), x.id) ? [el('span', { className: 'band', textContent: bandText(body(), x.id) })] : []))))),
+    el('thead', {}, el('tr', {}, el('th', { textContent: t('experiment'), scope: 'col' }), ...sits.map((x) => el('th', { className: lit(x), scope: 'col', data: { sit: x.id } }, t(`sit.${x.id}`), ...(bandText(body(), x.id) ? [el('span', { className: 'band', textContent: bandText(body(), x.id) })] : []))))),
     el('tbody', {}, ...rows.map((e) => el('tr', {}, el('th', { textContent: experimentName(e), scope: 'row' }),
       ...sits.map((x) => {
         const s = list.find((y) => y.exp.id === e.id && y.sit === x.id);
-        return el('td', {}, ...(s ? [cell(s)] : []));
+        return el('td', { className: lit(x) }, ...(s ? [cell(s)] : []));
       })))));
 }
 

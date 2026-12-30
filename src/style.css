@@ -215,6 +215,8 @@ h3 { font: 600 21px/1.2 var(--title); margin: 28px 0 8px; }
 .grid thead th:first-child { width: auto; text-align: start; }
 .grid tr { border-bottom: 1px solid var(--line); }
 .grid td { padding: 3px; text-align: center; height: 42px; }
+.grid .lit { background: #ffffff1f; }
+.grid thead .lit { color: var(--ink); border-radius: 8px 8px 0 0; padding-top: 6px; }
 .cell { --fill: 0%; width: 36px; height: 36px; border: 1.5px solid #8b9c9b; border-radius: 6px; padding: 0; font-size: 13px; background: linear-gradient(0deg, var(--part) var(--fill), var(--empty) var(--fill)); position: relative; display: inline-grid; place-items: center; vertical-align: middle; }
 .cell.done { background: var(--done); border-color: #ffffff59; color: #fff; }
 .cell.done::before { content: ''; width: 9px; height: 16px; border: solid #fff; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
