@@ -87,6 +87,9 @@ dialog a { color: inherit; }
 dialog p { margin: 10px 0; }
 dialog ul { margin: 0 0 18px; padding-inline-start: 20px; }
 dialog li { margin-bottom: 8px; }
+.ideas { display: flex; gap: 20px; }
+.ideas > div { flex: 1; }
+.ideas img { width: 110px; height: auto; align-self: flex-start; mix-blend-mode: multiply; } /* le fond blanc prend la couleur de la fenêtre */
 .source { padding: 16px 22px; background: #e4eae4; }
 .source > div:first-child { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; margin-bottom: 10px; }
 #save-info { color: var(--soft); font-size: 14px; }

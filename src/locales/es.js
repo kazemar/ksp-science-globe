@@ -17,6 +17,9 @@ export default {
   safeSave: 'Tu partida nunca se modifica: la página la lee y nunca escribe en ella.',
   safeData: 'No se guarda ningún dato en línea: sin cuenta, sin envíos, sin medición de audiencia. Tu partida se lee en tu dispositivo, y lo que la página recuerda se queda en este navegador.',
   safeShare: 'Solo sale lo que tú compartes: un enlace para compartir puede contener tu progreso si marcas la casilla. En ese caso no se actualizará, ya que los datos se guardan en la URL.',
+  ideasTitle: 'Evolución',
+  ideasText: 'No dudes en comunicar errores o sugerencias de mejora en',
+  ideasLink: 'la página correspondiente',
   authorJob: 'Geomático residente en Toulouse (cerca del Centro espacial de Toulouse Matabiau) y jugador de KSP.',
   authorStory: 'Al retomar una antigua partida de KSP, me costaba saber por dónde iba en mi recogida de Ciencia. Así nació esta página...',
 
