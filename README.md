@@ -44,6 +44,10 @@ Dans « Options », deux cases, décochées par défaut :
 
 Le choix vaut pour la page comme pour les exports.
 
+## Couches par altitude
+
+Au-dessus des colonnes du tableau, un bouton radio choisit ce que montre la vue « Avancement » : tout, posé, vol bas, vol haut, espace bas ou espace haut. Le globe, les vignettes, leurs pourcentages et l'export PDF suivent ; un tiret signale un astre sans cette couche (pas de vol sans atmosphère). Les relevés amerris ne comptent que dans « Tout ».
+
 ## Altimétrie et visuel
 
 Ces deux vues reprennent les cartes de SCANsat, sur le globe et dans l'export PDF. En altimétrie, la bulle donne l'altitude sous le pointeur.

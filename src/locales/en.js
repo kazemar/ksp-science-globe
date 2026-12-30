@@ -96,6 +96,8 @@ export default {
   aboard: 'aboard {vessels}',
   vessel: 'unnamed vessel',
   experiment: 'Experiment',
+  layerTitle: 'Layer shown on the map',
+  layerAll: 'All',
   keySaved: 'In the save',
   keyManual: 'Checked by hand',
   keyPartial: 'Partial',

@@ -94,6 +94,8 @@ export default {
   aboard: 'à bord de {vessels}',
   vessel: 'vaisseau sans nom',
   experiment: 'Expérience',
+  layerTitle: 'Couche affichée sur la carte',
+  layerAll: 'Tout',
   keySaved: 'Dans la sauvegarde',
   keyManual: 'Coché à la main',
   keyPartial: 'Partiel',

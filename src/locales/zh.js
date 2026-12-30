@@ -94,6 +94,8 @@ export default {
   aboard: '位于 {vessels}',
   vessel: '未命名飞船',
   experiment: '实验',
+  layerTitle: '地图显示的图层',
+  layerAll: '全部',
   keySaved: '存档中已有',
   keyManual: '手动勾选',
   keyPartial: '部分完成',

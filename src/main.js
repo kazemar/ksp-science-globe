@@ -72,10 +72,13 @@ setLanguage(store.lang);
 translatePage();
 const maps = {}, shapes = {};
 let current = 'Kerbin', biome = null, mode, layer, state;
+let situation = null; // couche d'altitude de la vue Avancement (identifiant de SITUATIONS), ou null pour tout
 const MODES = ['progress', 'biomes', 'height', 'visual', 'scan'];
+const MAP_SITUATIONS = SITUATIONS.map((x) => x.id).filter((id) => id !== 'SrfSplashed'); // Amerri ne concerne que quelques biomes
 function restoreView() {
   mode = MODES.includes(store.view.mode) ? store.view.mode : 'progress';
   layer = LAYERS.find((l) => l.bit === store.view.layer)?.bit ?? LAYERS[0].bit;
+  situation = MAP_SITUATIONS.includes(store.view.situation) ? store.view.situation : null;
 }
 restoreView();
 
@@ -91,7 +94,9 @@ function colorsFor(b, m = mode) {
 }
 const shown = (level) => shownClass(level, store.reversed);
 const palette = () => paletteById(store.palette, store.palettes);
-const ratios = (b) => (b.biomes.length ? b.biomes.map((x) => tally(ofBiome(b.name, x.name)).ratio) : [tally(state.subjects.get(b.name)).ratio]);
+/** Relevés de la couche d'altitude choisie ; tous dans les autres vues. */
+const inLayer = (list, m = mode) => (m === 'progress' && situation ? list.filter((s) => s.sit === situation) : list);
+const ratios = (b) => (b.biomes.length ? b.biomes.map((x) => ofBiome(b.name, x.name)) : [state.subjects.get(b.name)]).map((list) => tally(inLayer(list, 'progress')).ratio);
 const levelsFor = (b, m = mode) => (m === 'progress' && palette().patterns ? ratios(b).map((r) => shown(classOf(r))) : null);
 
 /** Tranches de la légende, dans l'ordre d'avancement. */
@@ -196,7 +201,7 @@ const globe = new Globe($('globe'), {
     tip.hidden = !hit;
     if (!hit) return;
     const b = body(), x = b.biomes[hit.index];
-    const sum = tally(x ? ofBiome(b.name, x.name) : state.subjects.get(b.name));
+    const sum = tally(inLayer(x ? ofBiome(b.name, x.name) : state.subjects.get(b.name)));
     const site = siteNear(e), hidden = isHidden(b, hit), relief = mode === 'height' && surfaceOf(b.name, 'height'), meters = relief && altitudeAt(relief, hit.lon, hit.lat);
     tip.replaceChildren(...(site ? [el('b', { textContent: siteName(site) })] : []), el(site ? 'span' : 'b', { textContent: (!hidden && x?.display) || b.display }), ...(site ? [el('br')] : []),
       hidden ? t('notMapped') : mode === 'scan' ? t(isScanned(b.name, hit.lon, hit.lat) ? 'mapped' : 'notMapped')
@@ -282,6 +287,7 @@ async function openBody(name) {
   if (!bodies.some((b) => b.name === name)) name = 'Kerbin';
   current = name;
   biome = null;
+  if (!state.subjects.get(name).some((s) => s.sit === situation)) situation = null; // pas de vol sans atmosphère
   renderSites();
   showSites();
   if (location.hash.slice(1) !== name + suffix) history.replaceState(null, '', `#${name}${suffix}`);
@@ -339,18 +345,20 @@ function refresh() {
   $('game').textContent = old ? t('oldVersion', { game }) : game;
 }
 
+const ABSENT = [120, 138, 144]; // astre sans la couche choisie, un vol sans atmosphère par exemple
 function thumb(b) {
-  drawThumb(document.querySelector(`[data-body=${b.name}] canvas`), maps[b.name], colorsFor(b),
-    { covered: visible(b), levels: levelsFor(b) });
+  const none = !inLayer(state.subjects.get(b.name)).length;
+  drawThumb(document.querySelector(`[data-body=${b.name}] canvas`), maps[b.name], none ? [ABSENT] : colorsFor(b),
+    { covered: visible(b), levels: none ? null : levelsFor(b) });
 }
 
 /** Vue affichée, avec sa couche SCANsat s'il y a lieu. */
-const viewName = (view, bit) => (view === 'scan' ? `${t('mapping')} · ${t(`layer.${bit}`)}` : t(view));
+const viewName = (view, bit) => (view === 'scan' ? `${t('mapping')} · ${t(`layer.${bit}`)}` : view === 'progress' && situation ? `${t(view)} · ${t(`sit.${situation}`)}` : t(view));
 
 function render() {
   const b = body();
   $('body-name').textContent = b.display;
-  $('body-sum').textContent = t('bodySum', tallyParams(tally(state.subjects.get(current))));
+  $('body-sum').textContent = (mode === 'progress' && situation ? `${t(`sit.${situation}`)} · ` : '') + t('bodySum', tallyParams(tally(inLayer(state.subjects.get(current)))));
   globe.setColors(colorsFor(b), levelsFor(b), mode === 'progress' ? palette().outline : undefined);
   const cover = coverageOf(store.save, current);
   globe.setCoverage(veilBit(b) ? cover?.cells ?? BLANK : null, veilBit(b), !store.mapSpoilers);
@@ -366,7 +374,8 @@ function render() {
   for (const button of $('bodies').children) {
     const x = bodies.find((y) => y.name === button.dataset.body);
     button.setAttribute('aria-current', x.name === current);
-    button.querySelector('span').textContent = pct(Math.floor(tally(state.subjects.get(x.name)).ratio * 100));
+    const sum = tally(inLayer(state.subjects.get(x.name)));
+    button.querySelector('span').textContent = sum.total ? pct(Math.floor(sum.ratio * 100)) : '–';
     if (maps[x.name] || !x.biomes.length) thumb(x);
   }
   showSites();
@@ -375,7 +384,7 @@ function render() {
 }
 /** La vue est retrouvée à la prochaine visite. */
 function rememberView() {
-  const view = { mode, layer, body: current, projection: $('pdf-projection').value || store.view.projection };
+  const view = { mode, layer, situation: situation ?? '', body: current, projection: $('pdf-projection').value || store.view.projection };
   if (Object.keys(view).every((k) => view[k] === store.view[k])) return;
   store.view = view;
   if (!guest) persist();
@@ -410,11 +419,25 @@ function cell(s) {
   return button;
 }
 
-function grid(list) {
+/** Bouton radio d'une couche d'altitude, `id` null pour tout. Le choix ramène à la vue Avancement, la seule concernée. */
+function layerRadio(id, text) {
+  const radio = el('input', { type: 'radio', name: 'altitude', value: id ?? '', checked: situation === id });
+  radio.addEventListener('change', () => {
+    situation = id;
+    mode = 'progress';
+    render();
+    document.querySelector('[name=altitude]:checked')?.focus(); // le tableau vient d'être refait
+  });
+  return el('label', { className: 'altitude' }, radio, text);
+}
+/** `layers` : boutons radio des couches de la carte au-dessus des colonnes. */
+function grid(list, layers = false) {
   const sits = SITUATIONS.filter((x) => list.some((s) => s.sit === x.id));
   const rows = [...new Map(list.map((s) => [s.exp.id, s.exp])).values()];
-  return el('table', { className: 'grid' },
-    el('thead', {}, el('tr', {}, el('th', { textContent: t('experiment'), scope: 'col' }), ...sits.map((x) => el('th', { textContent: t(`sit.${x.id}`), scope: 'col' })))),
+  const radios = layers && el('tr', { className: 'altitudes' }, el('td', {}, layerRadio(null, t('layerAll'))),
+    ...sits.map((x) => el('td', {}, ...(MAP_SITUATIONS.includes(x.id) ? [layerRadio(x.id, el('span', { className: 'unseen', textContent: t(`sit.${x.id}`) }))] : []))));
+  return el('table', { className: 'grid' }, ...(layers ? [el('caption', { textContent: t('layerTitle') })] : []),
+    el('thead', {}, ...(radios ? [radios] : []), el('tr', {}, el('th', { textContent: t('experiment'), scope: 'col' }), ...sits.map((x) => el('th', { textContent: t(`sit.${x.id}`), scope: 'col' })))),
     el('tbody', {}, ...rows.map((e) => el('tr', {}, el('th', { textContent: experimentName(e), scope: 'row' }),
       ...sits.map((x) => {
         const s = list.find((y) => y.exp.id === e.id && y.sit === x.id);
@@ -468,13 +491,13 @@ function renderDetail() {
     back.addEventListener('click', () => select(null));
     box.replaceChildren(back, el('h2', { textContent: info.display ?? kscName(state, info.name) }), summary(list));
     if (biome.ksc && state.veiled.has(info.name)) box.append(veil());
-    if (list.length) box.append(grid(list), key());
+    if (list.length) box.append(grid(list, !biome.ksc), key());
     if (info.unreachable) box.append(el('p', { className: 'note', textContent: t('unreachable') }));
     else if (info.area === 0) box.append(el('p', { className: 'note', textContent: t('notOnMap') }));
     return;
   }
   const global = all.filter((s) => !s.biome && !s.exp.mod && !s.exp.recovery);
-  box.replaceChildren(el('h2', { textContent: t(b.biomes.length ? 'wholeBody' : 'possible') }), summary(global), grid(global), key());
+  box.replaceChildren(el('h2', { textContent: t(b.biomes.length ? 'wholeBody' : 'possible') }), summary(global), grid(global, true), key());
   if (b.biomes.length) {
     box.append(section('biomes', t('biomes'), all.filter((s) => s.biome && !s.ksc), progressRows(b.biomes.filter((x) => !x.unreachable).map((x) => ({
       label: x.display, color: x.color, list: ofBiome(current, x.name), target: { biome: x.name },
@@ -741,15 +764,15 @@ async function exportXlsx() {
 
 async function mapPage(b, view, bit, projection) {
   if (b.biomes.length && !maps[b.name]) await loadMap(b.name);
-  const all = state.subjects.get(b.name), sum = tally(all), science = gathered(all), p = palette(), covered = visible(b, view, bit);
+  const all = inLayer(state.subjects.get(b.name), view), sum = tally(all), science = gathered(all), p = palette(), covered = visible(b, view, bit);
   const colors = colorsFor(b, view), levels = levelsFor(b, view), image = await loadSurface(b, view);
   const surface = image && ((lon, lat) => { const at = pixelAt(image, lon, lat) * 4; return image.data.subarray(at, at + 3); });
   const count = (list) => { const x = tally(list); return `${num(x.done)} / ${num(x.total)}`; };
   const points = (list) => { const g = gathered(list); return `${num(g.sci)} / ${num(g.cap)}`; };
   const exps = new Map();
   for (const s of all) exps.set(s.exp.id, [...(exps.get(s.exp.id) ?? []), s]);
-  const biomes = b.biomes.flatMap((x, i) => (x.unreachable ? [] : [{ label: x.display, color: image ? null : colors[i], level: levels?.[i], value: count(ofBiome(b.name, x.name)) }]));
-  if (b.name === 'Kerbin') biomes.push({ label: t('spaceCenter'), value: count(all.filter((s) => s.ksc)) });
+  const biomes = b.biomes.flatMap((x, i) => (x.unreachable ? [] : [{ label: x.display, color: image ? null : colors[i], level: levels?.[i], value: count(inLayer(ofBiome(b.name, x.name), view)) }]));
+  if (all.some((s) => s.ksc)) biomes.push({ label: t('spaceCenter'), value: count(all.filter((s) => s.ksc)) });
   biomes.push({ label: t(b.biomes.length ? 'wholeShort' : 'possible'), value: count(all.filter((s) => !s.biome)) });
   const rows = [...exps.values()].map((list) => ({ label: experimentName(list[0].exp), value: points(list), list }));
   const cover = coverageOf(store.save, b.name), veil = veilBit(b, view, bit), percent = pct(cover ? (cover.percent[veil] ?? coveragePercent(cover.cells, veil)) : 0);
@@ -786,7 +809,7 @@ async function shareUrl() {
     title: store.example ? '' : store.save?.title ?? '', version: gameVersion(), example: store.example,
   };
   const local = sources.hasServer || ['localhost', '127.0.0.1'].includes(location.hostname);
-  return `${local ? PUBLIC : location.origin + location.pathname}#${current}${await encodeShare({ mode, layer, lang: language().id, palette: palette(), reversed: store.reversed }, progress || null)}`;
+  return `${local ? PUBLIC : location.origin + location.pathname}#${current}${await encodeShare({ mode, layer, situation, lang: language().id, palette: palette(), reversed: store.reversed }, progress || null)}`;
 }
 $('share-progress').addEventListener('change', () => { $('share-warn').hidden = !$('share-progress').checked; $('link').hidden = true; });
 $('copy-link').addEventListener('click', async () => {

@@ -23,7 +23,7 @@ const cleanStops = (stops) => list(stops).slice(0, 256).filter((c) => Array.isAr
 const cleanPalettes = (palettes) => list(palettes).map((p) => ({
   id: `gpl:${text(p?.id).replace(/^gpl:/, '')}`, name: text(p?.name, 40) || 'GPL', stops: cleanStops(p?.stops), ...(Number.isInteger(p?.outline) && { outline: p.outline }),
 })).filter((p) => p.stops.length >= 3);
-const cleanView = (v) => ({ mode: text(v?.mode), layer: number(v?.layer), body: text(v?.body), projection: text(v?.projection) });
+const cleanView = (v) => ({ mode: text(v?.mode), layer: number(v?.layer), situation: text(v?.situation, 20), body: text(v?.body), projection: text(v?.projection) });
 const cleanSave = (s) => (s && typeof s === 'object' ? {
   title: text(s.title), version: text(s.version, 20),
   subjects: new Map(list(s.subjects).filter((e) => typeof e?.[0] === 'string').map(([id, x]) => [id, { sci: number(x?.sci), cap: number(x?.cap), mult: number(x?.mult) }])),
@@ -110,9 +110,10 @@ function unpackProgress(bodies, content) {
 }
 
 /** Partie de l'adresse après l'astre. `progress` : { bodies, state, experiments, title, version, example }, ou null pour l'affichage seul. */
-export async function encodeShare({ mode, layer, lang, palette, reversed }, progress = null) {
+export async function encodeShare({ mode, layer, situation, lang, palette, reversed }, progress = null) {
   const q = new URLSearchParams({ share: 1, view: mode, lang });
   if (mode === 'scan') q.set('layer', layer);
+  if (mode === 'progress' && situation) q.set('situation', situation);
   if (palette.id.startsWith('gpl:')) { q.set('colors', hex(palette.stops)); q.set('name', palette.name); } else q.set('palette', palette.id);
   if (reversed) q.set('reversed', 1);
   if (progress) q.set('p', toBase64(await deflate(new TextEncoder().encode(packProgress(progress.bodies, progress.state, progress.experiments, progress)), 'deflate-raw')));
@@ -125,7 +126,7 @@ export async function decodeShare(hash, bodies) {
   if (q.get('share') !== '1') return { body, suffix: '', view: null, data: null };
   const view = {
     lang: text(q.get('lang'), 10), palette: text(q.get('palette')), palettes: [], reversed: q.get('reversed') === '1',
-    view: { mode: text(q.get('view')), layer: Number(q.get('layer')) || 0, body, projection: '' },
+    view: { mode: text(q.get('view')), layer: Number(q.get('layer')) || 0, situation: text(q.get('situation'), 20), body, projection: '' },
   };
   const colors = q.get('colors') ?? '';
   if (/^(?:[0-9a-f]{6}){3,256}$/.test(colors)) {

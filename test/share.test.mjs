@@ -58,7 +58,7 @@ test('lien abîmé ou piégé : refusé', async () => {
 });
 
 test('configuration : aller-retour complet, champs étrangers écartés', () => {
-  const store = { manual: { a: { x: 1 } }, definitions: [], names: { '#a': { fr: 'b' } }, choices: { a: { SCANsat: false } }, complete: false, palette: 'red', palettes: [], reversed: true, sites: { KSC: false }, spoilers: true, mapSpoilers: true, lang: 'de', view: { mode: 'scan', layer: 8, body: 'Mun', projection: 'polar' }, save: full, example: false };
+  const store = { manual: { a: { x: 1 } }, definitions: [], names: { '#a': { fr: 'b' } }, choices: { a: { SCANsat: false } }, complete: false, palette: 'red', palettes: [], reversed: true, sites: { KSC: false }, spoilers: true, mapSpoilers: true, lang: 'de', view: { mode: 'scan', layer: 8, situation: 'FlyingLow', body: 'Mun', projection: 'polar' }, save: full, example: false };
   const content = makeConfig(store);
   assert.ok(isConfig(content) && !isConfig('{"format":"ksp-science-export"}'));
   const { save, ...rest } = parseConfig(content), { save: _, ...expected } = store;
@@ -67,4 +67,10 @@ test('configuration : aller-retour complet, champs étrangers écartés', () => 
   const odd = parseConfig('{"format":"ksp-science-globe-config","version":1,"evil":1,"lang":5,"palettes":[{"id":"x","stops":[["url(x)",0,0]]}],"save":{"subjects":[[1,2],["a",{"sci":"1"}]]}}');
   assert.deepEqual([odd.evil, odd.lang, odd.palettes, [...odd.save.subjects]], [undefined, '', [], [['a', { sci: 0, cap: 0, mult: 0 }]]]);
   assert.throws(() => parseConfig('{"format":"ksp-science-globe-config",'), { key: 'errConfig' });
+});
+
+test('lien : la couche d\'altitude suit la vue Avancement, et elle seule', async () => {
+  const link = async (mode) => decodeShare(`#Kerbin${await encodeShare({ ...view, mode, situation: 'FlyingLow' })}`, bodies);
+  assert.equal((await link('progress')).view.view.situation, 'FlyingLow');
+  assert.equal((await link('biomes')).view.view.situation, '');
 });
