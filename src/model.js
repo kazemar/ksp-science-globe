@@ -209,3 +209,13 @@ export function tally(list) {
   t.ratio = t.total ? t.done / t.total : 0;
   return t;
 }
+
+/** Points obtenus et plafond d'une liste. Un relevé coché à la main n'a pas de valeur connue : il compte pour son plafond. */
+export function gathered(list) {
+  const g = { sci: 0, cap: 0 };
+  for (const s of list) {
+    g.sci += s.manual ? Math.max(s.sci, s.cap ?? 0) : s.sci;
+    g.cap += Math.max(s.cap ?? 0, s.sci);
+  }
+  return g;
+}

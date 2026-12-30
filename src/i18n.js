@@ -30,6 +30,7 @@ export const num = (n) => numbers.format(n);
 /** Pourcentage déjà sur 100. */
 export const pct = (n) => percents.format(n / 100);
 export const time = (d) => new Date(d).toLocaleTimeString(current.locale, { hour: '2-digit', minute: '2-digit' });
+export const longDate = (d) => new Date(d).toLocaleDateString(current.locale, { dateStyle: 'long' });
 
 /** Texte dans la langue courante, sinon en anglais. `{x}` est remplacé par params.x ; un texte décliné
  *  ({ one, other… }) est choisi d'après params.n. */

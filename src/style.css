@@ -65,18 +65,22 @@ h1 { font: 700 clamp(36px, 4.4vw, 60px)/1 var(--title); margin: 0; }
 #save-info.error { color: #a32b12; font-weight: 600; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .buttons button, .back { border: 1px solid #8b9c9b; background: #fff; border-radius: 6px; padding: 8px 14px; min-height: 40px; }
+.buttons button[aria-expanded=true] { background: var(--ink); color: #fff; }
+.buttons button:disabled { opacity: .5; cursor: progress; }
 .buttons .primary { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
-#options { padding-top: 10px; font-size: 15px; }
-#options p { margin: 0 0 10px; }
-#options label { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; min-height: 32px; }
-#options input { width: 20px; height: 20px; accent-color: var(--ink); }
+.panel { padding-top: 10px; font-size: 15px; }
+.panel p { margin: 0 0 10px; }
+.panel label { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; min-height: 32px; }
+.panel input { width: 20px; height: 20px; accent-color: var(--ink); }
 #game { flex-basis: 100%; font-size: 14px; }
 .auto { color: var(--soft); font-size: 14px; }
 fieldset { border: 0; padding: 0; margin: 0 0 12px; }
 legend { padding: 0; font-weight: 600; margin-bottom: 4px; }
-#options fieldset label { margin-bottom: 0; }
-#options .buttons { margin-bottom: 10px; }
-#options select { min-height: 40px; flex: 1; }
+.panel fieldset label { margin-bottom: 0; }
+#exports label { margin-bottom: 8px; }
+#exports label span { flex: 0 0 130px; }
+.panel .buttons { margin-bottom: 10px; }
+.panel select { min-height: 40px; flex: 1; }
 code { overflow-wrap: anywhere; background: #fff; padding: 1px 4px; border-radius: 3px; font-size: .9em; }
 
 #detail { padding: 20px 22px 40px; }

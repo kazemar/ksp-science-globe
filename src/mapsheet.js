@@ -1,0 +1,130 @@
+// Page de carte exportée en PDF : A4 paysage à 300 points par pouce. Tous les textes arrivent déjà traduits.
+import { biomeAt } from './globe.js';
+import { hasInk } from './palettes.js';
+import { gridLines } from './projections.js';
+import { deflate } from './xlsx.js';
+
+const MM = 300 / 25.4, WIDTH = Math.round(297 * MM), HEIGHT = Math.round(210 * MM);
+const INK = '#17292f', SOFT = '#55686d', UNKNOWN = [214, 219, 219];
+const PAPER = [245, 246, 241], DARK = [23, 41, 47];
+const MAP = { top: 35, height: 104 };
+const TITLE = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif", BODY = "'Barlow', system-ui, sans-serif";
+
+/** Couleur d'un pixel, motifs compris. */
+const paint = (color, level, x, y) => (level == null ? color : hasInk(level, x / 26, y / 26) ? DARK : PAPER);
+
+function drawMap(ctx, { map, colors, levels, covered, projection }) {
+  const h = Math.round(MAP.height * MM), w = Math.round(h * projection.aspect), left = Math.round((WIDTH - w) / 2), top = Math.round(MAP.top * MM);
+  const image = ctx.createImageData(w, h), index = new Int16Array(w * h).fill(-1);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const place = projection.inverse(((x + 0.5) / w) * 2 - 1, 1 - ((y + 0.5) / h) * 2);
+    let c = [255, 255, 255];
+    if (place) {
+      const i = biomeAt(map, ...place), seen = !covered || covered(...place);
+      index[y * w + x] = seen ? i : 99;
+      c = seen ? paint(colors[i] ?? colors[0], levels ? levels[i] ?? levels[0] : null, x, y) : UNKNOWN;
+    }
+    image.data.set([...c, 255], (y * w + x) * 4);
+  }
+  // Limites de biomes : là où l'indice change entre pixels voisins. Pas autour des zones non cartographiées.
+  const edge = (a, b) => a !== b && a >= 0 && b >= 0 && a !== 99 && b !== 99;
+  for (let y = 0; y < h - 2; y++) for (let x = 0; x < w - 2; x++) {
+    const at = y * w + x;
+    if (edge(index[at], index[at + 2]) || edge(index[at], index[at + 2 * w])) for (let k = 0; k < 3; k++) image.data[at * 4 + k] = image.data[at * 4 + k] * 0.45 + DARK[k] * 0.55;
+  }
+  ctx.putImageData(image, left, top);
+  ctx.save();
+  ctx.scale(MM, MM);
+  for (const { edge: border, points } of gridLines(projection)) {
+    ctx.beginPath();
+    for (const [x, y] of points) ctx.lineTo((left + ((x + 1) / 2) * w) / MM, (top + ((1 - y) / 2) * h) / MM);
+    ctx.setLineDash(border ? [] : [0.35, 0.55]);
+    ctx.lineWidth = border ? 0.35 : 0.18;
+    ctx.strokeStyle = INK;
+    ctx.stroke();
+  }
+  ctx.restore();
+  return { left: left / MM, right: (left + w) / MM };
+}
+
+/** data : { name, view, save, date, version, mods, noMods, modsLabel, lines, projection, map, colors, levels, covered,
+ *  ramp: [{ label, color, level }], biomeTitle, biomes: [{ label, color, level, value }], expTitle, exps: [{ label, value }], others } */
+export async function drawMapSheet(data) {
+  await Promise.all(["400 12px Barlow", "600 12px Barlow", "700 12px 'Barlow Semi Condensed'"].map((f) => document.fonts.load(f)));
+  const canvas = Object.assign(document.createElement('canvas'), { width: WIDTH, height: HEIGHT });
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
+  const frame = drawMap(ctx, data);
+  ctx.scale(MM, MM);
+
+  const width = (s) => ctx.measureText(s).width;
+  const text = (s, x, y, { size = 3.4, weight = 400, family = BODY, color = INK, align = 'left', max = Infinity } = {}) => {
+    ctx.font = `${weight} ${size}px ${family}`;
+    ctx.textAlign = align;
+    ctx.fillStyle = color;
+    let shown = s;
+    while (width(shown) > max && shown.length > 1) shown = `${shown.replace(/…$/, '').slice(0, -1)}…`;
+    ctx.fillText(shown, x, y);
+    return width(shown);
+  };
+  const swatch = (x, y, { color, level }, w = 4, h = 3) => {
+    if (!color) return;
+    const px = Math.round(w * MM), py = Math.round(h * MM), image = ctx.createImageData(px, py);
+    for (let i = 0; i < px * py; i++) image.data.set([...paint(color, level, i % px, Math.floor(i / px)), 255], i * 4);
+    ctx.putImageData(image, Math.round(x * MM), Math.round(y * MM));
+    Object.assign(ctx, { strokeStyle: INK, lineWidth: 0.15 });
+    ctx.strokeRect(x, y, w, h);
+  };
+
+  text(data.name, 10, 17.5, { size: 11, weight: 700, family: TITLE, max: 120 });
+  text(data.view, 10, 23, { size: 4, weight: 600, max: 135 });
+  data.lines.forEach((l, i) => text(l, 10, 28 + i * 4.6, { max: 135 }));
+  const right = { align: 'right', max: 135 };
+  text(data.save, 287, 14, { ...right, size: 5, weight: 600 });
+  text(data.date, 287, 19, right);
+  text(`KSP ${data.version}`, 287, 23.6, right);
+  // Liste de mods : deux lignes au plus, puis le nombre de ceux qui restent.
+  const words = data.mods.length ? data.mods.map((m, i) => (i ? '' : data.modsLabel) + m + (i < data.mods.length - 1 ? data.sep : '')) : [data.noMods];
+  ctx.font = `400 3.4px ${BODY}`;
+  const lines = [''];
+  for (let i = 0; i < words.length; i++) {
+    if (lines.at(-1) && width(lines.at(-1) + words[i]) > 122) {
+      if (lines.length === 2) { lines[1] += `+${words.length - i}`; break; }
+      lines.push('');
+    }
+    lines[lines.length - 1] += words[i];
+  }
+  lines.forEach((l, i) => text(l.trimEnd(), 287, 28 + i * 4.6, right));
+
+  if (data.projection.id === 'polar') {
+    text('S', frame.left + 4, MAP.top + 6, { size: 7, weight: 700, family: TITLE });
+    text('N', frame.right - 4, MAP.top + 6, { size: 7, weight: 700, family: TITLE, align: 'right' });
+  }
+  ctx.font = `400 3.4px ${BODY}`;
+  const total = data.ramp.reduce((n, r) => n + 5.5 + width(r.label) + 6, -6);
+  let x = (297 - total) / 2;
+  for (const r of data.ramp) { swatch(x, 142.4, r); x += 5.5 + text(r.label, x + 5.5, 145.2) + 6; }
+
+  const ROWS = 10, STEP = 4.5, TOP = 159;
+  const table = (title, items, left, cols, colWidth) => {
+    text(title, left, 153.6, { size: 5, weight: 700, family: TITLE });
+    const room = ROWS * cols;
+    const shown = items.length > room ? [...items.slice(0, room - 1), data.rest(items.slice(room - 1))] : items;
+    const rows = Math.max(Math.ceil(shown.length / cols), Math.min(shown.length, 6));
+    shown.forEach((r, i) => {
+      const cx = left + Math.floor(i / rows) * (colWidth + 5), cy = TOP + (i % rows) * STEP;
+      if (r.color) swatch(cx, cy - 2.7, r, 3.6, 2.8);
+      const value = text(r.value, cx + colWidth, cy, { size: 3.1, align: 'right', color: SOFT });
+      const indent = data.swatches && items === data.biomes ? 5 : 0;
+      text(r.label, cx + indent, cy, { size: 3.1, max: colWidth - value - indent - 2 });
+    });
+  };
+  table(data.biomeTitle, data.biomes, 10, 2, 47);
+  table(data.expTitle, data.exps, 116, 3, 53.6);
+
+  const rgba = ctx.getImageData(0, 0, WIDTH, HEIGHT).data, rgb = new Uint8Array(WIDTH * HEIGHT * 3);
+  for (let i = 0, o = 0; i < rgba.length; i += 4) { rgb[o++] = rgba[i]; rgb[o++] = rgba[i + 1]; rgb[o++] = rgba[i + 2]; }
+  canvas.width = 0; // libère la mémoire entre deux pages
+  return { width: WIDTH, height: HEIGHT, rgb: await deflate(rgb, 'deflate') };
+}

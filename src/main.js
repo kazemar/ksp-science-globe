@@ -1,7 +1,12 @@
 import { Globe, drawThumb } from './globe.js';
-import { LANGUAGES, experimentName, language, num, pct, pointsParams, setLanguage, t, tallyParams, time } from './i18n.js';
+import { bodySheet } from './checklist.js';
+import { LANGUAGES, experimentName, language, longDate, num, pct, pointsParams, setLanguage, t, tallyParams, time } from './i18n.js';
 import { KSC, RECOVERY, SITUATIONS } from './experiments.js';
-import { OTHER_MODS, buildState, coverageOf, mergeDefinitions, tally } from './model.js';
+import { OTHER_MODS, buildState, coverageOf, gathered, mergeDefinitions, tally } from './model.js';
+import { drawMapSheet } from './mapsheet.js';
+import { makePdf } from './pdf.js';
+import { PROJECTIONS } from './projections.js';
+import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
 import { LAYERS, isCovered } from './scansat.js';
 import { parseAny } from './sfs.js';
@@ -59,7 +64,12 @@ function colorsFor(b, m = mode) {
 const shown = (level) => shownClass(level, store.reversed);
 const palette = () => paletteById(store.palette, store.palettes);
 const ratios = (b) => (b.biomes.length ? b.biomes.map((x) => tally(ofBiome(b.name, x.name)).ratio) : [tally(state.subjects.get(b.name)).ratio]);
-const levelsFor = (b) => (mode === 'progress' && palette().patterns ? ratios(b).map((r) => shown(classOf(r))) : null);
+const levelsFor = (b, m = mode) => (m === 'progress' && palette().patterns ? ratios(b).map((r) => shown(classOf(r))) : null);
+
+/** Tranches de la légende, dans l'ordre d'avancement. */
+const rampSteps = () => CLASSES.map(([from, to], level) => ({
+  label: to ? t('range', { a: num(from), b: pct(to) }) : pct(from), index: shown(level),
+}));
 
 /** Légende, barres et cases suivent le jeu de couleurs choisi. L'inversion ne touche que le globe, les vignettes et la
  *  légende : cases cochées et barres gardent la teinte foncée, sinon la coche blanche disparaît. */
@@ -67,10 +77,10 @@ function applyPalette() {
   const p = palette(), css = (c) => `rgb(${c})`, root = document.documentElement.style;
   root.setProperty('--done', css(p.stops.at(-1)));
   root.setProperty('--part', css(shade(p, p.patterns ? 0.3 : 0.4)));
-  $('ramp').replaceChildren(...CLASSES.map(([from, to], level) => {
-    const i = shown(level), box = el('i', { className: p.patterns ? `p${i}` : '' });
+  $('ramp').replaceChildren(...rampSteps().map(({ label: text, index: i }) => {
+    const box = el('i', { className: p.patterns ? `p${i}` : '' });
     if (!p.patterns) box.style.background = css(classColor(p, i));
-    return el('span', { className: 'step' }, box, to ? t('range', { a: num(from), b: pct(to) }) : pct(from));
+    return el('span', { className: 'step' }, box, text);
   }));
 }
 
@@ -93,9 +103,9 @@ function applyLanguage() {
 }
 
 const scanned = () => !!store.save?.coverage?.size && state.mods.includes('SCANsat');
-function isScanned(name, lon, lat) {
+function isScanned(name, lon, lat, bit = layer) {
   const c = coverageOf(store.save, name);
-  return !!c && isCovered(c.cells, layer, lon, lat);
+  return !!c && isCovered(c.cells, bit, lon, lat);
 }
 const BLANK = new Uint16Array(360 * 180);
 
@@ -163,6 +173,10 @@ function select(target) {
 function refresh() {
   state = buildState(bodies, { experiments: mergeDefinitions(store.definitions, store.names, language().id), save: store.save, manual: manual(), choices: choices() });
   if (mode === 'scan' && !scanned()) mode = 'progress';
+  if (!scanned() && $('pdf-view').value === 'scan') $('pdf-view').value = 'progress';
+  const scanView = $('pdf-view').querySelector('[value=scan]');
+  scanView.hidden = scanView.disabled = !scanned();
+  $('pdf-layer-row').hidden = $('pdf-view').value !== 'scan';
   $('mods').replaceChildren(el('legend', { textContent: t('content') }), ...state.content.map(({ name, detected, on }) => {
     const box = el('input', { type: 'checkbox', checked: on }), auto = t(detected ? 'detected' : 'notDetected');
     box.addEventListener('change', () => {
@@ -402,9 +416,20 @@ addEventListener('dragover', (e) => { e.preventDefault(); document.body.classLis
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); if (e.dataTransfer.files.length) readFiles([...e.dataTransfer.files]); });
 
-$('more').addEventListener('click', () => {
-  $('options').hidden = !$('options').hidden;
-  $('more').setAttribute('aria-expanded', String(!$('options').hidden));
+const PANELS = { more: 'options', export: 'exports' };
+for (const id of Object.keys(PANELS)) $(id).addEventListener('click', () => {
+  // Un seul panneau ouvert à la fois.
+  for (const [button, panel] of Object.entries(PANELS)) {
+    $(panel).hidden = button !== id || !$(panel).hidden;
+    $(button).setAttribute('aria-expanded', String(!$(panel).hidden));
+  }
+  // L'export part de ce qui est affiché.
+  if (id === 'export') {
+    $('pdf-body').value = current;
+    $('pdf-view').value = mode;
+    $('pdf-layer').value = layer;
+    $('pdf-layer-row').hidden = mode !== 'scan';
+  }
 });
 $('add-defs').addEventListener('click', () => $('file').click());
 $('add-palette').addEventListener('click', () => $('palette-file').click());
@@ -496,6 +521,74 @@ $('language').append(...LANGUAGES.map((l) => el('option', { value: l.id, textCon
 $('language').value = language().id;
 $('language').addEventListener('change', () => { store.lang = $('language').value; persist(); applyLanguage(); });
 applyPalette();
+
+// ---- Export ----
+/** Mods de la partie : contenu compté, puis autres mods chargés d'après la sauvegarde. */
+const modsUsed = () => [...new Set([...state.mods.filter((m) => m !== OTHER_MODS), ...(store.save?.installed?.plugins ?? [])])];
+const gameName = () => (store.example ? t('exampleGame') : store.save?.title || t('noSave'));
+const gameVersion = () => store.save?.version || '1.12';
+function download(blob, name) {
+  const now = new Date(), day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+  const [stem, extension] = name, file = `KSP ${stem} ${day}`.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_') + extension;
+  const url = URL.createObjectURL(blob);
+  el('a', { href: url, download: file }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  info(() => t('exported', { file }));
+}
+async function runExport(action) {
+  const buttons = [$('export-xlsx'), $('export-pdf')], before = status;
+  for (const b of buttons) b.disabled = true;
+  info(() => t('working'));
+  try { await action(); } catch (e) { info(before); fail(e); } finally { for (const b of buttons) b.disabled = false; }
+}
+async function exportXlsx() {
+  const about = { save: gameName(), date: longDate(Date.now()), version: gameVersion(), mods: modsUsed() };
+  download(await makeXlsx(bodies.map((b) => bodySheet(b, state, about))), [gameName(), '.xlsx']);
+}
+
+async function mapPage(b, view, bit, projection) {
+  if (b.biomes.length && !maps[b.name]) await loadMap(b.name);
+  const all = state.subjects.get(b.name), sum = tally(all), science = gathered(all), p = palette(), scan = view === 'scan';
+  const colors = colorsFor(b, view), levels = levelsFor(b, view);
+  const count = (list) => { const x = tally(list); return `${num(x.done)} / ${num(x.total)}`; };
+  const points = (list) => { const g = gathered(list); return `${num(g.sci)} / ${num(g.cap)}`; };
+  const exps = new Map();
+  for (const s of all) exps.set(s.exp.id, [...(exps.get(s.exp.id) ?? []), s]);
+  const biomes = b.biomes.flatMap((x, i) => (x.unreachable ? [] : [{ label: x.display, color: colors[i], level: levels?.[i], value: count(ofBiome(b.name, x.name)) }]));
+  if (b.name === 'Kerbin') biomes.push({ label: t('spaceCenter'), value: count(all.filter((s) => s.ksc)) });
+  biomes.push({ label: t(b.biomes.length ? 'wholeShort' : 'possible'), value: count(all.filter((s) => !s.biome)) });
+  const rows = [...exps.values()].map((list) => ({ label: experimentName(list[0].exp), value: points(list), list }));
+  const percent = pct(coverageOf(store.save, b.name)?.percent[bit] ?? 0);
+  return drawMapSheet({
+    name: b.display, save: gameName(), date: t('exportedOn', { date: longDate(Date.now()) }), version: gameVersion(),
+    view: [t({ progress: 'progress', biomes: 'biomes', scan: 'mapping' }[view]), ...(scan ? [t(`layer.${bit}`)] : []), t(`projection.${projection.id}`)].join(' · '),
+    mods: modsUsed(), modsLabel: t('modsLabel'), noMods: t('noMods'), sep: t('sep'),
+    lines: [t('bodySum', tallyParams(sum)), t('gathered', { sci: num(science.sci), cap: num(science.cap) })],
+    projection, map: maps[b.name], colors, levels, covered: scan ? (lon, lat) => isScanned(b.name, lon, lat, bit) : null,
+    ramp: view === 'progress' ? rampSteps().map(({ label: text, index }) => ({ label: text, color: classColor(p, index), level: p.patterns ? index : null }))
+      : scan ? [{ label: `${t('notMapped')} (${t('surfaceMapped', { percent })})`, color: [214, 219, 219] }] : [],
+    biomeTitle: t('progressByBiome'), biomes, swatches: b.biomes.length > 0,
+    expTitle: t('scienceByExp'), exps: rows, rest: (left) => ({ label: t('others'), value: points(left.flatMap((r) => r.list)) }),
+  });
+}
+async function exportPdf() {
+  const chosen = $('pdf-body').value, view = $('pdf-view').value, bit = Number($('pdf-layer').value);
+  const projection = PROJECTIONS.find((p) => p.id === $('pdf-projection').value), pages = [];
+  for (const b of bodies.filter((x) => chosen === 'all' || x.name === chosen)) {
+    await new Promise((r) => setTimeout(r)); // laisse la page respirer entre deux cartes
+    pages.push(await mapPage(b, view, bit, projection));
+  }
+  const name = [gameName(), chosen === 'all' ? '' : displayOf(chosen), t(`projection.${projection.id}`)].filter(Boolean).join(' ');
+  download(makePdf(pages, `KSP ${name}`), [name, '.pdf']);
+}
+const displayOf = (name) => bodies.find((b) => b.name === name).display;
+$('pdf-body').append(label('option', 'pdfAll', { value: 'all' }), ...bodies.map((b) => el('option', { value: b.name, textContent: b.display })));
+$('pdf-view').append(...[['progress', 'progress'], ['biomes', 'biomes'], ['scan', 'mapping']].map(([value, key]) => label('option', key, { value })));
+$('pdf-view').addEventListener('change', () => { $('pdf-layer-row').hidden = $('pdf-view').value !== 'scan'; });
+$('pdf-layer').append(...LAYERS.map((l) => label('option', `layer.${l.bit}`, { value: l.bit })));
+$('pdf-projection').append(...PROJECTIONS.map((p) => label('option', `projection.${p.id}`, { value: p.id })));
+$('export-xlsx').addEventListener('click', () => runExport(exportXlsx));
+$('export-pdf').addEventListener('click', () => runExport(exportPdf));
 
 // ---- Démarrage ----
 refresh();

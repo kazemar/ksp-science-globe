@@ -34,8 +34,25 @@
       <div class="buttons">
         <button id="open" class="primary" data-i18n="open">Open my save</button>
         <button id="more" aria-expanded="false" aria-controls="options" data-i18n="options">Options</button>
+        <button id="export" aria-expanded="false" aria-controls="exports" data-i18n="export">Export</button>
       </div>
-      <div id="options" hidden>
+      <div id="exports" class="panel" hidden>
+        <fieldset>
+          <legend data-i18n="exportExcel">Excel checklist</legend>
+          <p data-i18n="excelHelp"></p>
+          <div class="buttons"><button id="export-xlsx" data-i18n="excelButton">Download the Excel file</button></div>
+        </fieldset>
+        <fieldset>
+          <legend data-i18n="exportPdf">PDF map</legend>
+          <p data-i18n="pdfHelp"></p>
+          <label><span data-i18n="pdfBody">Celestial body</span> <select id="pdf-body"></select></label>
+          <label><span data-i18n="pdfView">Map view</span> <select id="pdf-view"></select></label>
+          <label id="pdf-layer-row" hidden><span data-i18n="scanLayer">SCANsat layer</span> <select id="pdf-layer"></select></label>
+          <label><span data-i18n="pdfProjection">Projection</span> <select id="pdf-projection"></select></label>
+          <div class="buttons"><button id="export-pdf" data-i18n="pdfButton">Download the PDF</button></div>
+        </fieldset>
+      </div>
+      <div id="options" class="panel" hidden>
         <label><span data-i18n="language">Language</span> <select id="language"></select></label>
         <p data-i18n="fileHelp"></p>
         <fieldset id="mods"></fieldset>

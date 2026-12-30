@@ -43,6 +43,13 @@ Sur [ColorBrewer](https://colorbrewer2.org/#type=sequential&scheme=BuGn&n=6), ch
 | 3 à 5 | accepté, les teintes manquantes sont calculées |
 | 7 à 9 | accepté, ramené à six teintes |
 
+## Export
+
+Le bouton « Export » propose deux fichiers, créés dans le navigateur et dans la langue de l'interface :
+
+- **Liste Excel** : une feuille par astre, avec chaque expérience par biome et par situation. Les totaux se recalculent si l'on ajoute des `✓` dans Excel.
+- **Carte PDF** : une page A4 paysage par astre, dans la vue (avancement, biomes, cartographie) et la projection choisies. Les projections sont celles de SCANsat : rectangulaire, Kavrayskiy VII et polaire. La page est une image à 300 points par pouce : son texte ne peut pas être sélectionné.
+
 ## Docker
 
 Copier `.env.example` en `.env`, indiquer le dossier `saves`, puis :
