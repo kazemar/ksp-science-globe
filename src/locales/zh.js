@@ -83,6 +83,7 @@ export default {
   doneOf: '已完成 {done} / {readings}',
   bodySum: '已完成 {done} / {readings}（{percent}），还剩 {points}。',
   surfaceMapped: '已测绘 {percent} 的地表',
+  layerEmpty: '此图层在 {body} 尚无扫描数据。',
   summary: '已完成 {done} / {readings}，还可获得 {points}。',
   summaryAboard: '已完成 {done} / {readings}，还可获得 {points}，其中 {aboard}已在飞船上。',
 
@@ -103,6 +104,7 @@ export default {
   back: '返回 {body}',
   unreachable: '游戏中定义了此生态区，但它在地图上过小或颜色有误，因此不计入总数。',
   notOnMap: '此生态区存在于游戏中，但这里使用的地图缺少它，因此无法在星球上显示。',
+  collectedOn: '在 {body} 收集的科学',
   wholeBody: '适用于整个天体',
   possible: '可获得的报告',
   spaceCenter: '航天中心',

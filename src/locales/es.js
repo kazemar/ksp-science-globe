@@ -83,6 +83,7 @@ export default {
   doneOf: '{done} de {readings}',
   bodySum: '{done} de {readings}, es decir, {percent}. Por conseguir: {points}.',
   surfaceMapped: '{percent} de la superficie cartografiada',
+  layerEmpty: 'Nada escaneado en {body} con esta capa.',
   summary: '{done} de {readings}. Por conseguir: {points}.',
   summaryAboard: '{done} de {readings}. Por conseguir: {points}, con {aboard} ya a bordo.',
 
@@ -103,6 +104,7 @@ export default {
   back: 'Volver a {body}',
   unreachable: 'El juego declara este bioma, pero es demasiado pequeño o está mal coloreado en su mapa: no cuenta en el total.',
   notOnMap: 'Este bioma existe en el juego, pero falta en el mapa usado aquí: no se puede mostrar en el globo.',
+  collectedOn: 'Ciencia recogida en {body}',
   wholeBody: 'Válidos para todo el astro',
   possible: 'Informes posibles',
   spaceCenter: 'Centro espacial',

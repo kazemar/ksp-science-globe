@@ -367,7 +367,9 @@ function render() {
   $('veil-hint').hidden = mode === 'scan' || !veilBit(b);
   $('mode-scan').hidden = !scanned();
   $('scan-panel').hidden = mode !== 'scan';
-  $('layer-sum').textContent = t('surfaceMapped', { percent: pct(cover?.percent[layer] ?? 0) });
+  const mapped = (bit) => cover?.percent[bit] ?? 0;
+  $('layer-sum').textContent = mapped(layer) ? t('surfaceMapped', { percent: pct(mapped(layer)) }) : t('layerEmpty', { body: b.display });
+  for (const option of $('layer').options) option.textContent = `${t(`layer.${option.value}`)} · ${pct(mapped(option.value))}`;
   renderRamp();
   $('pdf-current').textContent = `${b.display} · ${viewName(mode, layer)}`;
   for (const m of MODES) $(`mode-${m}`).setAttribute('aria-pressed', mode === m);
@@ -496,7 +498,7 @@ function renderDetail() {
     return;
   }
   const global = all.filter((s) => !s.biome && !s.exp.mod && !s.exp.recovery);
-  box.replaceChildren(el('h2', { textContent: t(b.biomes.length ? 'wholeBody' : 'possible') }), summary(global), grid(global, true), key());
+  box.replaceChildren(el('h2', { textContent: t('collectedOn', { body: b.display }) }), ...(b.biomes.length ? [el('p', { className: 'meta scope', textContent: t('wholeBody') })] : []), summary(global), grid(global, true), key());
   if (b.biomes.length) {
     box.append(section('biomes', t('biomes'), all.filter((s) => s.biome && !s.ksc), progressRows(b.biomes.filter((x) => !x.unreachable).map((x) => ({
       label: x.display, color: x.color, list: ofBiome(current, x.name), target: { biome: x.name },
@@ -638,7 +640,7 @@ for (const id of Object.keys(PANELS)) $(id).addEventListener('click', () => {
 });
 $('add-defs').addEventListener('click', () => $('file').click());
 $('add-palette').addEventListener('click', () => $('palette-file').click());
-$('layer').append(...LAYERS.map((l) => label('option', `layer.${l.bit}`, { value: l.bit })));
+$('layer').append(...LAYERS.map((l) => el('option', { value: l.bit }))); // textes : voir render, avec la part scannée
 $('layer').addEventListener('change', () => { layer = Number($('layer').value); render(); });
 const loadExample = async (name = 'example') => accept(await (await fetch(`data/${name}.txt`)).text(), { example: true });
 for (const name of ['example', 'example-full']) $(name).addEventListener('click', () => { sources.stopWatching(); loadExample(name).catch(fail); });
@@ -656,7 +658,16 @@ $('reset').addEventListener('click', () => {
   showSource();
   $('reset').textContent = t('reset');
 });
-for (const m of MODES) $(`mode-${m}`).addEventListener('click', () => { mode = m; render(); });
+for (const m of MODES) $(`mode-${m}`).addEventListener('click', () => {
+  // Une couche vide ne montre qu'un globe voilé : à l'ouverture, préférer la première qui a des données ici.
+  const percent = coverageOf(store.save, current)?.percent;
+  if (m === 'scan' && mode !== 'scan' && percent && !percent[layer]) {
+    layer = LAYERS.find((l) => percent[l.bit])?.bit ?? layer;
+    $('layer').value = layer;
+  }
+  mode = m;
+  render();
+});
 addEventListener('hashchange', () => {
   const hash = location.hash.slice(1);
   if (hash === current + suffix) return;

@@ -85,6 +85,7 @@ export default {
   doneOf: '{done} of {readings}',
   bodySum: '{done} of {readings}, or {percent}. {points} left.',
   surfaceMapped: '{percent} of the surface mapped',
+  layerEmpty: 'Nothing scanned on {body} with this layer.',
   summary: '{done} of {readings}. {points} left to earn.',
   summaryAboard: '{done} of {readings}. {points} left to earn, with {aboard} already aboard.',
 
@@ -105,6 +106,7 @@ export default {
   back: 'Back to {body}',
   unreachable: 'The game declares this biome, but it is too small or miscolored on its map: it is left out of the total.',
   notOnMap: 'This biome exists in the game but is missing from the map used here, so it cannot be shown on the globe.',
+  collectedOn: 'Science collected on {body}',
   wholeBody: 'Valid for the whole body',
   possible: 'Possible reports',
   spaceCenter: 'Space Center',

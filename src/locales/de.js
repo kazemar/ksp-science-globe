@@ -83,6 +83,7 @@ export default {
   doneOf: '{done} von {readings}',
   bodySum: '{done} von {readings}, also {percent}. Noch {points} offen.',
   surfaceMapped: '{percent} der Oberfläche kartiert',
+  layerEmpty: 'Auf {body} wurde mit dieser Ebene noch nichts erfasst.',
   summary: '{done} von {readings}. Noch {points} zu holen.',
   summaryAboard: '{done} von {readings}. Noch {points} zu holen. Bereits an Bord: {aboardCount}.',
 
@@ -103,6 +104,7 @@ export default {
   back: 'Zurück zu {body}',
   unreachable: 'Das Spiel führt dieses Biom, aber es ist auf der Karte zu klein oder falsch eingefärbt: Es zählt nicht zur Gesamtzahl.',
   notOnMap: 'Dieses Biom gibt es im Spiel, es fehlt aber auf der hier verwendeten Karte und kann daher nicht auf dem Globus gezeigt werden.',
+  collectedOn: 'Auf {body} gesammelte Wissenschaft',
   wholeBody: 'Gültig für den ganzen Himmelskörper',
   possible: 'Mögliche Berichte',
   spaceCenter: 'Raumfahrtzentrum',

@@ -83,6 +83,7 @@ export default {
   doneOf: '{done} sur {readings}',
   bodySum: '{done} sur {readings}, soit {percent}. Reste {points}.',
   surfaceMapped: '{percent} de la surface cartographiée',
+  layerEmpty: 'Rien de scanné sur {body} avec cette couche.',
   summary: '{done} sur {readings}. Reste {points} à prendre.',
   summaryAboard: '{done} sur {readings}. Reste {points} à prendre, dont {aboard} déjà à bord.',
 
@@ -103,6 +104,7 @@ export default {
   back: 'Retour à {body}',
   unreachable: 'Ce biome est déclaré par le jeu mais trop petit ou mal colorié sur sa carte : il est exclu du total.',
   notOnMap: 'Ce biome existe dans le jeu mais manque sur la carte utilisée ici : il ne peut pas être montré sur le globe.',
+  collectedOn: 'Science recueillie sur {body}',
   wholeBody: "Valables pour tout l'astre",
   possible: 'Relevés possibles',
   spaceCenter: 'Centre spatial',
