@@ -1,12 +1,15 @@
 // D'où vient la sauvegarde : fichier choisi, fichier suivi en direct, ou serveur local (Docker).
 
+/** La bêta (/beta/) partage l'adresse du site principal : ses données sont rangées à part pour ne pas abîmer les autres. */
+export const CHANNEL = location.pathname.includes('/beta/') ? '-beta' : '';
+
 const embedded = window.self !== window.top;
 export const canWatch = 'showOpenFilePicker' in window && !embedded;
 
 /** Petit stockage du descripteur de fichier : seul IndexedDB sait conserver un FileSystemFileHandle. */
 function db(mode, action) {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open('ksp-globe', 1);
+    const open = indexedDB.open(`ksp-globe${CHANNEL}`, 1);
     open.onupgradeneeded = () => open.result.createObjectStore('kv');
     open.onerror = () => reject(open.error);
     open.onsuccess = () => {

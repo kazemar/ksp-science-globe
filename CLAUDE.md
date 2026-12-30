@@ -37,6 +37,10 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - `OTHER_MODS` (« Autres mods ») est un identifiant enregistré dans le navigateur : ne pas le traduire, passer par `modName`.
 - Chrome refuse les fichiers sous `Program Files` avec `showOpenFilePicker`, pas avec le glisser-déposer.
 
+## Branches
+
+Une branche par sujet, fusionnée dans `beta` pour l'essai en ligne (`/beta/`), puis `beta` dans `main` une fois validée. Ne pas envoyer sur `main` sans accord.
+
 ## Règles
 
 - La sauvegarde ne quitte jamais l'appareil : aucun envoi, aucune mesure d'audience.

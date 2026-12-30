@@ -25,7 +25,7 @@ const join = (parts) => parts.join(t('sep'));
 const PLAIN = { Sun: [244, 196, 72], Jool: [112, 158, 58] };
 
 // ---- État ----
-const KEY = 'ksp-globe-v1';
+const KEY = `ksp-globe-v1${sources.CHANNEL}`;
 const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], lang: 'en', save: null, example: false };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));

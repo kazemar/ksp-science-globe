@@ -54,7 +54,14 @@ L'application est sur http://localhost:8080, accessible depuis cet ordinateur se
 
 ## GitHub Pages
 
-Dans le dépôt : Settings, Pages, Source « GitHub Actions ». Chaque envoi sur `main` teste, construit et publie le site.
+Dans le dépôt : Settings, Pages, Source « GitHub Actions ». Chaque envoi sur `main` ou `beta` teste, construit et publie les deux versions :
+
+| Branche | Adresse |
+|---|---|
+| `main` | https://kazemar.github.io/ksp-science-globe/ |
+| `beta` | https://kazemar.github.io/ksp-science-globe/beta/ |
+
+Autoriser aussi `beta` dans Settings, Environments, github-pages. La bêta garde ses réglages à part de ceux du site principal.
 
 ## Contenu détecté
 
