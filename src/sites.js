@@ -1,8 +1,10 @@
-// Bases de Kerbin. Positions en degrés, est et nord positifs, d'après le wiki de KSP ; Cove : MechJeb (LandingSites.cfg).
-// Aucune dépendance au DOM. Les noms propres restent ceux du jeu ; `key` renvoie à un texte traduit.
-// `hidden` : base que le joueur doit trouver dans le jeu (1.12), donc un spoiler. `dlc` : extension nécessaire.
+// Bases de Kerbin et sites cachés (easter eggs) des autres astres. Positions en degrés, est et nord positifs, d'après le
+// wiki de KSP ; Cove : MechJeb (LandingSites.cfg). Aucune dépendance au DOM.
+// Les noms propres restent ceux du jeu ; `key` renvoie à un texte traduit, suivi du numéro `n`.
+// `hidden` : à trouver dans le jeu, donc un spoiler. `dlc` : extension nécessaire.
+// Absents, car placés au hasard dans chaque partie : les monolithes verts.
 // L'ordre est celui des étiquettes : en cas de chevauchement, la première l'emporte.
-export const SITES = [
+const KERBIN = [
   { id: 'KSC', name: 'KSC', lon: -74.575, lat: -0.1025 },
   { id: 'IslandAirfield', key: 'ksc.IslandAirfield', lon: -71.91, lat: -1.541 },
   { id: 'Baikerbanur', name: 'Baikerbanur', lon: -146.467, lat: 20.667 },
@@ -13,9 +15,34 @@ export const SITES = [
   { id: 'GlacierLake', name: 'Glacier Lake', lon: 84.247, lat: 73.562, hidden: true },
   { id: 'MahiMahi', name: 'Mahi Mahi', lon: -120.75, lat: -49.8, hidden: true },
 ];
-/** Bases qui ne dévoilent rien. Baikerbanur l'est aussi tant qu'aucun relevé n'y est commencé (`veiled`, voir model.js). */
-export const knownSites = (spoilers, veiled) => SITES.filter((s) => spoilers || (!s.hidden && !veiled.has(s.id)));
-/** `choices` : { id: vrai ou faux } pour les bases que le joueur a cochées ou décochées. */
+const HIDDEN = [
+  { body: 'Moho', id: 'Moho.Mohole', name: 'Mohole', lon: 0, lat: 90 },
+  { body: 'Mun', id: 'Mun.Arch1', key: 'site.arch', n: 1, lon: 39.196, lat: 12.451 },
+  { body: 'Mun', id: 'Mun.Arch2', key: 'site.arch', n: 2, lon: -140.961, lat: -12.472 },
+  { body: 'Mun', id: 'Mun.Arch3', key: 'site.arch', n: 3, lon: 81.531, lat: 2.463 },
+  { body: 'Mun', id: 'Mun.Armstrong', key: 'site.armstrong', lon: 22.746, lat: 0.702 },
+  { body: 'Mun', id: 'Mun.Saucer', key: 'site.saucer', lon: -68.139, lat: -70.957 },
+  { body: 'Mun', id: 'Mun.Monolith1', key: 'site.monolith', n: 1, lon: 25.918, lat: -9.831 },
+  { body: 'Mun', id: 'Mun.Monolith2', key: 'site.monolith', n: 2, lon: 9.142, lat: 57.66 },
+  { body: 'Mun', id: 'Mun.Monolith3', key: 'site.monolith', n: 3, lon: 102.929, lat: -82.206 },
+  { body: 'Minmus', id: 'Minmus.Monolith', key: 'site.monolith', lon: 60.046, lat: 23.777 },
+  { body: 'Duna', id: 'Duna.Face', key: 'site.face', lon: -85.467, lat: 17.05 },
+  { body: 'Duna', id: 'Duna.Pyramid', key: 'site.pyramid', lon: -160.883, lat: -66.05 },
+  { body: 'Duna', id: 'Duna.Rover', key: 'site.rover', lon: -5.323, lat: -2.414 },
+  { body: 'Duna', id: 'Duna.Camera', key: 'site.camera', lon: -28.81, lat: -30.342 },
+  { body: 'Ike', id: 'Ike.Boulder', name: 'Magic Boulder', lon: 27.317, lat: -11.383 },
+  { body: 'Dres', id: 'Dres.Car', key: 'site.car', lon: 64.143, lat: 1.955 },
+  { body: 'Laythe', id: 'Laythe.Whale', key: 'site.whale', lon: -162.525, lat: 0.072 },
+  { body: 'Vall', id: 'Vall.Vallhenge', name: 'Vallhenge', lon: 83.78, lat: -60.086 },
+  { body: 'Tylo', id: 'Tylo.Cave', key: 'site.cave', lon: 174.001, lat: 40.199 },
+  { body: 'Bop', id: 'Bop.Kraken', key: 'site.kraken', lon: 117.03, lat: 68.43 },
+  { body: 'Eeloo', id: 'Eeloo.Snowman', key: 'site.snowman', lon: 110.592, lat: 25.997 },
+];
+export const SITES = [...KERBIN.map((s) => ({ body: 'Kerbin', ...s })), ...HIDDEN.map((s) => ({ ...s, hidden: true }))];
+export const sitesOf = (body) => SITES.filter((s) => s.body === body);
+/** Sites d'un astre qui ne dévoilent rien. Baikerbanur est un spoiler tant qu'aucun relevé n'y est commencé (`veiled`, voir model.js). */
+export const knownSites = (body, spoilers, veiled) => sitesOf(body).filter((s) => spoilers || (!s.hidden && !veiled.has(s.id)));
+/** `choices` : { id: vrai ou faux } pour les sites que le joueur a cochés ou décochés. */
 export const isShown = (site, choices) => choices?.[site.id] ?? true;
 
 /** Place les étiquettes, à droite du point ou à gauche, sans chevauchement. `points` : [{ x, y, width }], positions des

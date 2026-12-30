@@ -17,7 +17,7 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - `src/palettes.js` : jeux de couleurs, lecture des palettes `.gpl` ajoutées (gardées dans `store.palettes`), et motifs de la vue Avancement (motifs dessinés deux fois : shader de `globe.js` et `hasInk` pour les vignettes, à garder identiques)
 - `src/i18n.js` et `src/locales/*.js` : textes de l'interface, une clé par texte, `en.js` fait référence ; bâtiments du KSC : `kscName`, jamais la clé `ksc.` seule (spoiler)
 - `src/checklist.js` (contenu) et `src/xlsx.js` (format) : export Excel ; `src/mapsheet.js` (page), `src/projections.js` et `src/pdf.js` (format) : export PDF. Écrits sans bibliothèque ; après un changement de format, ouvrir le fichier dans Excel ou un lecteur PDF
-- `src/sites.js` : bases de Kerbin (positions, bases à découvrir) et placement des étiquettes, partagé par le globe et le PDF
+- `src/sites.js` : bases de Kerbin et sites cachés des autres astres (positions, spoilers) et placement des étiquettes, partagé par le globe et le PDF
 - `src/share.js` : lien de partage et fichier de configuration ; contenu reçu, donc relu champ par champ
 - `src/globe.js` : rendu ; `src/sources.js` : accès aux fichiers et au serveur ; `src/main.js` : interface
 - `sfs.js` et `model.js` ne touchent pas au DOM : toute règle de jeu y va, avec un test

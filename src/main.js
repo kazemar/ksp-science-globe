@@ -11,7 +11,7 @@ import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteByI
 import { LAYERS, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
 import { parseAny } from './sfs.js';
-import { SITES, isShown, knownSites, placeLabels } from './sites.js';
+import { isShown, knownSites, placeLabels, sitesOf } from './sites.js';
 import * as sources from './sources.js';
 
 const $ = (id) => document.getElementById(id);
@@ -162,9 +162,9 @@ const globe = new Globe($('globe'), {
   onView: () => placeSites(),
 });
 
-// ---- Bases de Kerbin ----
-const siteName = (s) => (s.key ? t(s.key) : s.name);
-const shownSites = () => (current === 'Kerbin' ? knownSites(store.spoilers, state.veiled).filter((s) => isShown(s, store.sites)) : []);
+// ---- Bases de Kerbin et sites cachés ----
+const siteName = (s) => (s.key ? t(s.key) : s.name) + (s.n ? ` ${s.n}` : '');
+const shownSites = () => knownSites(current, store.spoilers, state.veiled).filter((s) => isShown(s, store.sites));
 /** Points et étiquettes posés sur le globe, recalculés à chaque image dessinée. */
 function placeSites() {
   const marks = [...$('sites').children].map((node) => ({ node, at: globe.project(Number(node.dataset.lon), Number(node.dataset.lat)) }));
@@ -182,20 +182,21 @@ function siteNear(e) {
   return near?.d < 11 ? near.s : null;
 }
 function showSites() {
-  $('sites-panel').hidden = current !== 'Kerbin';
+  $('sites-panel').hidden = !sitesOf(current).length;
   $('sites').replaceChildren(...shownSites().map((s) => el('div', { className: 'site', data: { lon: s.lon, lat: s.lat } }, el('span', { textContent: siteName(s) }))));
   globe.dirty = true;
 }
-/** Liste à cocher : toutes, puis une par une. */
+/** Liste à cocher de l'astre affiché : tout, puis un par un. */
 function renderSites() {
-  const sites = knownSites(store.spoilers, state.veiled), left = SITES.length - sites.length;
+  const home = current === 'Kerbin', sites = knownSites(current, store.spoilers, state.veiled), left = sitesOf(current).length - sites.length;
+  $('sites-title').textContent = t(home ? 'sites' : 'hiddenSites');
   const box = (text, note, change) => {
     const input = el('input', { type: 'checkbox' });
     input.addEventListener('change', () => { change(input.checked); persist(); update(); showSites(); });
     return { input, row: el('label', {}, input, el('span', {}, text, ...(note ? [' ', el('span', { className: 'auto', textContent: note })] : []))) };
   };
   const all = box(t('sitesAll'), '', (on) => { store.sites = { ...store.sites, ...Object.fromEntries(sites.map((s) => [s.id, on])) }; });
-  const each = sites.map((s) => box(siteName(s), s.dlc ?? (s.hidden ? t('siteHidden') : ''), (on) => { store.sites = { ...store.sites, [s.id]: on }; }));
+  const each = sites.map((s) => box(siteName(s), s.dlc ?? (home && s.hidden ? t('siteHidden') : ''), (on) => { store.sites = { ...store.sites, [s.id]: on }; }));
   function update() {
     const on = sites.map((s) => isShown(s, store.sites));
     each.forEach(({ input }, i) => { input.checked = on[i]; });
@@ -203,7 +204,7 @@ function renderSites() {
     all.input.indeterminate = !all.input.checked && on.some(Boolean);
   }
   update();
-  $('sites-list').replaceChildren(all.row, ...each.map((x) => x.row), ...(left ? [el('p', { className: 'auto', textContent: t('sitesVeiled', { n: left }) })] : []));
+  $('sites-list').replaceChildren(...(sites.length ? [all.row] : []), ...each.map((x) => x.row), ...(left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : []));
 }
 
 async function loadMap(name) {
@@ -223,6 +224,7 @@ async function openBody(name) {
   if (!bodies.some((b) => b.name === name)) name = 'Kerbin';
   current = name;
   biome = null;
+  renderSites();
   showSites();
   if (location.hash.slice(1) !== name + suffix) history.replaceState(null, '', `#${name}${suffix}`);
   const b = body();

@@ -29,13 +29,15 @@ Le plugin du dossier `plugin/` (facultatif, non testé) écrit un export dans `D
 L'interface s'ouvre en anglais. Le menu « Options » permet de choisir français, allemand, espagnol ou chinois simplifié ; le choix est conservé dans le navigateur.
 Les noms d'astres et de biomes restent ceux du jeu en anglais. Pour corriger une traduction, modifier `src/locales/<langue>.js`.
 
-## Bases de Kerbin
+## Bases et sites cachés
 
 Sur Kerbin, le menu « Bases » affiche ou masque l'emplacement de chaque base, sur le globe et dans l'export PDF. Les bases à découvrir dans le jeu n'y figurent que si les spoilers sont dévoilés. Dessert et Woomerang demandent l'extension Making History.
 
+Sur onze autres astres, le menu « Sites cachés » fait de même pour les easter eggs du jeu (arches, monolithes, épaves...), une fois les spoilers dévoilés. Les monolithes verts n'y sont pas : leur position change d'une partie à l'autre.
+
 ## Spoilers
 
-Par défaut, les bases à découvrir dans le jeu ne sont pas montrées, et « ??? » remplace le nom de Baikerbanur tant que la partie n'y a aucun relevé. Les totaux restent justes. La case « Dévoiler les spoilers », dans « Options », montre tout, sur la page comme dans les exports.
+Par défaut, les bases et les sites à découvrir dans le jeu ne sont pas montrés, et « ??? » remplace le nom de Baikerbanur tant que la partie n'y a aucun relevé. Les totaux restent justes. La case « Dévoiler les spoilers », dans « Options », montre tout, sur la page comme dans les exports.
 
 ## Couleurs
 
