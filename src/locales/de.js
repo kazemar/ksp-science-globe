@@ -15,7 +15,7 @@ export default {
   safeCodeLink: 'Code auf GitHub ansehen',
   safeSave: 'Dein Spielstand wird nie verändert: Die Seite liest ihn nur und schreibt nie hinein.',
   safeData: 'Es werden keine Daten online gespeichert: kein Konto, kein Hochladen, keine Besucherstatistik. Dein Spiel wird auf deinem Gerät gelesen, und was sich die Seite merkt, bleibt in diesem Browser.',
-  safeShare: 'Nur was du selbst teilst, verlässt dein Gerät: Ein Link zum Teilen enthält deinen Fortschritt nur, wenn du das Kästchen ankreuzt.',
+  safeShare: 'Nur was du selbst teilst, verlässt dein Gerät: Ein Link zum Teilen kann deinen Fortschritt enthalten, wenn du das Kästchen ankreuzt. Er wird dann nicht aktualisiert, da die Daten in der URL gespeichert sind.',
   authorJob: 'Geomatiker aus Toulouse (nahe dem Raumfahrtzentrum Toulouse Matabiau) und KSP-Spieler.',
   authorStory: 'Als ich ein altes KSP-Spiel wieder aufnahm, wusste ich kaum noch, wie weit ich beim Sammeln von Wissenschaft war. So entstand diese Seite...',
 

@@ -15,7 +15,7 @@ export default {
   safeCodeLink: 'Voir le code sur GitHub',
   safeSave: "Ta sauvegarde n'est jamais modifiée : la page la lit, sans jamais y écrire.",
   safeData: "Aucune donnée n'est stockée en ligne : pas de compte, pas d'envoi, pas de mesure d'audience. Ta partie est lue sur ton appareil, et ce que la page retient reste dans ce navigateur.",
-  safeShare: 'Seul ce que tu partages toi-même circule : un lien de partage ne contient ta progression que si tu coches la case.',
+  safeShare: "Seul ce que tu partages toi-même circule : un lien de partage peut contenir ta progression si tu coches la case. Ce partage ne sera alors pas dynamique, les infos étant stockées dans l'URL.",
   authorJob: 'Géomaticien vivant à Toulouse (proche du Centre spatial de Toulouse Matabiau) et joueur de KSP.',
   authorStory: "Me remettant à une ancienne partie de KSP, j'avais du mal à savoir où j'en étais dans mes récoltes de Science. Cette page est donc née...",
 
