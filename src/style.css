@@ -83,6 +83,10 @@ legend { padding: 0; font-weight: 600; margin-bottom: 4px; }
 .panel select { min-height: 40px; flex: 1; }
 code { overflow-wrap: anywhere; background: #fff; padding: 1px 4px; border-radius: 3px; font-size: .9em; }
 
+#guest { padding: 14px 22px; background: #fde3c8; }
+#guest p { margin: 0 0 10px; }
+#link { width: 100%; height: 40px; margin-bottom: 10px; padding: 0 8px; font: inherit; font-size: 14px; border: 1px solid #8b9c9b; border-radius: 6px; }
+
 #detail { padding: 20px 22px 40px; }
 h2 { font: 700 30px/1.1 var(--title); margin: 0 0 4px; }
 h3 { font: 600 21px/1.2 var(--title); margin: 28px 0 8px; }

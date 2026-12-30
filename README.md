@@ -50,6 +50,15 @@ Le bouton « Export » propose deux fichiers, créés dans le navigateur et dans
 - **Liste Excel** : une feuille par astre, avec chaque expérience par biome et par situation. Les totaux se recalculent si l'on ajoute des `✓` dans Excel.
 - **Carte PDF** : la carte affichée (astre, vue et couche SCANsat) sur une page A4 paysage, dans la projection choisie. Les projections sont celles de SCANsat : rectangulaire, Kavrayskiy VII et polaire. La page est une image à 300 points par pouce : son texte ne peut pas être sélectionné.
 
+## Partage et configuration
+
+La page retrouve à chaque visite la langue, les couleurs, l'astre, la vue, la couche SCANsat et la projection. Le bouton « Partager » propose en plus :
+
+- **Lien de partage** : il ouvre la même page, avec le même affichage. Si l'on coche « Inclure ma progression », il contient aussi le nom de la partie et l'état des relevés. Tout est écrit dans l'adresse après le `#`, que le navigateur n'envoie pas au serveur ; toute personne qui a le lien peut en revanche le lire.
+- **Fichier de configuration** : tous les réglages, la partie et la couverture SCANsat, pour une copie de secours, un autre ordinateur ou un partage complet.
+
+Une partie partagée s'ouvre en lecture seule, sans toucher aux données de la personne qui l'ouvre.
+
 ## Docker
 
 Copier `.env.example` en `.env`, indiquer le dossier `saves`, puis :

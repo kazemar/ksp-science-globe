@@ -9,6 +9,7 @@ import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
 import { LAYERS, isCovered } from './scansat.js';
+import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
 import { parseAny } from './sfs.js';
 import * as sources from './sources.js';
 
@@ -31,7 +32,7 @@ const PLAIN = { Sun: [244, 196, 72], Jool: [112, 158, 58] };
 
 // ---- État ----
 const KEY = `ksp-globe-v1${sources.CHANNEL}`;
-const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, lang: 'en', save: null, example: false };
+const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, lang: 'en', view: {}, save: null, example: false };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   if (saved) Object.assign(store, saved, { save: saved.save && { ...saved.save, subjects: new Map(saved.save.subjects), aboard: new Map(saved.save.aboard), coverage: new Map(saved.save.coverage) } });
@@ -39,17 +40,42 @@ try {
   if (store.hidden?.length && store.save) store.choices[store.save.title] ??= Object.fromEntries(store.hidden.map((x) => [x, false]));
   delete store.hidden;
 } catch { /* stockage absent ou illisible : on repart de zéro */ }
+// Vue venue d'un lien (« view » : affichage seul, « link » : avec progression) ou d'un fichier (« file »).
+// `own` garde ce qui appartient au visiteur : c'est lui qui est enregistré, jamais ce qui est montré.
+const SETTINGS = ['lang', 'palette', 'palettes', 'reversed', 'view'];
+const DATA = ['manual', 'definitions', 'names', 'choices', 'complete', 'save', 'example'];
+let guest = null, suffix = '';
+const readOnly = () => !!guest && guest.kind !== 'view';
+function enterGuest(kind, data) {
+  const keys = kind === 'view' ? SETTINGS : [...SETTINGS, ...DATA];
+  if (guest) Object.assign(store, guest.own);
+  guest = { kind, own: Object.fromEntries(keys.map((k) => [k, store[k]])) };
+  Object.assign(store, data);
+}
 function persist() {
   try {
-    localStorage.setItem(KEY, JSON.stringify({ ...store, save: store.save && { ...store.save, subjects: [...store.save.subjects], aboard: [...store.save.aboard], coverage: [...store.save.coverage] } }));
+    const mine = { ...store, ...guest?.own };
+    if (mine.example) Object.assign(mine, { save: null, example: false }); // la partie fictive n'est pas à garder
+    localStorage.setItem(KEY, JSON.stringify(serialize(mine)));
   } catch { /* navigation privée ou quota : la page reste utilisable */ }
 }
 
+const bodies = await (await fetch('data/bodies.json')).json();
+const opened = await decodeShare(location.hash, bodies).catch((error) => ({ body: location.hash.slice(1).split('&')[0], error }));
+if (opened.view) {
+  enterGuest(opened.data ? 'link' : 'view', { ...opened.view, ...opened.data });
+  suffix = opened.suffix;
+}
 setLanguage(store.lang);
 translatePage();
-const bodies = await (await fetch('data/bodies.json')).json();
 const maps = {}, shapes = {};
-let current = 'Kerbin', biome = null, mode = 'progress', layer = LAYERS[0].bit, state;
+let current = 'Kerbin', biome = null, mode, layer, state;
+const MODES = ['progress', 'biomes', 'scan'];
+function restoreView() {
+  mode = MODES.includes(store.view.mode) ? store.view.mode : 'progress';
+  layer = LAYERS.find((l) => l.bit === store.view.layer)?.bit ?? LAYERS[0].bit;
+}
+restoreView();
 
 const body = () => bodies.find((b) => b.name === current);
 const manual = () => (store.manual[store.save?.title ?? ''] ??= {});
@@ -100,6 +126,7 @@ function applyLanguage() {
   refresh();
   render();
   showStatus();
+  renderGuest();
 }
 
 const scanned = () => !!store.save?.coverage?.size && state.mods.includes('SCANsat');
@@ -148,7 +175,7 @@ async function openBody(name) {
   if (!bodies.some((b) => b.name === name)) name = 'Kerbin';
   current = name;
   biome = null;
-  if (location.hash.slice(1) !== name) history.replaceState(null, '', `#${name}`);
+  if (location.hash.slice(1) !== name + suffix) history.replaceState(null, '', `#${name}${suffix}`);
   const b = body();
   if (b.biomes.length && !maps[name]) await loadMap(name);
   if (current !== name) return;
@@ -221,6 +248,14 @@ function render() {
     if (maps[x.name] || !x.biomes.length) thumb(x);
   }
   renderDetail();
+  rememberView();
+}
+/** La vue est retrouvée à la prochaine visite. */
+function rememberView() {
+  const view = { mode, layer, body: current, projection: $('pdf-projection').value || store.view.projection };
+  if (Object.keys(view).every((k) => view[k] === store.view[k])) return;
+  store.view = view;
+  if (!guest) persist();
 }
 
 function describe(s) {
@@ -230,7 +265,7 @@ function describe(s) {
   else if (s.ratio) parts.push(t('partial', { percent: pct(Math.round(s.ratio * 100)) }));
   else parts.push(t('todo'));
   if (s.cap) parts.push(t('maxPoints', pointsParams(s.cap)));
-  if (s.aboard) parts.push(t('aboard', { vessels: join(s.aboard.map((v) => v || t('vessel'))) }));
+  if (s.aboard) parts.push(!s.aboard.length ? t('keyAboard') : t('aboard', { vessels: join(s.aboard.map((v) => v || t('vessel'))) }));
   return join(parts);
 }
 
@@ -242,7 +277,7 @@ function cell(s) {
   });
   if (!s.done && s.ratio) button.style.setProperty('--fill', `${s.ratio * 100}%`);
   button.addEventListener('click', () => {
-    if (s.done && !s.manual) return; // confirmé par la sauvegarde
+    if (readOnly() || (s.done && !s.manual)) return; // partie partagée, ou confirmé par la sauvegarde
     if (s.manual) delete manual()[s.id]; else manual()[s.id] = 1;
     persist();
     refresh();
@@ -357,6 +392,7 @@ function showSource(note = null) {
 }
 function accept(text, { example = false, note = null } = {}) {
   const result = parseAny(text);
+  if (readOnly()) leaveGuest(false); // ouvrir sa propre partie quitte la partie partagée
   if (result.experiments?.length) {
     // Le cache de ModuleManager est complet : il remplace tout ce qui a été chargé avant.
     const map = new Map(result.complete ? [] : store.definitions.map((d) => [d.id, d]));
@@ -375,7 +411,7 @@ function accept(text, { example = false, note = null } = {}) {
     store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, version: result.version, installed: result.installed };
     store.example = example;
   }
-  if (!example) persist();
+  persist();
   refresh();
   render();
   showSource(result.kind === 'defs' ? () => t('defsLoaded', { n: result.experiments.length }) : result.kind === 'names' ? () => t('namesLoaded') : note);
@@ -384,7 +420,7 @@ function accept(text, { example = false, note = null } = {}) {
 const fail = (e) => info(() => (e.key ? t(e.key, e.params) : e.message || String(e)), true);
 
 const follow = (handle) => sources.watch(handle,
-  (text, file) => accept(text, { note: () => t('live', { time: time(file.lastModified) }) }),
+  (text, file) => !readOnly() && accept(text, { note: () => t('live', { time: time(file.lastModified) }) }),
   (e) => { if (e.name !== 'NotReadableError') { sources.stopWatching(); fail(e); } });
 
 async function readFiles(files) {
@@ -393,6 +429,7 @@ async function readFiles(files) {
     const texts = await Promise.all(files.map((f) => f.text()));
     texts.sort((a, b) => /^\s*Localization/m.test(a.slice(0, 500)) - /^\s*Localization/m.test(b.slice(0, 500)));
     for (const text of texts) {
+      if (isConfig(text)) { openConfig(text); continue; }
       if (isGpl(text)) { addPalette(text); continue; }
       // Ajouter des définitions n'interrompt pas le suivi de la sauvegarde.
       if (accept(text) === 'state') { sources.stopWatching(); sources.forgetHandle(); }
@@ -404,6 +441,7 @@ $('open').addEventListener('click', async () => {
   if (!sources.canWatch) return $('file').click();
   try {
     const handle = await sources.pickHandle();
+    if (readOnly()) leaveGuest(false);
     sources.rememberHandle(handle);
     await follow(handle);
   } catch (e) {
@@ -411,12 +449,12 @@ $('open').addEventListener('click', async () => {
     else if (!store.save || store.example) info(() => t('blocked'));
   }
 });
-for (const id of ['file', 'palette-file']) $(id).addEventListener('change', (e) => { readFiles([...e.target.files]); e.target.value = ''; });
+for (const id of ['file', 'palette-file', 'config-file']) $(id).addEventListener('change', (e) => { readFiles([...e.target.files]); e.target.value = ''; });
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('drop'); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); if (e.dataTransfer.files.length) readFiles([...e.dataTransfer.files]); });
 
-const PANELS = { more: 'options', export: 'exports' };
+const PANELS = { more: 'options', export: 'exports', share: 'sharing' };
 for (const id of Object.keys(PANELS)) $(id).addEventListener('click', () => {
   // Un seul panneau ouvert à la fois.
   for (const [button, panel] of Object.entries(PANELS)) {
@@ -434,6 +472,7 @@ let armed = 0;
 $('reset').addEventListener('click', () => {
   if (Date.now() - armed > 4000) { armed = Date.now(); $('reset').textContent = t('resetConfirm'); setTimeout(() => { $('reset').textContent = t('reset'); }, 4000); return; }
   armed = 0;
+  if (readOnly()) leaveGuest(false);
   sources.stopWatching();
   sources.forgetHandle();
   Object.assign(store, { manual: {}, definitions: [], names: {}, choices: {}, complete: false, save: null, example: false });
@@ -444,7 +483,11 @@ $('reset').addEventListener('click', () => {
   $('reset').textContent = t('reset');
 });
 for (const m of ['progress', 'biomes', 'scan']) $(`mode-${m}`).addEventListener('click', () => { mode = m; render(); });
-addEventListener('hashchange', () => { if (location.hash.slice(1) !== current) openBody(location.hash.slice(1)); });
+addEventListener('hashchange', () => {
+  const hash = location.hash.slice(1);
+  if (hash === current + suffix) return;
+  if (hash.includes('&')) location.reload(); else openBody(hash); // lien de partage collé dans la même page
+});
 
 function choosePalette(id) {
   store.palette = id;
@@ -572,10 +615,80 @@ async function exportPdf() {
   download(makePdf([page], `KSP ${name}`), [name, '.pdf']);
 }
 $('pdf-projection').append(...PROJECTIONS.map((p) => label('option', `projection.${p.id}`, { value: p.id })));
+$('pdf-projection').value = PROJECTIONS.some((p) => p.id === store.view.projection) ? store.view.projection : PROJECTIONS[0].id;
+$('pdf-projection').addEventListener('change', rememberView);
 $('export-xlsx').addEventListener('click', () => runExport(exportXlsx));
 $('export-pdf').addEventListener('click', () => runExport(exportPdf));
 
+// ---- Partage ----
+const PUBLIC = 'https://kazemar.github.io/ksp-science-globe/'; // une adresse locale ne servirait à personne d'autre
+async function shareUrl() {
+  const progress = $('share-progress').checked && {
+    bodies, state, experiments: mergeDefinitions(store.definitions, store.names, language().id),
+    title: store.example ? '' : store.save?.title ?? '', version: gameVersion(), example: store.example,
+  };
+  const local = sources.hasServer || ['localhost', '127.0.0.1'].includes(location.hostname);
+  return `${local ? PUBLIC : location.origin + location.pathname}#${current}${await encodeShare({ mode, layer, lang: language().id, palette: palette(), reversed: store.reversed }, progress || null)}`;
+}
+$('share-progress').addEventListener('change', () => { $('share-warn').hidden = !$('share-progress').checked; $('link').hidden = true; });
+$('copy-link').addEventListener('click', async () => {
+  try {
+    const url = await shareUrl();
+    $('link').value = url;
+    $('link').hidden = false;
+    try { await navigator.clipboard.writeText(url); info(() => t('linkCopied')); } catch { $('link').select(); info(() => t('linkReady')); }
+  } catch (e) { fail(e); }
+});
+$('config-save').addEventListener('click', () => download(new Blob([makeConfig(store)], { type: 'application/json' }), [`${gameName()} config`, '.json']));
+$('config-load').addEventListener('click', () => $('config-file').click());
+
+function openConfig(text) {
+  const data = parseConfig(text);
+  sources.stopWatching();
+  suffix = '';
+  enterGuest('file', data);
+  showStore();
+}
+/** Retour aux données du visiteur. `restart` : reprendre aussi le suivi de sa sauvegarde. */
+function leaveGuest(restart = true) {
+  if (!guest) return;
+  Object.assign(store, guest.own);
+  guest = null;
+  suffix = '';
+  showStore();
+  if (restart) startSources();
+}
+/** Réaffiche tout d'après `store`, après un changement complet. */
+function showStore() {
+  restoreView();
+  $('language').value = setLanguage(store.lang).id;
+  $('reversed').checked = store.reversed;
+  $('layer').value = layer;
+  if (store.view.projection) $('pdf-projection').value = store.view.projection;
+  $('link').hidden = true;
+  applyLanguage();
+  renderGuest();
+  showSource();
+  openBody(store.view.body || current);
+}
+function renderGuest() {
+  $('guest').hidden = !guest;
+  if (!guest) return;
+  $('guest-text').textContent = t({ view: 'guestView', link: 'guestLink', file: 'guestFile' }[guest.kind], { save: gameName() });
+  $('guest-adopt').hidden = guest.kind !== 'file';
+}
+$('guest-leave').addEventListener('click', () => leaveGuest());
+$('guest-adopt').addEventListener('click', () => {
+  guest = null;
+  sources.forgetHandle(); // l'ancien fichier suivi remplacerait aussitôt cette partie
+  $('resume')?.remove();
+  persist();
+  renderGuest();
+  info(() => t('adopted'));
+});
+
 // ---- Démarrage ----
+$('layer').value = layer;
 refresh();
 $('bodies').append(...bodies.map((b) => {
   const moon = b.parent && b.parent !== 'Sun', size = moon ? 34 : 48;
@@ -585,15 +698,24 @@ $('bodies').append(...bodies.map((b) => {
   button.addEventListener('click', () => openBody(b.name));
   return button;
 }));
-await openBody(location.hash.slice(1) || 'Kerbin');
+await openBody(opened.body || store.view.body || 'Kerbin');
 showSource();
+renderGuest();
 
-if (sources.hasServer) {
-  let last = '';
+let last = '', followSaves = null;
+async function startSources() {
+  if (sources.hasServer) startServer(); else await startFile();
+}
+function startServer() {
+  last = '';
+  if (followSaves) return followSaves();
+  let known = [];
   const load = async (save) => {
-    try { accept(await sources.serverSave(save.name), { note: () => t('live', { time: time(save.modified) }) }); } catch (e) { fail(e); }
+    try { const text = await sources.serverSave(save.name); if (!readOnly()) accept(text, { note: () => t('live', { time: time(save.modified) }) }); } catch (e) { fail(e); }
   };
-  sources.followServer((saves) => {
+  followSaves = (saves = known) => {
+    known = saves;
+    if (readOnly()) return;
     const list = $('saves'), chosen = saves.find((s) => s.name === list.value) ?? saves[0];
     list.replaceChildren(...saves.map((s) => el('option', { value: s.name, textContent: s.name })));
     $('saves-row').hidden = !saves.length;
@@ -602,20 +724,26 @@ if (sources.hasServer) {
     list.onchange = () => { last = ''; load(saves.find((s) => s.name === list.value)); };
     const stamp = chosen.name + chosen.modified;
     if (stamp !== last) { last = stamp; load(chosen); }
-  });
-} else {
+  };
+  sources.followServer(followSaves);
+}
+async function startFile() {
   const handle = await sources.recallHandle();
   if (handle && (await handle.queryPermission({ mode: 'read' })) === 'granted') follow(handle);
   else if (handle) {
-    const resume = label('button', 'resume');
+    $('resume')?.remove();
+    const resume = label('button', 'resume', { id: 'resume' });
     resume.addEventListener('click', async () => {
       if ((await handle.requestPermission({ mode: 'read' })) !== 'granted') return;
+      if (readOnly()) leaveGuest(false);
       resume.remove();
       follow(handle);
     });
     $('open').after(resume);
-  } else if (!store.save && !Object.keys(manual()).length) loadExample().catch(fail);
+  } else if (!store.save && !Object.keys(manual()).length) await loadExample().catch(fail);
 }
+if (!readOnly()) await startSources();
+if (opened.error) fail(opened.error); // après l'exemple, dont le message le remplacerait
 
 // Vignettes : chargées après le premier globe pour l'afficher au plus vite.
 for (const b of bodies) if (b.biomes.length && !maps[b.name]) { await loadMap(b.name); thumb(b); }

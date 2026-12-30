@@ -29,12 +29,32 @@
     <nav id="bodies" data-i18n-label="bodies"></nav>
   </section>
   <aside class="sheet">
+    <div id="guest" role="status" hidden>
+      <p id="guest-text"></p>
+      <div class="buttons"><button id="guest-adopt" data-i18n="guestAdopt">Keep this configuration</button><button id="guest-leave" data-i18n="guestLeave">Back to my data</button></div>
+    </div>
     <div class="source">
       <div><strong id="save-title" dir="auto"></strong><span id="save-info" role="status"></span><span id="game"></span></div>
       <div class="buttons">
         <button id="open" class="primary" data-i18n="open">Open my save</button>
         <button id="more" aria-expanded="false" aria-controls="options" data-i18n="options">Options</button>
         <button id="export" aria-expanded="false" aria-controls="exports" data-i18n="export">Export</button>
+        <button id="share" aria-expanded="false" aria-controls="sharing" data-i18n="share">Share</button>
+      </div>
+      <div id="sharing" class="panel" hidden>
+        <fieldset>
+          <legend data-i18n="shareLink">Share link</legend>
+          <p data-i18n="shareHelp"></p>
+          <label><input type="checkbox" id="share-progress"> <span data-i18n="shareProgress">Include my progress</span></label>
+          <p id="share-warn" hidden data-i18n="shareWarn"></p>
+          <div class="buttons"><button id="copy-link" data-i18n="copyLink">Copy the link</button></div>
+          <input type="text" id="link" readonly hidden data-i18n-label="shareLink">
+        </fieldset>
+        <fieldset>
+          <legend data-i18n="config">Configuration file</legend>
+          <p data-i18n="configHelp"></p>
+          <div class="buttons"><button id="config-save" data-i18n="configSave">Save my configuration</button><button id="config-load" data-i18n="configLoad">Load a configuration</button></div>
+        </fieldset>
       </div>
       <div id="exports" class="panel" hidden>
         <fieldset>
@@ -67,6 +87,7 @@
       </div>
       <input type="file" id="file" multiple hidden>
       <input type="file" id="palette-file" accept=".gpl" multiple hidden>
+      <input type="file" id="config-file" accept=".json" hidden>
     </div>
     <div id="detail"></div>
   </aside>

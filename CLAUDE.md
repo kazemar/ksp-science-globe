@@ -17,6 +17,7 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - `src/palettes.js` : jeux de couleurs, lecture des palettes `.gpl` ajoutées (gardées dans `store.palettes`), et motifs de la vue Avancement (motifs dessinés deux fois : shader de `globe.js` et `hasInk` pour les vignettes, à garder identiques)
 - `src/i18n.js` et `src/locales/*.js` : textes de l'interface, une clé par texte, `en.js` fait référence
 - `src/checklist.js` (contenu) et `src/xlsx.js` (format) : export Excel ; `src/mapsheet.js` (page), `src/projections.js` et `src/pdf.js` (format) : export PDF. Écrits sans bibliothèque ; après un changement de format, ouvrir le fichier dans Excel ou un lecteur PDF
+- `src/share.js` : lien de partage et fichier de configuration ; contenu reçu, donc relu champ par champ
 - `src/globe.js` : rendu ; `src/sources.js` : accès aux fichiers et au serveur ; `src/main.js` : interface
 - `sfs.js` et `model.js` ne touchent pas au DOM : toute règle de jeu y va, avec un test
 
@@ -44,7 +45,9 @@ Une branche par sujet, fusionnée dans `beta` pour l'essai en ligne (`/beta/`), 
 
 ## Règles
 
-- La sauvegarde ne quitte jamais l'appareil : aucun envoi, aucune mesure d'audience.
+- La sauvegarde ne quitte jamais l'appareil : aucun envoi, aucune mesure d'audience. Seule exception : ce que le joueur partage lui-même (lien après le `#`, fichier). La progression n'entre dans le lien que si la case est cochée, sans nom de vaisseau.
+- Vue partagée (`guest` dans `main.js`) : `persist()` n'enregistre que `guest.own`, les données du visiteur. Un nouveau réglage de `store` va dans `SETTINGS` ou `DATA`.
+- Les liens déjà envoyés doivent rester lisibles : changer le format demande un nouveau numéro `share=`.
 - Le jeu et ses fichiers sont en lecture seule.
 - Aucun texte affiché en dur : clé dans les cinq fichiers de `src/locales/`, puis `t()` ou `data-i18n`. Une erreur montrée porte une `key`.
 - Les noms d'astres et de biomes restent ceux du jeu en anglais, dans toutes les langues.

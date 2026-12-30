@@ -158,7 +158,8 @@ export function buildState(bodies, { experiments = mergeDefinitions(), save = nu
       const ratio = manual[s.id] ? 1 : hit?.cap ? Math.min(1, hit.sci / hit.cap) : 0;
       const item = { ...s, cap, ratio, sci: hit?.sci ?? 0, manual: !!manual[s.id], aboard: aboard.get(key) ?? null, done: ratio >= DONE };
       const layer = LAYERS.find((l) => l.exp === s.exp.id);
-      if (layer) {
+      // Un lien de partage ne contient pas la couverture : ne pas annoncer 0 %.
+      if (layer && !save?.partial) {
         item.coverage = coverage?.percent[layer.bit] ?? 0;
         item.ready = item.done ? 0 : readyPoints(item.coverage, cap, item.sci);
       }
