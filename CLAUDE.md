@@ -7,12 +7,14 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - `npm run dev`, `npm run build`, `npm test` (Node 22.12 ou plus)
 - `SAVES_DIR=... npm start` après un build : serveur local utilisé par Docker
 - `python tools/build_biomes.py <kittopia-dumps>` puis `node tools/make_example.mjs` : régénère `public/data/`, ne jamais l'éditer à la main
+- `python tools/build_maps.py <kittopia-dumps>` : régénère `public/data/maps/` (altitude et visuel)
 
 ## Repères
 
 - `src/experiments.js` : catalogue des expériences, masques, mini-biomes du KSC
 - `src/sfs.js` : lecture de `persistent.sfs`, `ScienceDefs.cfg` et de l'export du plugin
 - `src/scansat.js` : décodage de la couverture SCANsat, seuils de science
+- `src/relief.js` : altimétrie (couleurs, ombrage, légende) et couches SCANsat qui dévoilent chaque vue (`VIEW_BITS`) ; dans `main.js`, `visible()` décide de ce qui est voilé, pour le globe, les vignettes, les limites et le PDF
 - `src/model.js` : relevés possibles, croisement avec la sauvegarde, totaux
 - `src/palettes.js` : jeux de couleurs, lecture des palettes `.gpl` ajoutées (gardées dans `store.palettes`), et motifs de la vue Avancement (motifs dessinés deux fois : shader de `globe.js` et `hasInk` pour les vignettes, à garder identiques)
 - `src/i18n.js` et `src/locales/*.js` : textes de l'interface, une clé par texte, `en.js` fait référence ; bâtiments du KSC : `kscName`, jamais la clé `ksc.` seule (spoiler)
@@ -33,6 +35,8 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - Détection : sans indice, seul le jeu de base est affiché. Ordre de priorité dans `buildState` : choix manuel, sauvegarde (`installed`), définitions chargées. `ROCScenario`, `ROCSeed` et `DeployedScience` existent aussi sans le DLC : seul un `SEISMICENERGY` rempli prouve Breaking Ground.
 - `ScienceDefs.cfg` : un masque de situation nul veut dire que le mod gère lui-même. SCANsat utilise toujours `InSpaceHigh` sans biome (`SCAN_EXPERIMENTS`). Un autre mod de ce type demande une règle dans `experiments.js`, sinon seuls ses relevés déjà faits s'affichent.
 - Carte SCANsat : base64 (`/` devient `-`, `=` devient `_`), LZF, puis tableau .NET BinaryFormatter ; 360 x 180, longitude d'abord, sud en premier, 2 octets par case (4 avant la version 19).
+- Cartes d'altitude : gris 0 = 0 m (ou la mer), échelle linéaire dans `scales.json`. Minmus et Laythe sont écrêtées : pleine échelle de 5 000 m estimée, à confirmer en jeu.
+- Deux réglages de spoilers : `spoilers` (sites cachés) et `mapSpoilers` (cartes non scannées).
 - Science SCANsat : rien sous 30 % de couverture, plafond entier au-dessus de 97,5 %, proportionnelle entre les deux.
 - `recovery@<astre><étape>` : pour Kerbin, les valeurs de Orbited et SubOrbited sont inversées par rapport aux autres astres.
 - `applyScienceScale = false` (Breaking Ground) : le plafond reste multiplié par le coefficient de l'astre d'après les commentaires du fichier ; à confirmer sur un premier relevé réel.

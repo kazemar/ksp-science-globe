@@ -37,7 +37,18 @@ Sur onze autres astres, le menu « Sites cachés » fait de même pour les easte
 
 ## Spoilers
 
-Par défaut, les bases et les sites à découvrir dans le jeu ne sont pas montrés, et « ??? » remplace le nom de Baikerbanur tant que la partie n'y a aucun relevé. Les totaux restent justes. La case « Dévoiler les spoilers », dans « Options », montre tout, sur la page comme dans les exports.
+Dans « Options », deux cases, décochées par défaut :
+
+- « Sites cachés » : sans elle, les bases et les sites à découvrir dans le jeu ne sont pas montrés, et « ??? » remplace le nom de Baikerbanur tant que la partie n'y a aucun relevé. Les totaux restent justes.
+- « Biomes » : sans elle, les vues « Biomes », « Altimétrie » et « Visuel » ne montrent que les zones déjà scannées avec SCANsat. La vue « Avancement » et les listes ne changent pas.
+
+Le choix vaut pour la page comme pour les exports.
+
+## Altimétrie et visuel
+
+Ces deux vues reprennent les cartes de SCANsat, sur le globe et dans l'export PDF. En altimétrie, la bulle donne l'altitude sous le pointeur.
+Les altitudes sont approchées : 256 niveaux par astre, soit un pas de 20 à 120 m. L'échelle est calée sur le plus haut sommet connu de chaque astre ; pour Minmus et Laythe, dont la carte est écrêtée, elle est estimée, et les sommets portent « 5 000 m et plus ».
+Kerbol et Jool n'ont pas de sol, donc pas de carte. Les ressources n'y sont pas : elles changent d'une partie à l'autre.
 
 ## Couleurs
 
@@ -125,11 +136,13 @@ Non pris en charge : les planètes ajoutées par des mods, et les échantillons 
 git clone https://github.com/Kopernicus/kittopia-dumps
 pip install numpy pillow shapely
 python tools/build_biomes.py kittopia-dumps
+python tools/build_maps.py kittopia-dumps
 ```
 
 ## Sources
 
-- Cartes et légendes de biomes : [Kopernicus/kittopia-dumps](https://github.com/Kopernicus/kittopia-dumps), publié sous WTFPL. Les images d'origine viennent du jeu.
+- Cartes d'altitude, cartes visuelles, cartes et légendes de biomes : [Kopernicus/kittopia-dumps](https://github.com/Kopernicus/kittopia-dumps), publié sous WTFPL. Les images d'origine viennent du jeu.
+- Altitudes des sommets : [wiki de KSP](https://wiki.kerbalspaceprogram.com/) et [forum KSP](https://forum.kerbalspaceprogram.com/topic/173446-lowest-highest-points-of-celestial-bodies/).
 - Mini-biomes du KSC : [Amorymeltzer/ksp](https://github.com/Amorymeltzer/ksp).
 - Format de couverture : [KSPModStewards/SCANsat](https://github.com/KSPModStewards/SCANsat).
 - Projet de fan, sans lien avec les éditeurs de Kerbal Space Program.

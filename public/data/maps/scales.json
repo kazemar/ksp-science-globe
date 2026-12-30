@@ -1,0 +1,92 @@
+{
+ "Moho": {
+  "step": 31.56,
+  "low": 95,
+  "high": 6817,
+  "clipped": false
+ },
+ "Eve": {
+  "step": 39.894,
+  "low": 0,
+  "high": 7540,
+  "clipped": false
+ },
+ "Gilly": {
+  "step": 35.359,
+  "low": 1874,
+  "high": 6400,
+  "clipped": false
+ },
+ "Kerbin": {
+  "step": 37.804,
+  "low": 0,
+  "high": 6767,
+  "clipped": false
+ },
+ "Mun": {
+  "step": 35.305,
+  "low": 741,
+  "high": 7061,
+  "clipped": false
+ },
+ "Duna": {
+  "step": 41.32,
+  "low": 455,
+  "high": 8264,
+  "clipped": false
+ },
+ "Ike": {
+  "step": 78.704,
+  "low": 787,
+  "high": 12750,
+  "clipped": false
+ },
+ "Dres": {
+  "step": 31.326,
+  "low": 125,
+  "high": 5670,
+  "clipped": false
+ },
+ "Vall": {
+  "step": 78.196,
+  "low": 313,
+  "high": 7976,
+  "clipped": false
+ },
+ "Tylo": {
+  "step": 54.854,
+  "low": 110,
+  "high": 11300,
+  "clipped": false
+ },
+ "Bop": {
+  "step": 117.611,
+  "low": 3764,
+  "high": 21758,
+  "clipped": false
+ },
+ "Pol": {
+  "step": 26.851,
+  "low": 456,
+  "high": 5585,
+  "clipped": false
+ },
+ "Eeloo": {
+  "step": 23.598,
+  "low": 212,
+  "high": 3870,
+  "clipped": false
+ },
+ "Minmus": {
+  "step": 19.608,
+  "low": 0,
+  "high": 5000,
+  "clipped": true
+ },
+ "Laythe": {
+  "step": 19.608,
+  "low": 0,
+  "high": 5000,
+  "clipped": true
+ }
+}

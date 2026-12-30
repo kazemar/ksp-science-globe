@@ -14,7 +14,7 @@ const TITLE = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif", BODY = "'Ba
 /** Couleur d'un pixel, motifs compris. */
 const paint = (color, level, x, y) => (level == null ? color : hasInk(level, x / 26, y / 26) ? DOT : BLANK);
 
-function drawMap(ctx, { map, colors, levels, covered, projection, sites }) {
+function drawMap(ctx, { map, colors, levels, covered, surface, projection, sites }) {
   const h = Math.round(MAP.height * MM), w = Math.round(h * projection.aspect), left = Math.round((WIDTH - w) / 2), top = Math.round(MAP.top * MM);
   const image = ctx.createImageData(w, h), index = new Int16Array(w * h).fill(-1);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -22,8 +22,8 @@ function drawMap(ctx, { map, colors, levels, covered, projection, sites }) {
     let c = [255, 255, 255];
     if (place) {
       const i = biomeAt(map, ...place), seen = !covered || covered(...place);
-      index[y * w + x] = seen ? i : 99;
-      c = seen ? paint(colors[i] ?? colors[0], levels ? levels[i] ?? levels[0] : null, x, y) : UNKNOWN;
+      index[y * w + x] = seen && !surface ? i : 99; // pas de limites de biomes sur l'altimétrie ni le visuel
+      c = !seen ? UNKNOWN : surface ? surface(...place) : paint(colors[i] ?? colors[0], levels ? levels[i] ?? levels[0] : null, x, y);
     }
     image.data.set([...c, 255], (y * w + x) * 4);
   }
@@ -63,7 +63,7 @@ function drawMap(ctx, { map, colors, levels, covered, projection, sites }) {
   return { left: left / MM, right: (left + w) / MM };
 }
 
-/** data : { name, radius (km), num, scaleNotes: { equator, pole }, view, save, date, version, mods, noMods, modsLabel, lines, projection, sites: [{ label, at }], map, colors, levels, covered,
+/** data : { name, radius (km), num, scaleNotes: { equator, pole }, view, save, date, version, mods, noMods, modsLabel, lines, projection, sites: [{ label, at }], map, colors, levels, covered, surface (lon, lat vers couleur, ou null),
  *  ramp: [{ label, color, level }], biomeTitle, biomes: [{ label, color, level, value }], expTitle, exps: [{ label, value }], others } */
 export async function drawMapSheet(data) {
   await Promise.all(["400 12px Barlow", "600 12px Barlow", "700 12px 'Barlow Semi Condensed'"].map((f) => document.fonts.load(f)));

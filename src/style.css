@@ -25,9 +25,12 @@ button { cursor: pointer; }
 .stage header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; padding: 20px 28px 12px; }
 h1 { font: 700 clamp(36px, 4.4vw, 60px)/1 var(--title); margin: 0; }
 .stage header p { margin: 4px 0 0; color: var(--mist); }
-.modes { display: inline-flex; border: 1px solid var(--mist); border-radius: 6px; overflow: hidden; }
-.modes button { border: 0; background: var(--space); padding: 8px 14px; min-height: 40px; }
+.modes { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--mist); border-radius: 6px; overflow: hidden; }
+.modes button { flex: 1 0 auto; border: 0; background: var(--space); padding: 8px 14px; min-height: 40px; }
+.modes button:focus-visible { outline-offset: -3px; }
 .modes button[aria-pressed=true] { background: #fff; color: var(--ink); font-weight: 600; }
+#veil-hint { max-width: 330px; font-size: 14px; line-height: 1.35; color: var(--mist); }
+#veil-hint button { border: 0; background: none; padding: 0; min-height: 28px; color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 #scan-panel { display: grid; gap: 4px; font-size: 15px; }
 #scan-panel select { min-height: 40px; color: var(--ink); background: #fff; border: 0; border-radius: 6px; padding: 0 8px; }
 .ramp { display: grid; font-size: 14px; color: var(--mist); grid-template-columns: repeat(3, max-content); gap: 5px 16px; }

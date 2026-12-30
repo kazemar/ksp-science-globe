@@ -1,5 +1,5 @@
 import {
-  BufferGeometry, DataTexture, Float32BufferAttribute, LineBasicMaterial, LineSegments, Mesh, NearestFilter,
+  BufferGeometry, DataTexture, Float32BufferAttribute, LineBasicMaterial, LinearFilter, LineSegments, Mesh, NearestFilter,
   PerspectiveCamera, Raycaster, RedFormat, RepeatWrapping, RGBAFormat, Scene, ShaderMaterial, Sphere, SphereGeometry,
   Vector2, Vector3, WebGLRenderer,
 } from 'three';
@@ -33,11 +33,11 @@ export class Globe {
     this.palette = new DataTexture(new Uint8Array(32 * 4), 32, 1, RGBAFormat);
     this.blank = this.indexTexture({ width: 1, height: 1, data: new Uint8Array(1) });
     this.material = new ShaderMaterial({
-      uniforms: { patterned: { value: 0 }, grain: { value: 16 }, scan: { value: null }, masked: { value: 0 }, index: { value: this.blank }, palette: { value: this.palette }, eye: { value: new Vector3() } },
+      uniforms: { surface: { value: null }, textured: { value: 0 }, opaque: { value: 0 }, patterned: { value: 0 }, grain: { value: 16 }, scan: { value: null }, masked: { value: 0 }, index: { value: this.blank }, palette: { value: this.palette }, eye: { value: new Vector3() } },
       vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
       // La position est convertie en longitude / latitude par pixel : pas de couture ni de pincement aux pôles.
       fragmentShader: `
-        uniform sampler2D index, palette, scan; uniform float masked, patterned, grain; uniform vec3 eye; varying vec3 p;
+        uniform sampler2D index, palette, scan, surface; uniform float masked, opaque, textured, patterned, grain; uniform vec3 eye; varying vec3 p;
         float ink(float d) { float w = fwidth(d); return 1. - smoothstep(-w, w, d); }
         float stripe(float v) { return ink(abs(fract(v) - .5) - .19); }
         // Motifs posés sur les faces d'un cube projeté : ils tournent avec le globe sans se resserrer aux pôles.
@@ -57,10 +57,11 @@ export class Globe {
           vec3 c = entry.rgb;
           float drawn = pattern(floor(entry.a * 5. + .5), n);
           if (patterned > .5) c = mix(vec3(1.), vec3(0.), drawn);
+          if (textured > .5) c = texture2D(surface, uv).rgb;
           if (masked > .5) {
             // Grille SCANsat : la texture est rangée par longitude, donc axes échangés ; sud en premier.
             float seen = texture2D(scan, vec2(1. - uv.y, uv.x)).r;
-            if (seen < .5) c = mix(vec3(.13, .29, .35), vec3(dot(c, vec3(.3, .59, .11))), .12);
+            if (seen < .5) c = mix(vec3(.13, .29, .35), vec3(dot(c, vec3(.3, .59, .11))), opaque > .5 ? 0. : .12);
           }
           float facing = max(dot(n, normalize(eye - n)), 0.);
           gl_FragColor = vec4(c * (.62 + .38 * pow(facing, .55)), 1.);
@@ -146,9 +147,22 @@ export class Globe {
     this.setLines(this.outline, []);
   }
 
-  /** Assombrit ce que SCANsat n'a pas encore cartographié ; null pour tout montrer. */
-  setCoverage(cells, bit) {
+  /** Image RGBA { width, height, data } posée à la place des couleurs de biomes, ou null. */
+  setSurface(image) {
+    if (image === this.shownSurface) return;
+    this.shownSurface = image;
+    const { surface, textured } = this.material.uniforms;
+    surface.value?.dispose();
+    surface.value = image && new DataTexture(image.data, image.width, image.height, RGBAFormat);
+    if (image) Object.assign(surface.value, { minFilter: LinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping, needsUpdate: true });
+    textured.value = image ? 1 : 0;
+    this.dirty = true;
+  }
+
+  /** Assombrit ce que SCANsat n'a pas encore cartographié ; null pour tout montrer. `opaque` : sans rien laisser deviner. */
+  setCoverage(cells, bit, opaque = false) {
     const { scan, masked } = this.material.uniforms;
+    this.material.uniforms.opaque.value = opaque ? 1 : 0;
     scan.value?.dispose();
     scan.value = cells && this.indexTexture({ width: 180, height: 360, data: Uint8Array.from(cells, (c) => (c & bit ? 255 : 0)) });
     masked.value = cells ? 1 : 0;
@@ -164,10 +178,11 @@ export class Globe {
     this.dirty = true;
   }
 
-  setBorders(features) { this.setLines(this.borders, features, 1.001); }
-  setSelected(feature) { this.setLines(this.outline, feature ? [feature] : [], 1.003); }
+  /** `keep(lon, lat)` : ne trace que les parties acceptées, pour ne pas dévoiler les zones masquées. */
+  setBorders(features, keep = null) { this.setLines(this.borders, features, 1.001, keep); }
+  setSelected(feature, keep = null) { this.setLines(this.outline, feature ? [feature] : [], 1.003, keep); }
 
-  setLines(lines, features, radius = 1) {
+  setLines(lines, features, radius = 1, keep = null) {
     const points = [];
     const frame = (a, b) => (Math.abs(a[0]) === 180 && a[0] === b[0]) || (Math.abs(a[1]) === 90 && a[1] === b[1]);
     for (const f of features) for (const polygon of f.geometry.coordinates) for (const ring of polygon) {
@@ -177,6 +192,8 @@ export class Globe {
         // Un long segment droit en lon/lat doit suivre la courbure du globe.
         const n = Math.ceil(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) / 2) || 1;
         for (let k = 0; k < n; k++) {
+          const mid = (k + 0.5) / n;
+          if (keep && !keep(a[0] + (b[0] - a[0]) * mid, a[1] + (b[1] - a[1]) * mid)) continue;
           for (const t of [k / n, (k + 1) / n]) {
             points.push(...toVector(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, radius).toArray());
           }
