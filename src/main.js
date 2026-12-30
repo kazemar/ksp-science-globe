@@ -391,9 +391,9 @@ function renderCoverage(b, cover) {
   $('veil-hint').hidden = !bits || !(veiled || known);
   if ($('veil-hint').hidden) return;
   const percent = cover ? coveragePercent(cover.cells, bits) : 0;
-  $('veil-text').textContent = !known ? t('mapsVeiled') : percent ? t('surfaceMapped', { percent: pct(percent) }) : t('nothingMapped', { body: b.display });
-  $('unveil').hidden = !!maskOf(bits, true); // ressources et anomalies : rien à dévoiler
-  $('unveil').textContent = t(veiled ? 'unveil' : 'veilAgain');
+  const text = !known ? t('mapsVeiled') : percent ? t('surfaceMapped', { percent: pct(percent) }) : t('nothingMapped', { body: b.display });
+  // Ressources et anomalies : rien à dévoiler, donc pas de renvoi vers les options.
+  $('veil-hint').replaceChildren(text, ...(veiled && !maskOf(bits, true) ? [el('br'), t('mapsHint')] : []));
 }
 function render() {
   const b = body();
@@ -778,7 +778,6 @@ $('spoilers').checked = store.spoilers;
 $('spoilers').addEventListener('change', () => { store.spoilers = $('spoilers').checked; persist(); refresh(); render(); });
 $('map-spoilers').checked = store.mapSpoilers;
 $('map-spoilers').addEventListener('change', () => { store.mapSpoilers = $('map-spoilers').checked; persist(); render(); });
-$('unveil').addEventListener('click', () => $('map-spoilers').click());
 $('language').append(...LANGUAGES.map((l) => el('option', { value: l.id, textContent: l.name, lang: l.id })));
 $('language').value = language().id;
 $('language').addEventListener('change', () => { store.lang = $('language').value; persist(); applyLanguage(); });
