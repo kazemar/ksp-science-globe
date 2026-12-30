@@ -58,7 +58,7 @@ test('lien abîmé ou piégé : refusé', async () => {
 });
 
 test('configuration : aller-retour complet, champs étrangers écartés', () => {
-  const store = { manual: { a: { x: 1 } }, definitions: [], names: { '#a': { fr: 'b' } }, choices: { a: { SCANsat: false } }, complete: false, palette: 'red', palettes: [], reversed: true, lang: 'de', view: { mode: 'scan', layer: 8, body: 'Mun', projection: 'polar' }, save: full, example: false };
+  const store = { manual: { a: { x: 1 } }, definitions: [], names: { '#a': { fr: 'b' } }, choices: { a: { SCANsat: false } }, complete: false, palette: 'red', palettes: [], reversed: true, sites: { KSC: false }, lang: 'de', view: { mode: 'scan', layer: 8, body: 'Mun', projection: 'polar' }, save: full, example: false };
   const content = makeConfig(store);
   assert.ok(isConfig(content) && !isConfig('{"format":"ksp-science-export"}'));
   const { save, ...rest } = parseConfig(content), { save: _, ...expected } = store;

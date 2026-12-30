@@ -2,6 +2,7 @@
 import { biomeAt } from './globe.js';
 import { BLANK, INK as DOT, hasInk } from './palettes.js';
 import { gridLines } from './projections.js';
+import { placeLabels } from './sites.js';
 import { deflate } from './xlsx.js';
 
 const MM = 300 / 25.4, WIDTH = Math.round(297 * MM), HEIGHT = Math.round(210 * MM);
@@ -13,7 +14,7 @@ const TITLE = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif", BODY = "'Ba
 /** Couleur d'un pixel, motifs compris. */
 const paint = (color, level, x, y) => (level == null ? color : hasInk(level, x / 26, y / 26) ? DOT : BLANK);
 
-function drawMap(ctx, { map, colors, levels, covered, projection }) {
+function drawMap(ctx, { map, colors, levels, covered, projection, sites }) {
   const h = Math.round(MAP.height * MM), w = Math.round(h * projection.aspect), left = Math.round((WIDTH - w) / 2), top = Math.round(MAP.top * MM);
   const image = ctx.createImageData(w, h), index = new Int16Array(w * h).fill(-1);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
@@ -43,11 +44,26 @@ function drawMap(ctx, { map, colors, levels, covered, projection }) {
     ctx.strokeStyle = INK;
     ctx.stroke();
   }
+  // Bases : un point, et son nom s'il ne chevauche rien.
+  ctx.setLineDash([]);
+  ctx.font = `600 2.6px ${BODY}`;
+  ctx.textAlign = 'left';
+  const points = sites.map(({ label, at: [x, y] }) => ({ label, x: (left + ((x + 1) / 2) * w) / MM, y: (top + ((1 - y) / 2) * h) / MM, width: ctx.measureText(label).width + 1.4 }));
+  const sides = placeLabels(points, { gap: 1.9, height: 3, right: (left + w) / MM });
+  points.forEach(({ label, x, y, width }, i) => {
+    for (const [r, color] of [[1.35, '#fff'], [1.05, INK], [0.65, '#fff']]) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = color; ctx.fill(); }
+    if (!sides[i]) return;
+    const x0 = sides[i] > 0 ? x + 1.9 : x - 1.9 - width;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(x0, y - 1.5, width, 3);
+    ctx.fillStyle = INK;
+    ctx.fillText(label, x0 + 0.7, y + 0.9);
+  });
   ctx.restore();
   return { left: left / MM, right: (left + w) / MM };
 }
 
-/** data : { name, view, save, date, version, mods, noMods, modsLabel, lines, projection, map, colors, levels, covered,
+/** data : { name, view, save, date, version, mods, noMods, modsLabel, lines, projection, sites: [{ label, at }], map, colors, levels, covered,
  *  ramp: [{ label, color, level }], biomeTitle, biomes: [{ label, color, level, value }], expTitle, exps: [{ label, value }], others } */
 export async function drawMapSheet(data) {
   await Promise.all(["400 12px Barlow", "600 12px Barlow", "700 12px 'Barlow Semi Condensed'"].map((f) => document.fonts.load(f)));

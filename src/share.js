@@ -45,7 +45,7 @@ export function parseConfig(content) {
     lang: text(c.lang, 10), palette: text(c.palette), palettes: cleanPalettes(c.palettes), reversed: c.reversed === true, view: cleanView(c.view),
     manual: table(c.manual, (x) => table(x, () => 1)), choices: table(c.choices, (x) => table(x, (on) => on === true)),
     definitions: list(c.definitions).map(cleanDefinition).filter((d) => d.id), names: table(c.names, (x) => (typeof x === 'string' ? text(x) : table(x, (y) => text(y)))),
-    complete: c.complete === true, save: cleanSave(c.save), example: c.example === true,
+    sites: table(c.sites, (on) => on === true), complete: c.complete === true, save: cleanSave(c.save), example: c.example === true,
   };
 }
 

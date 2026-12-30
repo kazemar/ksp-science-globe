@@ -23,7 +23,7 @@ export function biomeAt(map, lon, lat) {
 }
 
 export class Globe {
-  constructor(canvas, { onHover, onPick }) {
+  constructor(canvas, { onHover, onPick, onView }) {
     this.canvas = canvas;
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.scene = new Scene();
@@ -98,6 +98,7 @@ export class Globe {
       // Motif plus fin quand on s'approche, par paliers, pour garder une taille lisible à l'écran.
       this.material.uniforms.grain.value = 14 * 2 ** Math.max(0, Math.round(Math.log2(3.6 / (this.camera.position.length() - 1))));
       this.renderer.render(this.scene, this.camera);
+      onView();
     });
   }
 
@@ -118,6 +119,14 @@ export class Globe {
     this.camera.position.copy(toVector(lon, lat, this.camera.position.length() || this.fit()));
     this.controls.update();
     this.dirty = true;
+  }
+
+  /** Position à l'écran d'un point du globe, en pixels depuis le coin du canvas ; null s'il est sur la face cachée. */
+  project(lon, lat) {
+    const v = toVector(lon, lat);
+    if (v.dot(this.camera.position) < 1.03) return null; // horizon, avec une petite marge
+    v.project(this.camera);
+    return { x: ((v.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - v.y) / 2) * this.canvas.clientHeight };
   }
 
   indexTexture(map) {

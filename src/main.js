@@ -11,6 +11,7 @@ import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteByI
 import { LAYERS, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
 import { parseAny } from './sfs.js';
+import { SITES, isShown, placeLabels } from './sites.js';
 import * as sources from './sources.js';
 
 const $ = (id) => document.getElementById(id);
@@ -32,7 +33,7 @@ const PLAIN = { Sun: [244, 196, 72], Jool: [112, 158, 58] };
 
 // ---- État ----
 const KEY = `ksp-globe-v1${sources.CHANNEL}`;
-const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, lang: 'en', view: {}, save: null, example: false };
+const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, sites: {}, lang: 'en', view: {}, save: null, example: false };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   if (saved) Object.assign(store, saved, { save: saved.save && { ...saved.save, subjects: new Map(saved.save.subjects), aboard: new Map(saved.save.aboard), coverage: new Map(saved.save.coverage) } });
@@ -42,7 +43,7 @@ try {
 } catch { /* stockage absent ou illisible : on repart de zéro */ }
 // Vue venue d'un lien (« view » : affichage seul, « link » : avec progression) ou d'un fichier (« file »).
 // `own` garde ce qui appartient au visiteur : c'est lui qui est enregistré, jamais ce qui est montré.
-const SETTINGS = ['lang', 'palette', 'palettes', 'reversed', 'view'];
+const SETTINGS = ['lang', 'palette', 'palettes', 'reversed', 'sites', 'view'];
 const DATA = ['manual', 'definitions', 'names', 'choices', 'complete', 'save', 'example'];
 let guest = null, suffix = '';
 const readOnly = () => !!guest && guest.kind !== 'view';
@@ -124,6 +125,7 @@ function applyLanguage() {
   translatePage();
   renderPalettes();
   applyPalette();
+  renderSites();
   refresh();
   render();
   showStatus();
@@ -145,7 +147,8 @@ const globe = new Globe($('globe'), {
     if (!hit) return;
     const b = body(), x = b.biomes[hit.index];
     const sum = tally(x ? ofBiome(b.name, x.name) : state.subjects.get(b.name));
-    tip.replaceChildren(el('b', { textContent: x?.display ?? b.display }),
+    const site = siteNear(e);
+    tip.replaceChildren(...(site ? [el('b', { textContent: siteName(site) })] : []), el(site ? 'span' : 'b', { textContent: x?.display ?? b.display }), ...(site ? [el('br')] : []),
       mode === 'scan' ? t(isScanned(b.name, hit.lon, hit.lat) ? 'mapped' : 'notMapped') : t('doneOf', tallyParams(sum)), el('br'),
       join([t(hit.lat < 0 ? 'latSouth' : 'latNorth', { n: Math.abs(hit.lat) }), t(hit.lon < 0 ? 'lonWest' : 'lonEast', { n: Math.abs(hit.lon) })]));
     const r = $('globe').getBoundingClientRect();
@@ -157,7 +160,51 @@ const globe = new Globe($('globe'), {
     const x = hit && body().biomes[hit.index];
     select(x ? { biome: x.name } : null);
   },
+  onView: () => placeSites(),
 });
+
+// ---- Bases de Kerbin ----
+const siteName = (s) => (s.key ? t(s.key) : s.name);
+const shownSites = () => (current === 'Kerbin' ? SITES.filter((s) => isShown(s, store.sites)) : []);
+/** Points et étiquettes posés sur le globe, recalculés à chaque image dessinée. */
+function placeSites() {
+  const marks = [...$('sites').children].map((node) => ({ node, at: globe.project(Number(node.dataset.lon), Number(node.dataset.lat)) }));
+  for (const { node, at } of marks) {
+    node.hidden = !at;
+    if (at) node.style.transform = `translate(${at.x}px, ${at.y}px)`;
+  }
+  const seen = marks.filter((m) => m.at);
+  const sides = placeLabels(seen.map(({ node, at }) => ({ ...at, width: node.firstChild.offsetWidth })), { gap: 11, height: 18, right: $('globe').clientWidth });
+  seen.forEach(({ node }, i) => { node.classList.toggle('left', sides[i] < 0); node.classList.toggle('bare', !sides[i]); });
+}
+function siteNear(e) {
+  const r = $('globe').getBoundingClientRect();
+  const near = shownSites().map((s) => { const p = globe.project(s.lon, s.lat); return { s, d: p ? Math.hypot(p.x + r.left - e.clientX, p.y + r.top - e.clientY) : Infinity }; }).sort((a, b) => a.d - b.d)[0];
+  return near?.d < 11 ? near.s : null;
+}
+function showSites() {
+  $('sites-panel').hidden = current !== 'Kerbin';
+  $('sites').replaceChildren(...shownSites().map((s) => el('div', { className: 'site', data: { lon: s.lon, lat: s.lat } }, el('span', { textContent: siteName(s) }))));
+  globe.dirty = true;
+}
+/** Liste à cocher : toutes, puis une par une. */
+function renderSites() {
+  const box = (text, note, change) => {
+    const input = el('input', { type: 'checkbox' });
+    input.addEventListener('change', () => { change(input.checked); persist(); update(); showSites(); });
+    return { input, row: el('label', {}, input, el('span', {}, text, ...(note ? [' ', el('span', { className: 'auto', textContent: note })] : []))) };
+  };
+  const all = box(t('sitesAll'), '', (on) => { store.sites = Object.fromEntries(SITES.map((s) => [s.id, on])); });
+  const each = SITES.map((s) => box(siteName(s), s.dlc ?? (s.hidden ? t('siteHidden') : ''), (on) => { store.sites = { ...store.sites, [s.id]: on }; }));
+  function update() {
+    const on = SITES.map((s) => isShown(s, store.sites));
+    each.forEach(({ input }, i) => { input.checked = on[i]; });
+    all.input.checked = on.every(Boolean);
+    all.input.indeterminate = !all.input.checked && on.some(Boolean);
+  }
+  update();
+  $('sites-list').replaceChildren(all.row, ...each.map((x) => x.row));
+}
 
 async function loadMap(name) {
   const image = new Image();
@@ -176,6 +223,7 @@ async function openBody(name) {
   if (!bodies.some((b) => b.name === name)) name = 'Kerbin';
   current = name;
   biome = null;
+  showSites();
   if (location.hash.slice(1) !== name + suffix) history.replaceState(null, '', `#${name}${suffix}`);
   const b = body();
   if (b.biomes.length && !maps[name]) await loadMap(name);
@@ -248,6 +296,7 @@ function render() {
     button.querySelector('span').textContent = pct(Math.floor(tally(state.subjects.get(x.name)).ratio * 100));
     if (maps[x.name] || !x.biomes.length) thumb(x);
   }
+  showSites();
   renderDetail();
   rememberView();
 }
@@ -627,7 +676,7 @@ async function mapPage(b, view, bit, projection) {
     view: `${viewName(view, bit)} · ${t(`projection.${projection.id}`)}`,
     mods: modsUsed(), modsLabel: t('modsLabel'), noMods: t('noMods'), sep: t('sep'),
     lines: [t('bodySum', tallyParams(sum)), t('gathered', { sci: num(science.sci), cap: num(science.cap) })],
-    projection, map: maps[b.name], colors, levels, covered: scan ? (lon, lat) => isScanned(b.name, lon, lat, bit) : null,
+    projection, sites: shownSites().map((s) => ({ label: siteName(s), at: projection.forward(s.lon, s.lat) })), map: maps[b.name], colors, levels, covered: scan ? (lon, lat) => isScanned(b.name, lon, lat, bit) : null,
     ramp: view === 'progress' ? rampSteps().map(({ label: text, index }) => ({ label: text, color: classColor(p, index), level: p.patterns ? index : null }))
       : scan ? [{ label: `${t('notMapped')} (${t('surfaceMapped', { percent })})`, color: [214, 219, 219] }] : [],
     biomeTitle: t('progressByBiome'), biomes, swatches: b.biomes.length > 0,
@@ -715,6 +764,7 @@ $('guest-adopt').addEventListener('click', () => {
 });
 
 // ---- Démarrage ----
+renderSites();
 $('layer').value = layer;
 refresh();
 $('bodies').append(...bodies.map((b) => {

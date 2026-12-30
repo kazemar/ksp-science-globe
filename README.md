@@ -29,6 +29,10 @@ Le plugin du dossier `plugin/` (facultatif, non testé) écrit un export dans `D
 L'interface s'ouvre en anglais. Le menu « Options » permet de choisir français, allemand, espagnol ou chinois simplifié ; le choix est conservé dans le navigateur.
 Les noms d'astres et de biomes restent ceux du jeu en anglais. Pour corriger une traduction, modifier `src/locales/<langue>.js`.
 
+## Bases de Kerbin
+
+Sur Kerbin, le menu « Bases » affiche ou masque l'emplacement de chaque base, sur le globe et dans l'export PDF. Les quatre sites de lancement à découvrir dans le jeu (Cove, Crater, Glacier Lake, Mahi Mahi) sont masqués au départ. Dessert et Woomerang demandent l'extension Making History.
+
 ## Couleurs
 
 Dans « Options », la vue « Avancement » se règle en gris, rouge, vert, « Adapté au daltonisme » (jaune vers bleu) ou motifs.
