@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Puis cliquer sur la prise rouge et choisir `Kerbal Space Program/saves/<partie>/persistent.sfs`. Une fois la partie chargée, la prise se branche, passe au vert et le Kerbal se retourne.
+Puis cliquer sur la prise rouge et choisir `Kerbal Space Program/saves/<partie>/persistent.sfs`. Une fois la partie chargée, la prise se branche, passe au vert et le Kerbal dessine sa carte.
 
 ## Trois façons de suivre une partie
 

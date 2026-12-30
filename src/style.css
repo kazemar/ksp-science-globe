@@ -60,7 +60,7 @@ h1 { font: 700 clamp(36px, 4.4vw, 60px)/1 var(--title); margin: 0; }
 
 .sheet { background: var(--paper); overflow-y: auto; }
 .brand { padding: 18px 22px 14px; background: var(--space-2); color: #fff; }
-.brand img { float: right; width: 72px; height: auto; margin: -4px 0 -4px 12px; }
+.brand img { float: right; width: 160px; height: auto; margin: -4px -6px -4px 12px; }
 .brand h2 { font-size: 27px; }
 .brand::after { content: ''; display: block; clear: both; }
 .brand p { margin: 0 0 6px; color: var(--mist); font-size: 15px; }
