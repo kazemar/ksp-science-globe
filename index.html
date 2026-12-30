@@ -84,20 +84,30 @@
       </div>
       <div id="options" class="panel" hidden>
         <label><span data-i18n="language">Language</span> <select id="language"></select></label>
-        <label><input type="checkbox" id="spoilers"> <span data-i18n="spoilers">Reveal spoilers</span></label>
-        <p data-i18n="spoilersHelp"></p>
-        <p data-i18n="fileHelp"></p>
-        <fieldset id="mods"></fieldset>
-        <p id="mods-hint" hidden data-i18n="modsHint"></p>
-        <div class="buttons"><button id="add-defs" data-i18n="addDefs">Add mod data</button></div>
-        <label id="saves-row" hidden><span data-i18n="save">Save</span> <select id="saves"></select></label>
-        <fieldset id="palettes"><legend data-i18n="paletteTitle">Progress colors</legend>
+        <fieldset class="block">
+          <legend data-i18n="sourceTitle">Data source</legend>
+          <p data-i18n="fileHelp"></p>
+          <label id="saves-row" hidden><span data-i18n="save">Save</span> <select id="saves"></select></label>
+          <div class="buttons"><button id="example" data-i18n="example">Example, base game</button><button id="example-full" data-i18n="exampleFull">Example with DLC and SCANsat</button><button id="reset" data-i18n="reset">Clear everything</button></div>
+        </fieldset>
+        <fieldset class="block">
+          <legend data-i18n="content">DLC / Mods</legend>
+          <div id="mods"></div>
+          <p id="mods-hint" hidden data-i18n="modsHint"></p>
+          <div class="buttons"><button id="add-defs" data-i18n="addDefs">Add mod data</button></div>
+        </fieldset>
+        <fieldset id="palettes" class="block">
+          <legend data-i18n="paletteTitle">Colors</legend>
           <div id="palette-list"></div>
           <label><input type="checkbox" id="reversed"> <span data-i18n="paletteReverse">Reverse colors</span></label>
           <p><span data-i18n="paletteHelp"></span> <a href="https://colorbrewer2.org/#type=sequential&amp;scheme=BuGn&amp;n=6" target="_blank" rel="noopener noreferrer" data-i18n="paletteLink">Open ColorBrewer</a></p>
           <div class="buttons"><button id="add-palette" data-i18n="addPalette">Add a palette (.gpl)</button></div>
         </fieldset>
-        <div class="buttons"><button id="example" data-i18n="example">Example, base game</button><button id="example-full" data-i18n="exampleFull">Example with DLC and SCANsat</button><button id="reset" data-i18n="reset">Clear everything</button></div>
+        <fieldset class="block">
+          <legend data-i18n="spoilerTitle">Spoilers</legend>
+          <label><input type="checkbox" id="spoilers"> <span data-i18n="spoilers">Reveal spoilers</span></label>
+          <p data-i18n="spoilersHelp"></p>
+        </fieldset>
       </div>
       <input type="file" id="file" multiple hidden>
       <input type="file" id="palette-file" accept=".gpl" multiple hidden>

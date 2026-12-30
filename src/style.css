@@ -89,7 +89,7 @@ dialog ul { margin: 0 0 18px; padding-inline-start: 20px; }
 dialog li { margin-bottom: 8px; }
 .ideas { display: flex; gap: 20px; }
 .ideas > div { flex: 1; }
-.ideas img { width: 110px; height: auto; align-self: flex-start; mix-blend-mode: multiply; } /* le fond blanc prend la couleur de la fenêtre */
+.ideas img { width: 55px; height: auto; align-self: flex-start; mix-blend-mode: multiply; } /* le fond blanc prend la couleur de la fenêtre */
 .source { padding: 16px 22px; background: #e4eae4; }
 .source > div:first-child { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: baseline; margin-bottom: 10px; }
 #save-info { color: var(--soft); font-size: 14px; }
@@ -115,6 +115,12 @@ dialog li { margin-bottom: 8px; }
 fieldset { border: 0; padding: 0; margin: 0 0 12px; }
 legend { padding: 0; font-weight: 600; margin-bottom: 4px; }
 .panel fieldset label { margin-bottom: 0; }
+.block { padding: 12px 14px; border-radius: 6px; background: #d5dfd6; }
+.block legend { float: left; width: 100%; margin-bottom: 6px; font-size: 17px; font-weight: 700; } /* flottant : sinon le titre déborde du fond */
+.block legend + * { clear: both; }
+.block .auto { color: #40535a; }
+.panel .block > :last-child { margin-bottom: 0; }
+#mods { margin-bottom: 8px; }
 #exports label { margin-bottom: 8px; }
 #exports label span { flex: 0 0 130px; }
 .panel .buttons { margin-bottom: 10px; }

@@ -252,7 +252,7 @@ function refresh() {
   state = buildState(bodies, { experiments: mergeDefinitions(store.definitions, store.names, language().id), save: store.save, manual: manual(), choices: choices(), spoilers: store.spoilers });
   renderSites();
   if (mode === 'scan' && !scanned()) mode = 'progress';
-  $('mods').replaceChildren(el('legend', { textContent: t('content') }), ...state.content.map(({ name, detected, on }) => {
+  $('mods').replaceChildren(...state.content.map(({ name, detected, on }) => {
     const box = el('input', { type: 'checkbox', checked: on }), auto = t(detected ? 'detected' : 'notDetected');
     box.addEventListener('change', () => {
       // Revenir à la valeur détectée rend la main à la détection automatique.
