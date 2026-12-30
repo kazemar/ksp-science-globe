@@ -145,7 +145,7 @@ test('fichier de traduction : toutes les langues gardées, repli sur anglais', (
   const names = { '#a': { en: 'Hello', fr: 'Bonjour' }, '#b': { en: 'Only' } };
   assert.deepEqual(parseNames('Localization\n{\n\ten-us\n\t{\n\t\t#a = Hello\n\t\t#b = Only\n\t}\n\tfr-fr\n\t{\n\t\t#a = Bonjour\n\t}\n}'), names);
   const label = (titleKey, lang, from = names) => mergeDefinitions([{ id: 'x', titleKey, sit: 1 }], from, lang).at(-1).label;
-  assert.deepEqual([label('#a', 'fr'), label('#a', 'ar'), label('#b', 'fr')], ['Bonjour', 'Hello', 'Only']);
+  assert.deepEqual([label('#a', 'fr'), label('#a', 'zh'), label('#b', 'fr')], ['Bonjour', 'Hello', 'Only']);
   assert.equal(label('#a', 'de', { '#a': 'Ancien' }), 'Ancien'); // format des versions précédentes
 });
 

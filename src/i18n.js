@@ -3,17 +3,15 @@ import en from './locales/en.js';
 import fr from './locales/fr.js';
 import de from './locales/de.js';
 import es from './locales/es.js';
-import ar from './locales/ar.js';
 import zh from './locales/zh.js';
 
 export const DEFAULT_LANGUAGE = 'en';
-// `locale` règle nombres, heures et pluriels. Chiffres latins en arabe, comme dans le jeu et ses fichiers.
+// `locale` règle nombres, heures et pluriels.
 export const LANGUAGES = [
   { id: 'en', name: 'English', locale: 'en-US', texts: en },
   { id: 'fr', name: 'Français', locale: 'fr-FR', texts: fr },
   { id: 'de', name: 'Deutsch', locale: 'de-DE', texts: de },
   { id: 'es', name: 'Español', locale: 'es-ES', texts: es },
-  { id: 'ar', name: 'العربية', locale: 'ar-u-nu-latn', texts: ar, rtl: true },
   { id: 'zh', name: '中文（简体）', locale: 'zh-CN', texts: zh },
 ];
 

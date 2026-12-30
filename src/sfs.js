@@ -139,7 +139,7 @@ export function parseScienceDefs(text) {
   return list;
 }
 
-// Langues de KSP vers les nôtres. L'arabe n'existe pas dans le jeu : ses noms de mods restent en anglais.
+// Langues de KSP vers les nôtres.
 const GAME_LANGUAGES = { 'en-us': 'en', 'fr-fr': 'fr', 'de-de': 'de', 'es-es': 'es', 'es-mx': 'es', 'zh-cn': 'zh' };
 
 /** Fichiers de traduction (Localization) : clé vers { langue: texte }. */

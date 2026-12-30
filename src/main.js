@@ -15,8 +15,8 @@ const el = (tag, props = {}, ...children) => {
   node.append(...children);
   return node;
 };
-/** Texte traduit vers nœuds : `entre accents graves` devient un <code>, toujours écrit de gauche à droite. */
-const rich = (text) => text.split('`').map((part, i) => (i % 2 ? el('code', { textContent: part, dir: 'ltr' }) : part));
+/** Texte traduit vers nœuds : `entre accents graves` devient un <code>. */
+const rich = (text) => text.split('`').map((part, i) => (i % 2 ? el('code', { textContent: part }) : part));
 /** Élément dont le texte suit la langue (voir applyLanguage). */
 const label = (tag, key, props = {}) => el(tag, { ...props, textContent: t(key), data: { i18n: key } });
 const modName = (mod) => (mod === OTHER_MODS ? t('otherMods') : mod);
@@ -74,8 +74,8 @@ function applyPalette() {
 
 /** Textes fixes : tout élément marqué data-i18n (contenu) ou data-i18n-label (nom accessible). */
 function translatePage() {
-  const { id, rtl } = language();
-  Object.assign(document.documentElement, { lang: id === 'zh' ? 'zh-Hans' : id, dir: rtl ? 'rtl' : 'ltr' });
+  const { id } = language();
+  document.documentElement.lang = id === 'zh' ? 'zh-Hans' : id;
   document.title = t('title');
   for (const node of document.querySelectorAll('[data-i18n]')) node.replaceChildren(...rich(t(node.dataset.i18n)));
   for (const node of document.querySelectorAll('[data-i18n-label]')) node.setAttribute('aria-label', t(node.dataset.i18nLabel));

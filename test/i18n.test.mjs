@@ -49,8 +49,8 @@ test('pluriels, nombres et synthèse selon la langue', () => {
   assert.equal(text('en'), '1 of 1,234 reports, or 50%. 1 point left.');
   assert.match(text('fr'), /^1 sur 1\s234 relevés, soit 50\s%\. Reste 1 point\.$/);
   for (const { id } of LANGUAGES) assert.doesNotMatch(text(id), /undefined|[{}]/);
-  setLanguage('ar');
-  assert.match(pct(12.5), /12[.,٫]5/); // chiffres latins
+  setLanguage('de');
+  assert.match(pct(12.5), /^12,5\s%$/);
   setLanguage('en');
 });
 
