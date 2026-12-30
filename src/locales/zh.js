@@ -84,7 +84,8 @@ export default {
   pointsReady: '可领取 {points}',
   percentMapped: '已测绘 {percent}',
   analyze: '现在即可获得 {points}：在轨道上配有相应设备的卫星上执行“Analyze Data”，然后传输数据。',
-  recoveries: '飞船回收',
+  recoveries: '数据收集方式',
+  recoveriesHelp: '在 Kerbin 上回收飞船所获得的科学点数，取决于飞船在该天体上或其周围完成的飞行。',
   extra: '存档中有 {n} 份报告不在此清单内',
 
   exampleGame: '虚构存档',

@@ -84,7 +84,8 @@ export default {
   pointsReady: '{points} prêts',
   percentMapped: '{percent} cartographié',
   analyze: '{points} à prendre tout de suite : lance « Analyze Data » sur un satellite équipé en orbite, puis transmets.',
-  recoveries: 'Récupération de vaisseaux',
+  recoveries: 'Méthodes de récolte des données',
+  recoveriesHelp: "Science gagnée en récupérant un vaisseau sur Kerbin, selon ce qu'il a fait sur cet astre ou autour.",
   extra: { one: '{n} relevé de la sauvegarde hors de cette grille', other: '{n} relevés de la sauvegarde hors de cette grille' },
 
   exampleGame: 'Partie fictive',

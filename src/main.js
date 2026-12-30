@@ -378,7 +378,7 @@ function renderDetail() {
       new Set(items.map((s) => s.exp.id)).size === items.length ? list(items, (s) => experimentName(s.exp)) : grid(items)));
   }
   const returns = all.filter((s) => s.exp.recovery);
-  box.append(section('recoveries', t('recoveries'), returns, list(returns, (s) => t(`recovery.${s.sit}`))));
+  box.append(section('recoveries', t('recoveries'), returns, el('p', { className: 'meta', textContent: t('recoveriesHelp') }), list(returns, (s) => t(`recovery.${s.sit}`))));
   if (state.extra.length) {
     box.append(el('details', { className: 'note' }, el('summary', { textContent: t('extra', { n: state.extra.length }) }),
       el('p', { textContent: state.extra.map((s) => s.id).join(', ') })));

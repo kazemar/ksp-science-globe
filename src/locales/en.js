@@ -86,7 +86,8 @@ export default {
   pointsReady: '{points} ready',
   percentMapped: '{percent} mapped',
   analyze: '{points} available right now: run “Analyze Data” on an equipped satellite in orbit, then transmit.',
-  recoveries: 'Vessel recovery',
+  recoveries: 'Data collection methods',
+  recoveriesHelp: 'Science earned by recovering a vessel on Kerbin, depending on what it did on or around this body.',
   extra: { one: '{n} report in the save outside this checklist', other: '{n} reports in the save outside this checklist' },
 
   exampleGame: 'Sample game',

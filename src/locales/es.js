@@ -84,7 +84,8 @@ export default {
   pointsReady: 'disponible: {points}',
   percentMapped: '{percent} cartografiado',
   analyze: 'Disponible ahora mismo: {points}. Ejecuta «Analyze Data» en un satélite equipado en órbita y luego transmite.',
-  recoveries: 'Recuperación de naves',
+  recoveries: 'Métodos de recogida de datos',
+  recoveriesHelp: 'Ciencia obtenida al recuperar una nave en Kerbin, según lo que hizo en este astro o a su alrededor.',
   extra: { one: '{n} informe de la partida fuera de esta lista', other: '{n} informes de la partida fuera de esta lista' },
 
   exampleGame: 'Partida ficticia',

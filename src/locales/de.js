@@ -84,7 +84,8 @@ export default {
   pointsReady: '{points} bereit',
   percentMapped: '{percent} kartiert',
   analyze: '{points} sofort verfügbar: Führe „Analyze Data“ auf einem passend ausgerüsteten Satelliten im Orbit aus und übertrage dann die Daten.',
-  recoveries: 'Bergung von Schiffen',
+  recoveries: 'Methoden der Datensammlung',
+  recoveriesHelp: 'Wissenschaft für die Bergung eines Schiffs auf Kerbin, je nachdem, was es auf diesem Himmelskörper oder in seiner Nähe getan hat.',
   extra: { one: '{n} Bericht im Spielstand außerhalb dieser Übersicht', other: '{n} Berichte im Spielstand außerhalb dieser Übersicht' },
 
   exampleGame: 'Beispielspiel',
