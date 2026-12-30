@@ -3,7 +3,7 @@ import {
   PerspectiveCamera, Raycaster, RedFormat, RepeatWrapping, RGBAFormat, Scene, ShaderMaterial, Sphere, SphereGeometry,
   Vector2, Vector3, WebGLRenderer,
 } from 'three';
-import { hasInk } from './palettes.js';
+import { BLANK, INK, hasInk } from './palettes.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const RAD = Math.PI / 180;
@@ -43,9 +43,10 @@ export class Globe {
         // Motifs posés sur les faces d'un cube projeté : ils tournent avec le globe sans se resserrer aux pôles.
         float pattern(float level, vec3 n) {
           vec3 a = abs(n);
-          vec2 q = (a.x > a.y && a.x > a.z ? n.zy / a.x : a.y > a.z ? n.xz / a.y : n.xy / a.z) * grain;
-          float dots = length(fract(q) - .5);
-          float one = ink(dots - .17), two = ink(dots - .34), s = stripe(q.x + q.y), t = stripe(q.x - q.y);
+          // q.x va vers la droite sur les quatre faces de côté, pour que les rayures penchent partout comme ///.
+          vec2 q = (a.x > a.y && a.x > a.z ? vec2(-sign(n.x) * n.z, n.y) / a.x : a.y > a.z ? n.xz / a.y : vec2(sign(n.z) * n.x, n.y) / a.z) * grain;
+          vec2 f = fract(q) - .5;
+          float one = ink(length(f) - .17), two = ink(length(abs(f) - .25) - .135), s = stripe(q.x - q.y), t = stripe(q.x + q.y);
           return level < .5 ? 0. : level < 1.5 ? one : level < 2.5 ? two : level < 3.5 ? s : level < 4.5 ? max(s, t) : 1.;
         }
         void main() {
@@ -55,7 +56,7 @@ export class Globe {
           vec4 entry = texture2D(palette, vec2((i + .5) / 32., .5));
           vec3 c = entry.rgb;
           float drawn = pattern(floor(entry.a * 5. + .5), n);
-          if (patterned > .5) c = mix(vec3(.961, .965, .945), vec3(.09, .161, .184), drawn);
+          if (patterned > .5) c = mix(vec3(1.), vec3(0.), drawn);
           if (masked > .5) {
             // Grille SCANsat : la texture est rangée par longitude, donc axes échangés ; sud en premier.
             float seen = texture2D(scan, vec2(1. - uv.y, uv.x)).r;
@@ -201,7 +202,7 @@ export function drawThumb(canvas, map, colors, { covered = null, levels = null }
     const i = biomeAt(map, lon, lat);
     let c = colors[i] ?? colors[0];
     if (covered && !covered(lon, lat)) c = [46, 82, 96];
-    else if (levels) c = hasInk(levels[i] ?? levels[0], x / 10, y / 10) ? [23, 41, 47] : [245, 246, 241];
+    else if (levels) c = hasInk(levels[i] ?? levels[0], x / 10, y / 10) ? INK : BLANK;
     const shade = 0.62 + 0.38 * Math.sqrt(pz);
     img.data.set([c[0] * shade, c[1] * shade, c[2] * shade, Math.min(255, (1 - Math.sqrt(d)) * s * 255)], (y * s + x) * 4);
   }

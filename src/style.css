@@ -7,7 +7,7 @@
 :root {
   --space: #12333f; --space-2: #1c4857; --mist: #cfe0e2;
   --paper: #f5f6f1; --ink: #17292f; --soft: #55686d; --line: #d3d9d3;
-  --done: #1b7338; --part: #96bf9f; --dot: #17292f; --eva: #f08a24;
+  --done: #1b7338; --part: #96bf9f; --dot: #000; --eva: #f08a24;
   --title: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -33,11 +33,11 @@ h1 { font: 700 clamp(36px, 4.4vw, 60px)/1 var(--title); margin: 0; }
 .ramp { display: grid; font-size: 14px; color: var(--mist); grid-template-columns: repeat(3, max-content); gap: 5px 16px; }
 .step { display: flex; align-items: center; gap: 7px; }
 .ramp .step i { width: 24px; height: 18px; }
-.p0, .p1, .p2, .p3, .p4, .p5 { background: #f5f6f1 !important; }
-.p1 { background: radial-gradient(circle, var(--dot) 1.3px, #f5f6f1 1.7px) 0 0 / 8px 8px !important; }
-.p2 { background: radial-gradient(circle, var(--dot) 2.6px, #f5f6f1 3px) 0 0 / 8px 8px !important; }
-.p3 { background: repeating-linear-gradient(135deg, var(--dot) 0 2px, #f5f6f1 2px 6px) !important; }
-.p4 { background: repeating-linear-gradient(135deg, var(--dot) 0 2px, #0000 2px 6px), repeating-linear-gradient(45deg, var(--dot) 0 2px, #f5f6f1 2px 6px) !important; }
+.p0, .p1, .p2, .p3, .p4, .p5 { background: #fff !important; }
+.p1 { background: radial-gradient(circle, var(--dot) 1.3px, #fff 1.7px) 0 0 / 8px 8px !important; }
+.p2 { background: radial-gradient(circle, var(--dot) .9px, #fff 1.3px) 0 0 / 4px 4px !important; }
+.p3 { background: repeating-linear-gradient(135deg, var(--dot) 0 2px, #fff 2px 6px) !important; }
+.p4 { background: repeating-linear-gradient(135deg, var(--dot) 0 2px, #0000 2px 6px), repeating-linear-gradient(45deg, var(--dot) 0 2px, #fff 2px 6px) !important; }
 .p5 { background: var(--dot) !important; }
 .ramp .p5 { outline: 1px solid var(--mist); }
 .sample { display: flex; border: 1px solid #0006; }

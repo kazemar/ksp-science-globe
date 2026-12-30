@@ -1,17 +1,17 @@
 // Page de carte exportée en PDF : A4 paysage à 300 points par pouce. Tous les textes arrivent déjà traduits.
 import { biomeAt } from './globe.js';
-import { hasInk } from './palettes.js';
+import { BLANK, INK as DOT, hasInk } from './palettes.js';
 import { gridLines } from './projections.js';
 import { deflate } from './xlsx.js';
 
 const MM = 300 / 25.4, WIDTH = Math.round(297 * MM), HEIGHT = Math.round(210 * MM);
 const INK = '#17292f', SOFT = '#55686d', UNKNOWN = [214, 219, 219];
-const PAPER = [245, 246, 241], DARK = [23, 41, 47];
+const DARK = [23, 41, 47];
 const MAP = { top: 35, height: 104 };
 const TITLE = "'Barlow Semi Condensed', 'Arial Narrow', sans-serif", BODY = "'Barlow', system-ui, sans-serif";
 
 /** Couleur d'un pixel, motifs compris. */
-const paint = (color, level, x, y) => (level == null ? color : hasInk(level, x / 26, y / 26) ? DARK : PAPER);
+const paint = (color, level, x, y) => (level == null ? color : hasInk(level, x / 26, y / 26) ? DOT : BLANK);
 
 function drawMap(ctx, { map, colors, levels, covered, projection }) {
   const h = Math.round(MAP.height * MM), w = Math.round(h * projection.aspect), left = Math.round((WIDTH - w) / 2), top = Math.round(MAP.top * MM);

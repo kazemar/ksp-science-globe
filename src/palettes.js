@@ -1,13 +1,15 @@
 // Jeux de couleurs de la vue « Avancement ». Clair = rien de fait, foncé = terminé.
 // `stops` : couleurs de la première à la dernière tranche ; les tranches intermédiaires en sont déduites.
 // Noms affichés : palette.<id> dans src/locales/.
+/** Fond et encre des motifs. */
+export const BLANK = [255, 255, 255], INK = [0, 0, 0];
 export const PALETTES = [
   { id: 'gray', stops: [[244, 244, 242], [85, 85, 85]] },
   { id: 'red', stops: [[252, 232, 225], [176, 36, 28]], outline: 0x1fa3c8 },
   { id: 'green', stops: [[232, 244, 228], [27, 115, 56]] },
   // Du jaune au bleu, avec une luminosité toujours décroissante : lisible en protanopie, deutéranopie et tritanopie.
   { id: 'colorblind', stops: [[255, 241, 168], [150, 170, 184], [27, 88, 165]] },
-  { id: 'patterns', stops: [[245, 246, 241], [23, 41, 47]], patterns: true },
+  { id: 'patterns', stops: [BLANK, INK], patterns: true },
 ];
 export const paletteById = (id, custom = []) => [...PALETTES, ...custom].find((p) => p.id === id) ?? PALETTES.find((p) => p.id === 'green');
 
@@ -22,7 +24,7 @@ export function shade(palette, ratio) {
 export const CLASSES = [[0], [1, 24], [25, 49], [50, 74], [75, 99], [100]]; // en %
 export const classColor = (palette, level) => shade(palette, level / (CLASSES.length - 1));
 /** Tranche de 0 à 5. La première veut dire « rien de fait », la dernière « tout est fait ».
- *  Motifs : vide, points, gros points, rayures, quadrillage, plein. */
+ *  Motifs : blanc, points légers, points plus denses, rayures ///, croisillons, noir. */
 export function classOf(ratio) {
   if (ratio <= 0) return 0;
   return ratio >= 1 ? 5 : 1 + Math.min(3, Math.floor(ratio * 4));
@@ -59,7 +61,7 @@ export function hasInk(level, x, y) {
   const fx = x - Math.floor(x) - 0.5, fy = y - Math.floor(y) - 0.5;
   const diagonal = (v) => Math.abs(v - Math.floor(v) - 0.5) < 0.19;
   if (level === 1) return Math.hypot(fx, fy) < 0.17;
-  if (level === 2) return Math.hypot(fx, fy) < 0.34;
+  if (level === 2) return Math.hypot(Math.abs(fx) - 0.25, Math.abs(fy) - 0.25) < 0.135; // quatre points au lieu d'un
   if (level === 3) return diagonal(x + y);
   if (level === 4) return diagonal(x + y) || diagonal(x - y);
   return level === 5;
