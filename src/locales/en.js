@@ -96,7 +96,7 @@ export default {
   aboard: 'aboard {vessels}',
   vessel: 'unnamed vessel',
   experiment: 'Experiment',
-  layerTitle: 'Layer shown on the map',
+  layerTitle: 'Display by altitude (Progress view)',
   layerAll: 'All',
   keySaved: 'In the save',
   keyManual: 'Checked by hand',

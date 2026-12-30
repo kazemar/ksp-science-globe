@@ -94,7 +94,7 @@ export default {
   aboard: 'an Bord von {vessels}',
   vessel: 'unbenanntes Schiff',
   experiment: 'Experiment',
-  layerTitle: 'Auf der Karte gezeigte Ebene',
+  layerTitle: 'Anzeige nach Höhe (Ansicht „Fortschritt“)',
   layerAll: 'Alles',
   keySaved: 'Im Spielstand',
   keyManual: 'Von Hand abgehakt',

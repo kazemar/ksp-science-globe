@@ -419,12 +419,11 @@ function cell(s) {
   return button;
 }
 
-/** Bouton radio d'une couche d'altitude, `id` null pour tout. Le choix ramène à la vue Avancement, la seule concernée. */
+/** Bouton radio d'une couche d'altitude, `id` null pour tout. Grisé hors de la vue Avancement, la seule concernée. */
 function layerRadio(id, text) {
-  const radio = el('input', { type: 'radio', name: 'altitude', value: id ?? '', checked: situation === id });
+  const radio = el('input', { type: 'radio', name: 'altitude', value: id ?? '', checked: situation === id, disabled: mode !== 'progress' });
   radio.addEventListener('change', () => {
     situation = id;
-    mode = 'progress';
     render();
     document.querySelector('[name=altitude]:checked')?.focus(); // le tableau vient d'être refait
   });

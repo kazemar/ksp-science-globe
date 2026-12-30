@@ -94,7 +94,7 @@ export default {
   aboard: 'à bord de {vessels}',
   vessel: 'vaisseau sans nom',
   experiment: 'Expérience',
-  layerTitle: 'Couche affichée sur la carte',
+  layerTitle: "Affichage en fonction de l'altitude (vue Avancement)",
   layerAll: 'Tout',
   keySaved: 'Dans la sauvegarde',
   keyManual: 'Coché à la main',
