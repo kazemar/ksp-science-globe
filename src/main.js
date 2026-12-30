@@ -435,7 +435,8 @@ function choosePalette(id) {
 }
 function addPalette(text) {
   const p = parseGpl(text);
-  // Même nom : la nouvelle version remplace l'ancienne.
+  // Même fichier : la nouvelle version remplace l'ancienne et garde le nom choisi. `id` ne change jamais.
+  p.name = store.palettes.find((x) => x.id === p.id)?.name ?? p.name;
   store.palettes = [...store.palettes.filter((x) => x.id !== p.id), p];
   choosePalette(p.id);
   renderPalettes();
@@ -447,6 +448,27 @@ function removePalette(p) {
   renderPalettes();
   $('palettes').querySelector('input:checked').focus();
 }
+/** Remplace le nom par un champ : Entrée ou sortie du champ valide, Échap ou champ vide annule. */
+function renamePalette(p, row) {
+  const input = el('input', { type: 'text', value: p.name, maxLength: 40, ariaLabel: t('paletteName') });
+  let closed = false;
+  const close = (save, focus) => {
+    if (closed) return; // retirer le champ provoque une seconde sortie
+    closed = true;
+    const name = input.value.trim();
+    if (save && name) { p.name = name; persist(); }
+    renderPalettes();
+    if (focus) $(`palette-${p.id}`).closest('.palette').querySelector('button').focus();
+  };
+  input.addEventListener('keydown', (e) => {
+    if (e.isComposing) return; // saisie du chinois : Entrée valide d'abord les caractères
+    if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); close(e.key === 'Enter', true); }
+  });
+  input.addEventListener('blur', () => close(true));
+  row.querySelector('.name').replaceWith(input);
+  for (const button of row.querySelectorAll('button')) button.hidden = true;
+  input.select();
+}
 function renderPalettes() { $('palette-list').replaceChildren(...[...PALETTES, ...store.palettes].map((p) => {
   const radio = el('input', { type: 'radio', name: 'palette', id: `palette-${p.id}`, checked: p === palette() });
   const sample = el('span', { className: 'sample' }, ...CLASSES.map((_, i) => {
@@ -455,11 +477,13 @@ function renderPalettes() { $('palette-list').replaceChildren(...[...PALETTES, .
     return box;
   }));
   radio.addEventListener('change', () => choosePalette(p.id));
-  const row = el('div', { className: 'palette' }, el('label', {}, radio, sample, el('span', { textContent: p.name ?? t(`palette.${p.id}`) })));
+  const row = el('div', { className: 'palette' }, el('label', {}, radio, sample, el('span', { className: 'name', textContent: p.name ?? t(`palette.${p.id}`) })));
   if (p.name) {
     const remove = el('button', { textContent: t('paletteRemove'), ariaLabel: t('paletteRemoveName', { name: p.name }) });
     remove.addEventListener('click', () => removePalette(p));
-    row.append(remove);
+    const rename = el('button', { textContent: t('paletteRename'), ariaLabel: t('paletteRenameName', { name: p.name }) });
+    rename.addEventListener('click', () => renamePalette(p, row));
+    row.append(rename, remove);
   }
   return row;
 })); }
