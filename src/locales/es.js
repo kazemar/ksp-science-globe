@@ -131,7 +131,7 @@ export default {
   excelHelp: 'Una hoja por astro, con cada experimento por bioma y situación.',
   excelButton: 'Descargar el archivo de Excel',
   exportPdf: 'Mapa en PDF',
-  pdfHelp: 'El mapa que se muestra ahora, en una página A4 horizontal con su leyenda, la ciencia obtenida, la fecha, la partida y los mods.',
+  pdfHelp: 'El mapa que se muestra ahora, en una página A4 horizontal con su leyenda, la flecha del norte, la escala, la ciencia obtenida, la fecha, la partida y los mods.',
   pdfButton: 'Descargar el PDF',
   pdfProjection: 'Proyección',
   working: 'preparando el archivo…',
@@ -156,6 +156,8 @@ export default {
   others: 'Otros',
   'projection.rectangular': 'Rectangular',
   'projection.kavrayskiy': 'Kavrayskiy VII',
+  atEquator: 'en el ecuador',
+  atPole: 'en el polo',
   'projection.polar': 'Polar',
 
   share: 'Compartir',

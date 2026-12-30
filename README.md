@@ -60,7 +60,7 @@ Sur [ColorBrewer](https://colorbrewer2.org/#type=sequential&scheme=BuGn&n=6), ch
 Le bouton « Export » propose deux fichiers, créés dans le navigateur et dans la langue de l'interface :
 
 - **Liste Excel** : une feuille par astre, avec chaque expérience par biome et par situation. Les totaux se recalculent si l'on ajoute des `✓` dans Excel.
-- **Carte PDF** : la carte affichée (astre, vue et couche SCANsat) sur une page A4 paysage, dans la projection choisie. Les projections sont celles de SCANsat : rectangulaire, Kavrayskiy VII et polaire. La page est une image à 300 points par pouce : son texte ne peut pas être sélectionné.
+- **Carte PDF** : la carte affichée (astre, vue et couche SCANsat) sur une page A4 paysage, dans la projection choisie. Les projections sont celles de SCANsat : rectangulaire, Kavrayskiy VII et polaire. La page porte la flèche du nord et une échelle, juste à l'équateur (est-ouest), ou au pôle pour la projection polaire : aucune de ces projections ne garde les distances partout. La page est une image à 300 points par pouce : son texte ne peut pas être sélectionné.
 
 ## Partage et configuration
 

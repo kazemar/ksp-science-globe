@@ -1,7 +1,7 @@
 // Page de carte exportée en PDF : A4 paysage à 300 points par pouce. Tous les textes arrivent déjà traduits.
 import { biomeAt } from './globe.js';
 import { BLANK, INK as DOT, hasInk } from './palettes.js';
-import { gridLines } from './projections.js';
+import { gridLines, polarNorths, scaleBar } from './projections.js';
 import { placeLabels } from './sites.js';
 import { deflate } from './xlsx.js';
 
@@ -63,7 +63,7 @@ function drawMap(ctx, { map, colors, levels, covered, projection, sites }) {
   return { left: left / MM, right: (left + w) / MM };
 }
 
-/** data : { name, view, save, date, version, mods, noMods, modsLabel, lines, projection, sites: [{ label, at }], map, colors, levels, covered,
+/** data : { name, radius (km), num, scaleNotes: { equator, pole }, view, save, date, version, mods, noMods, modsLabel, lines, projection, sites: [{ label, at }], map, colors, levels, covered,
  *  ramp: [{ label, color, level }], biomeTitle, biomes: [{ label, color, level, value }], expTitle, exps: [{ label, value }], others } */
 export async function drawMapSheet(data) {
   await Promise.all(["400 12px Barlow", "600 12px Barlow", "700 12px 'Barlow Semi Condensed'"].map((f) => document.fonts.load(f)));
@@ -117,6 +117,35 @@ export async function drawMapSheet(data) {
     text('S', frame.left + 4, MAP.top + 6, { size: 7, weight: 700, family: TITLE });
     text('N', frame.right - 4, MAP.top + 6, { size: 7, weight: 700, family: TITLE, align: 'right' });
   }
+  // Flèche du nord : moitié pleine, moitié vide, le N au-delà de la pointe.
+  const north = (x, y, angle) => {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    Object.assign(ctx, { strokeStyle: INK, lineWidth: 0.25, lineJoin: 'round' });
+    for (const [side, fill] of [[-1, INK], [1, '#fff']]) {
+      ctx.beginPath();
+      for (const [px, py] of [[0, -4.5], [side * 2.4, 4.5], [0, 2.7]]) ctx.lineTo(px, py);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+    text('N', x + Math.sin(angle) * 6.8, y - Math.cos(angle) * 6.8 + 1.3, { size: 3.8, weight: 700, family: TITLE, align: 'center' });
+  };
+  const corners = polarNorths(data.projection);
+  if (!corners.length) north((frame.right + 287) / 2, MAP.top + 13, 0);
+  for (const { x, y, angle } of corners) north(frame.left + ((x + 1) / 2) * (frame.right - frame.left), MAP.top + ((1 - y) / 2) * MAP.height, angle);
+
+  // Échelle : deux moitiés, noire et blanche.
+  const bar = scaleBar(data.projection, data.radius, frame.right - frame.left, 38), half = bar.length / 2;
+  Object.assign(ctx, { fillStyle: INK, strokeStyle: INK, lineWidth: 0.2 });
+  ctx.fillRect(12, 142.4, half, 1.2);
+  ctx.strokeRect(12, 142.4, bar.length, 1.2);
+  [0, bar.km / 2, bar.km].forEach((km, i) => text(data.num(km), 12 + half * i, 146.7, { size: 2.7, align: 'center' }));
+  text(`km ${data.scaleNotes[bar.at]}`, 12 + bar.length + width(data.num(bar.km)) / 2 + 1, 146.7, { size: 2.7 });
+
   ctx.font = `400 3.4px ${BODY}`;
   const total = data.ramp.reduce((n, r) => n + 5.5 + width(r.label) + 6, -6);
   let x = (297 - total) / 2;

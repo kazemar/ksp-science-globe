@@ -131,7 +131,7 @@ export default {
   excelHelp: '每个天体一张工作表，按生态区和情境列出所有实验。',
   excelButton: '下载 Excel 文件',
   exportPdf: 'PDF 地图',
-  pdfHelp: '将当前显示的地图导出为 A4 横向页面，包含图例、已获得的科学点、日期、存档名和模组。',
+  pdfHelp: '将当前显示的地图导出为 A4 横向页面，包含图例、指北针、比例尺、已获得的科学点、日期、存档名和模组。',
   pdfButton: '下载 PDF',
   pdfProjection: '投影',
   working: '正在准备文件……',
@@ -156,6 +156,8 @@ export default {
   others: '其他',
   'projection.rectangular': '矩形',
   'projection.kavrayskiy': 'Kavrayskiy VII',
+  atEquator: '（赤道处）',
+  atPole: '（极点处）',
   'projection.polar': '极地',
 
   share: '分享',

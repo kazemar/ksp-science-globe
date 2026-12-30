@@ -680,7 +680,7 @@ async function mapPage(b, view, bit, projection) {
   const rows = [...exps.values()].map((list) => ({ label: experimentName(list[0].exp), value: points(list), list }));
   const percent = pct(coverageOf(store.save, b.name)?.percent[bit] ?? 0);
   return drawMapSheet({
-    name: b.display, save: gameName(), date: t('exportedOn', { date: longDate(Date.now()) }), version: gameVersion(),
+    name: b.display, radius: b.radius / 1000, num, scaleNotes: { equator: t('atEquator'), pole: t('atPole') }, save: gameName(), date: t('exportedOn', { date: longDate(Date.now()) }), version: gameVersion(),
     view: `${viewName(view, bit)} · ${t(`projection.${projection.id}`)}`,
     mods: modsUsed(), modsLabel: t('modsLabel'), noMods: t('noMods'), sep: t('sep'),
     lines: [t('bodySum', tallyParams(sum)), t('gathered', { sci: num(science.sci), cap: num(science.cap) })],

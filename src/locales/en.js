@@ -133,7 +133,7 @@ export default {
   excelHelp: 'One sheet per celestial body, with every experiment by biome and situation.',
   excelButton: 'Download the Excel file',
   exportPdf: 'PDF map',
-  pdfHelp: 'The map currently displayed, on an A4 landscape page with its legend, the science gathered, the date, the save and the mods.',
+  pdfHelp: 'The map currently displayed, on an A4 landscape page with its legend, north arrow, scale, the science gathered, the date, the save and the mods.',
   pdfButton: 'Download the PDF',
   pdfProjection: 'Projection',
   working: 'preparing the file…',
@@ -158,6 +158,8 @@ export default {
   others: 'Others',
   'projection.rectangular': 'Rectangular',
   'projection.kavrayskiy': 'Kavrayskiy VII',
+  atEquator: 'at the equator',
+  atPole: 'at the pole',
   'projection.polar': 'Polar',
 
   share: 'Share',

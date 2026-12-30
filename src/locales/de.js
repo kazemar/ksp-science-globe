@@ -131,7 +131,7 @@ export default {
   excelHelp: 'Ein Blatt pro Himmelskörper mit allen Experimenten nach Biom und Situation.',
   excelButton: 'Excel-Datei herunterladen',
   exportPdf: 'PDF-Karte',
-  pdfHelp: 'Die gerade angezeigte Karte auf einer A4-Seite im Querformat, mit Legende, gesammelter Wissenschaft, Datum, Spielstand und Mods.',
+  pdfHelp: 'Die gerade angezeigte Karte auf einer A4-Seite im Querformat, mit Legende, Nordpfeil, Maßstab, gesammelter Wissenschaft, Datum, Spielstand und Mods.',
   pdfButton: 'PDF herunterladen',
   pdfProjection: 'Projektion',
   working: 'Datei wird vorbereitet…',
@@ -156,6 +156,8 @@ export default {
   others: 'Weitere',
   'projection.rectangular': 'Rechteckig',
   'projection.kavrayskiy': 'Kavrayskiy VII',
+  atEquator: 'am Äquator',
+  atPole: 'am Pol',
   'projection.polar': 'Polar',
 
   share: 'Teilen',

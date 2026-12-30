@@ -131,7 +131,7 @@ export default {
   excelHelp: 'Une feuille par astre, avec chaque expérience par biome et par situation.',
   excelButton: 'Télécharger le fichier Excel',
   exportPdf: 'Carte PDF',
-  pdfHelp: 'La carte affichée en ce moment, sur une page A4 paysage avec sa légende, la science récupérée, la date, la partie et les mods.',
+  pdfHelp: "La carte affichée en ce moment, sur une page A4 paysage avec sa légende, la flèche du nord, l'échelle, la science récupérée, la date, la partie et les mods.",
   pdfButton: 'Télécharger le PDF',
   pdfProjection: 'Projection',
   working: 'préparation du fichier…',
@@ -156,6 +156,8 @@ export default {
   others: 'Autres',
   'projection.rectangular': 'Rectangulaire',
   'projection.kavrayskiy': 'Kavrayskiy VII',
+  atEquator: "à l'équateur",
+  atPole: 'au pôle',
   'projection.polar': 'Polaire',
 
   share: 'Partager',

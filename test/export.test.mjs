@@ -5,7 +5,7 @@ import { inflateRawSync } from 'node:zlib';
 import { bodySheet } from '../src/checklist.js';
 import { buildState, gathered } from '../src/model.js';
 import { makePdf } from '../src/pdf.js';
-import { PROJECTIONS, gridLines } from '../src/projections.js';
+import { PROJECTIONS, gridLines, polarNorths, scaleBar } from '../src/projections.js';
 import { parseSave } from '../src/sfs.js';
 import { column, crc32, makeXlsx, ref } from '../src/xlsx.js';
 
@@ -31,6 +31,27 @@ test('projections : orientation de SCANsat', () => {
   assert.ok(sx < 0 && sy > 0 && nx > 0 && ny < 0); // sud à gauche, longitude 0 en haut ; nord à droite, longitude 0 en bas
   assert.ok(projection('polar').forward(90, 30)[0] > nx); // est à droite
   near([projection('kavrayskiy').forward(180, 90)[0]], [0.5], 'pôle moitié moins large');
+});
+
+test("échelle : conforme à la projection là où elle est annoncée, longueur ronde", () => {
+  for (const p of PROJECTIONS) for (const { name, radius } of bodies) {
+    const width = 200, r = radius / 1000, { km, length, at } = scaleBar(p, r, width, 38), degrees = 0.01;
+    assert.ok(length <= 38 && length > 15 && /^[125]0*$/.test(String(km)), `${name} : ${km} km, ${length}`);
+    const [a, b] = at === 'pole' ? [p.forward(0, 90 - degrees), p.forward(0, 90)] : [p.forward(0, 0), p.forward(degrees, 0)];
+    const measured = Math.hypot(((b[0] - a[0]) / 2) * width, ((b[1] - a[1]) / 2) * (width / p.aspect)), real = (degrees * Math.PI * r) / 180;
+    assert.ok(Math.abs(measured / real / (length / km) - 1) < 1e-4, `${p.id} ${name}`);
+  }
+});
+
+test('flèches du nord de la vue polaire : vers le pôle Nord, hors des disques', () => {
+  const p = projection('polar');
+  assert.equal(polarNorths(projection('rectangular')).length, 0);
+  polarNorths(p).forEach(({ x, y, angle }, i) => {
+    assert.equal(p.inverse(x, y), null);
+    // Même direction que le méridien voisin, parcouru vers le nord.
+    const south = i === 0, lon = south ? -135 : 45, [a, b] = south ? [-20, -10] : [10, 20], from = p.forward(lon, a), to = p.forward(lon, b);
+    near([Math.atan2((to[0] - from[0]) * p.aspect, to[1] - from[1])], [angle], 'nord');
+  });
 });
 
 /** Fichiers d'un zip, somme de contrôle vérifiée. */

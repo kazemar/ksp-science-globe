@@ -40,3 +40,21 @@ export function gridLines(projection) {
   }
   return lines;
 }
+
+/** Barre d'échelle la plus longue qui tienne dans `max`, en 1, 2 ou 5 x 10^n km : { km, length, at }.
+ *  Aucune projection ne garde les distances partout : la barre est juste à l'équateur (est-ouest), ou au pôle en vue polaire.
+ *  `radius` en km ; `width` (cadre), `max` et `length` dans la même unité. */
+export function scaleBar(projection, radius, width, max) {
+  const polar = projection.id === 'polar', perUnit = ((polar ? 4.4 : 2 * Math.PI) * radius) / width; // cadre polaire : 4,4 rayons
+  const room = perUnit * max, power = 10 ** Math.floor(Math.log10(room));
+  const km = [5, 2, 1].find((n) => n * power <= room) * power;
+  return { km, length: km / perUnit, at: polar ? 'pole' : 'equator' };
+}
+/** Flèches du nord : { x, y, angle }, position dans le cadre et angle en radians depuis le haut de la page, sens horaire.
+ *  En vue polaire, le nord change avec la longitude : une flèche par disque, dans un coin, juste pour le méridien voisin.
+ *  Sinon le nord est en haut : liste vide, la page place sa flèche en marge. */
+export function polarNorths(projection) {
+  if (projection.id !== 'polar') return [];
+  const d = 1.22 * Math.SQRT1_2;
+  return [{ x: (-DISC - d) / 2.2, y: -d, angle: (-3 * Math.PI) / 4 }, { x: (DISC + d) / 2.2, y: -d, angle: -Math.PI / 4 }];
+}
