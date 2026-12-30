@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Puis cliquer sur la prise rouge et choisir `Kerbal Space Program/saves/<partie>/persistent.sfs`. Une fois la partie chargée, la prise se branche et passe au vert ; la date de la dernière version de la sauvegarde s'affiche dessous (« Échantillon » avec les données d'exemple).
+Puis cliquer sur la prise rouge et choisir `Kerbal Space Program/saves/<partie>/persistent.sfs`. Une fois la partie chargée, la prise se branche et passe au vert ; la date de la dernière version de la sauvegarde s'affiche dessous (« Échantillon » avec les données d'exemple). Un clic sur la prise verte ouvre les options, qui indiquent le fichier chargé et permettent d'en ouvrir un autre.
 
 ## Trois façons de suivre une partie
 
@@ -59,7 +59,7 @@ Quand la carte est colorée par biome, une légende repliable donne le nom de ch
 
 ## Vue SCANsat
 
-Son menu regroupe les couches de SCANsat : altimétrie, visuel, biomes, ressources et anomalies. Pour les deux dernières, seule la couverture est montrée. L'altimétrie et le visuel fonctionnent sur le globe et dans l'export PDF. En altimétrie, la bulle donne l'altitude sous le pointeur.
+Son menu regroupe les couches de SCANsat : altimétrie, visuel, biomes, ressources et anomalies. Pour les deux dernières, seule la couverture est montrée. La teneur en minerai n'est pas affichée : la sauvegarde ne la contient pas, le jeu la calcule. L'altimétrie et le visuel fonctionnent sur le globe et dans l'export PDF. En altimétrie, la bulle donne l'altitude sous le pointeur.
 Les altitudes sont approchées : 256 niveaux par astre, soit un pas de 20 à 120 m. L'échelle est calée sur le plus haut sommet connu de chaque astre ; pour Minmus et Laythe, dont la carte est écrêtée, elle est estimée, et les sommets portent « 5 000 m et plus ».
 Kerbol et Jool n'ont pas de sol, donc pas de carte. Les gisements ne sont pas dessinés : ils changent d'une partie à l'autre.
 

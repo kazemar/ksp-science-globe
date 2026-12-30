@@ -9,7 +9,7 @@ import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
 import { drawRings, placeRings, ringAt } from './rings.js';
-import { BIOME_BIT, altitudeAt, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
+import { BIOME_BIT, ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
 import { parseAny } from './sfs.js';
@@ -94,6 +94,7 @@ const ofBiome = (name, b) => state.subjects.get(name).filter((s) => s.biome === 
 const ofKsc = (b) => state.subjects.get('Kerbin').filter((s) => s.ksc && s.biome === b);
 
 function colorsFor(b, m = mode) {
+  if (b.biomes.length && picture(m, b) === 'ore') return b.biomes.map(() => ORE_COLOR);
   if (m !== 'progress') return b.biomes.length ? b.biomes.map((x) => x.color) : [PLAIN[b.name]];
   return ratios(b).map((r) => classColor(palette(), shown(classOf(r))));
 }
@@ -115,6 +116,8 @@ const swatchStep = (label, color) => {
   return el('span', { className: 'step' }, box, label);
 };
 const heightLegend = (relief) => heightSteps(relief.scale, relief.ocean).map((s) => ({ label: s.sea ? t('sea') : t(s.more ? 'metersMore' : 'meters', { n: num(s.meters) }), color: s.color }));
+const VEIL = [33, 74, 89]; // teinte des zones non scannées dans le shader de globe.js
+const oreLegend = () => [{ label: t('ore'), color: ORE_COLOR }];
 /** Légende, barres et cases suivent le jeu de couleurs choisi. L'inversion ne touche que le globe, les vignettes et la
  *  légende : cases cochées et barres gardent la teinte foncée, sinon la coche blanche disparaît. */
 function applyPalette() {
@@ -125,8 +128,10 @@ function applyPalette() {
 }
 function renderRamp() {
   const p = palette(), css = (c) => `rgb(${c})`, relief = picture() === 'height' && surfaceOf(current, 'height');
-  $('ramp').hidden = mode !== 'progress' && !relief;
-  $('ramp').replaceChildren(...(relief ? heightLegend(relief).map((s) => swatchStep(s.label, s.color)) : rampSteps().map(({ label: text, index: i }) => {
+  const swatches = relief ? heightLegend(relief) : picture() === 'ore' && body().biomes.length ? [...oreLegend(), { label: t('notMapped'), color: VEIL }] : null;
+  $('ramp').hidden = mode !== 'progress' && !swatches;
+  $('ramp').classList.toggle('pair', swatches?.length === 2);
+  $('ramp').replaceChildren(...(swatches ? swatches.map((s) => swatchStep(s.label, s.color)) : rampSteps().map(({ label: text, index: i }) => {
     const box = el('i', { className: p.patterns ? `p${i}` : '' });
     if (!p.patterns) box.style.background = css(classColor(p, i));
     return el('span', { className: 'step' }, box, text);
@@ -216,7 +221,7 @@ const globe = new Globe($('globe'), {
     const site = siteNear(e), hidden = isHidden(b, hit), relief = picture() === 'height' && surfaceOf(b.name, 'height'), meters = relief && altitudeAt(relief, hit.lon, hit.lat);
     tip.replaceChildren(...(site ? [el('b', { textContent: siteName(site) })] : []), el(site ? 'span' : 'b', { textContent: (!hidden && x?.display) || b.display }), ...(site ? [el('br')] : []),
       hidden ? t('notMapped')
-        : relief ? (meters === null ? t('sea') : t('altitude', { n: num(Math.round(meters / 10) * 10) })) : t('doneOf', tallyParams(sum)), el('br'),
+        : relief ? (meters === null ? t('sea') : t('altitude', { n: num(Math.round(meters / 10) * 10) })) : picture() === 'ore' && x ? t('oreHere') : t('doneOf', tallyParams(sum)), el('br'),
       join([t(hit.lat < 0 ? 'latSouth' : 'latNorth', { n: Math.abs(hit.lat) }), t(hit.lon < 0 ? 'lonWest' : 'lonEast', { n: Math.abs(hit.lon) })]));
     const r = $('globe').getBoundingClientRect();
     const stage = document.querySelector('.stage').getBoundingClientRect();
@@ -446,7 +451,7 @@ function renderCoverage(b, cover) {
   const percent = cover ? coveragePercent(cover.cells, bits) : 0;
   const bare = isBare(b), text = bare ? `${t('nothingMapped', { body: b.display })} ${t('visualShown')}` : !known ? t('mapsVeiled') : percent ? t('surfaceMapped', { percent: pct(percent) }) : t('nothingMapped', { body: b.display });
   // Ressources et anomalies : rien à dévoiler. Visuel non scanné : déjà montré en entier.
-  $('veil-hint').replaceChildren(text, ...(veiled && !maskOf(bits, true) && !(bare && mode === 'scan' && pictureOf(layer) === 'visual') ? [el('br'), t('mapsHint', { box: t(mode === 'scan' ? 'scansat' : 'biomes') })] : []));
+  $('veil-hint').replaceChildren(text, ...(picture() === 'ore' && percent ? [el('br'), t('oreNote')] : []), ...(veiled && !maskOf(bits, true) && !(bare && mode === 'scan' && pictureOf(layer) === 'visual') ? [el('br'), t('mapsHint', { box: t(mode === 'scan' ? 'scansat' : 'biomes') })] : []));
 }
 function render() {
   const b = body();
@@ -649,6 +654,11 @@ function showStatus() {
   const loaded = !!store.save && !store.example && !readOnly();
   $('open').classList.toggle('on', loaded);
   $('open').title = $('open').ariaLabel = t(loaded ? 'openLoaded' : 'open');
+  $('loaded-file').hidden = $('open-other').hidden = !loaded;
+  if (loaded) {
+    const { file, title, modified } = store.save;
+    $('loaded-file').replaceChildren(`${t('loadedFile')} `, el('strong', { textContent: file || 'persistent.sfs' }), el('br'), [title, stamp(modified)].filter(Boolean).join(' · '));
+  }
   $('save-date').textContent = store.example ? t('sampleData') : stamp(store.save?.modified);
   const drawn = loaded || store.example;
   $('kerbal-map').hidden = !drawn;
@@ -658,7 +668,7 @@ function showSource(note = null) {
   const count = store.save?.subjects.size;
   info(note ?? (() => (store.example ? t('exampleInfo') : store.save ? t('inSave', { count, readings: t('readings', { n: count }) }) : t('noSaveInfo'))));
 }
-function accept(text, { example = false, note = null, modified = 0 } = {}) {
+function accept(text, { example = false, note = null, modified = 0, file = '' } = {}) {
   const result = parseAny(text);
   if (readOnly()) leaveGuest(false); // ouvrir sa propre partie quitte la partie partagée
   if (result.experiments?.length) {
@@ -676,7 +686,7 @@ function accept(text, { example = false, note = null, modified = 0 } = {}) {
     }
   }
   if (result.kind === 'state') {
-    store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, version: result.version, installed: result.installed, modified };
+    store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, version: result.version, installed: result.installed, modified, file };
     store.example = example;
   }
   persist();
@@ -688,24 +698,31 @@ function accept(text, { example = false, note = null, modified = 0 } = {}) {
 const fail = (e) => info(() => (e.key ? t(e.key, e.params) : e.message || String(e)), true);
 
 const follow = (handle) => sources.watch(handle,
-  (text, file) => !readOnly() && accept(text, { modified: file.lastModified, note: () => t('live', { time: time(file.lastModified) }) }),
+  (text, file) => !readOnly() && accept(text, { modified: file.lastModified, file: file.name, note: () => t('live', { time: time(file.lastModified) }) }),
   (e) => { if (e.name !== 'NotReadableError') { sources.stopWatching(); fail(e); } });
 
 async function readFiles(files) {
   try {
     // Les traductions en dernier : elles ne servent qu'aux expériences déjà connues.
-    const texts = await Promise.all(files.map(async (f) => ({ text: await f.text(), modified: f.lastModified })));
+    const texts = await Promise.all(files.map(async (f) => ({ text: await f.text(), modified: f.lastModified, file: f.name })));
     texts.sort(({ text: a }, { text: b }) => /^\s*Localization/m.test(a.slice(0, 500)) - /^\s*Localization/m.test(b.slice(0, 500)));
-    for (const { text, modified } of texts) {
+    for (const { text, modified, file } of texts) {
       if (isConfig(text)) { openConfig(text); continue; }
       if (isGpl(text)) { addPalette(text); continue; }
       // Ajouter des définitions n'interrompt pas le suivi de la sauvegarde.
-      if (accept(text, { modified }) === 'state') { sources.stopWatching(); sources.forgetHandle(); }
+      if (accept(text, { modified, file }) === 'state') { sources.stopWatching(); sources.forgetHandle(); }
     }
   } catch (e) { fail(e); }
 }
 
-$('open').addEventListener('click', async () => {
+/** Prise verte : montre la source chargée ; prise rouge : ouvre une sauvegarde. */
+$('open').addEventListener('click', () => {
+  if (!$('open').classList.contains('on')) return pickSave();
+  showPanel('more', true);
+  $('source-block').scrollIntoView({ block: 'nearest' });
+});
+$('open-other').addEventListener('click', () => pickSave());
+async function pickSave() {
   if (!sources.canWatch) return $('file').click();
   try {
     const handle = await sources.pickHandle();
@@ -716,7 +733,7 @@ $('open').addEventListener('click', async () => {
     if (e.name !== 'AbortError') fail(e);
     else if (!store.save || store.example) info(() => t('blocked'));
   }
-});
+}
 for (const id of ['file', 'palette-file', 'config-file']) $(id).addEventListener('change', (e) => { readFiles([...e.target.files]); e.target.value = ''; });
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('drop'); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
@@ -733,13 +750,14 @@ for (const button of document.querySelectorAll('[data-dialog]')) {
 }
 
 const PANELS = { more: 'options', export: 'exports', share: 'sharing' };
-for (const id of Object.keys(PANELS)) $(id).addEventListener('click', () => {
-  // Un seul panneau ouvert à la fois.
+/** Un seul panneau ouvert à la fois. */
+function showPanel(id, open) {
   for (const [button, panel] of Object.entries(PANELS)) {
-    $(panel).hidden = button !== id || !$(panel).hidden;
+    $(panel).hidden = button !== id || !open;
     $(button).setAttribute('aria-expanded', String(!$(panel).hidden));
   }
-});
+}
+for (const [id, panel] of Object.entries(PANELS)) $(id).addEventListener('click', () => showPanel(id, $(panel).hidden));
 $('add-defs').addEventListener('click', () => $('file').click());
 $('add-palette').addEventListener('click', () => $('palette-file').click());
 const loadExample = async (name = 'example') => accept(await (await fetch(`data/${name}.txt`)).text(), { example: true });
@@ -879,12 +897,13 @@ async function mapPage(b, view, projection) {
   if (b.biomes.length && !maps[b.name]) await loadMap(b.name);
   const all = inLayer(state.subjects.get(b.name), view), sum = tally(all), science = gathered(all), p = palette(), covered = isBare(b, view) ? null : visible(b, view);
   const colors = colorsFor(b, view), levels = levelsFor(b, view), image = await loadSurface(b, picture(view, b));
+  const ore = b.biomes.length && picture(view, b) === 'ore', plain = image || ore; // sans pastilles de biomes
   const surface = image && ((lon, lat) => { const at = pixelAt(image, lon, lat) * 4; return image.data.subarray(at, at + 3); });
   const count = (list) => { const x = tally(list); return `${num(x.done)} / ${num(x.total)}`; };
   const points = (list) => { const g = gathered(list); return `${num(g.sci)} / ${num(g.cap)}`; };
   const exps = new Map();
   for (const s of all) exps.set(s.exp.id, [...(exps.get(s.exp.id) ?? []), s]);
-  const biomes = b.biomes.flatMap((x, i) => (x.unreachable ? [] : [{ label: x.display, color: image ? null : colors[i], level: levels?.[i], value: count(inLayer(ofBiome(b.name, x.name), view)) }]));
+  const biomes = b.biomes.flatMap((x, i) => (x.unreachable ? [] : [{ label: x.display, color: plain ? null : colors[i], level: levels?.[i], value: count(inLayer(ofBiome(b.name, x.name), view)) }]));
   if (all.some((s) => s.ksc)) biomes.push({ label: t('spaceCenter'), value: count(all.filter((s) => s.ksc)) });
   biomes.push({ label: t(b.biomes.length ? 'wholeShort' : 'possible'), value: count(all.filter((s) => !s.biome)) });
   const rows = [...exps.values()].map((list) => ({ label: experimentName(list[0].exp), value: points(list), list }));
@@ -896,8 +915,8 @@ async function mapPage(b, view, projection) {
     lines: [t('bodySum', tallyParams(sum)), t('gathered', { sci: num(science.sci), cap: num(science.cap) })],
     projection, sites: shownSites().map((s) => ({ label: siteName(s), at: projection.forward(s.lon, s.lat) })), map: maps[b.name], colors, levels, covered, surface,
     ramp: view === 'progress' ? rampSteps().map(({ label: text, index }) => ({ label: text, color: classColor(p, index), level: p.patterns ? index : null }))
-      : [...(image?.scale ? heightLegend(image) : []), ...(covered ? [{ label: `${t('notMapped')} (${unmapped})`, color: [214, 219, 219] }] : [])],
-    biomeTitle: t('progressByBiome'), biomes, swatches: b.biomes.length > 0 && !image,
+      : [...(image?.scale ? heightLegend(image) : ore ? oreLegend() : []), ...(covered ? [{ label: `${t('notMapped')} (${unmapped})`, color: [214, 219, 219] }] : [])],
+    biomeTitle: t('progressByBiome'), biomes, swatches: b.biomes.length > 0 && !plain,
     expTitle: t('scienceByExp'), exps: rows, rest: (left) => ({ label: t('others'), value: points(left.flatMap((r) => r.list)) }),
   });
 }
@@ -1024,7 +1043,7 @@ function startServer() {
   if (followSaves) return followSaves();
   let known = [];
   const load = async (save) => {
-    try { const text = await sources.serverSave(save.name); if (!readOnly()) accept(text, { modified: save.modified, note: () => t('live', { time: time(save.modified) }) }); } catch (e) { fail(e); }
+    try { const text = await sources.serverSave(save.name); if (!readOnly()) accept(text, { modified: save.modified, file: `${save.name}/persistent.sfs`, note: () => t('live', { time: time(save.modified) }) }); } catch (e) { fail(e); }
   };
   followSaves = (saves = known) => {
     known = saves;

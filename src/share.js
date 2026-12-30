@@ -25,7 +25,7 @@ const cleanPalettes = (palettes) => list(palettes).map((p) => ({
 })).filter((p) => p.stops.length >= 3);
 const cleanView = (v) => ({ mode: text(v?.mode), layer: number(v?.layer), situation: text(v?.situation, 20), body: text(v?.body), projection: text(v?.projection) });
 const cleanSave = (s) => (s && typeof s === 'object' ? {
-  title: text(s.title), version: text(s.version, 20), modified: number(s.modified),
+  title: text(s.title), version: text(s.version, 20), modified: number(s.modified), file: text(s.file),
   subjects: new Map(list(s.subjects).filter((e) => typeof e?.[0] === 'string').map(([id, x]) => [id, { sci: number(x?.sci), cap: number(x?.cap), mult: number(x?.mult) }])),
   aboard: new Map(list(s.aboard).filter((e) => typeof e?.[0] === 'string').map(([id, v]) => [id, list(v).map((x) => text(x))])),
   coverage: new Map(list(s.coverage).filter((e) => typeof e?.[0] === 'string' && typeof e[1] === 'string')),

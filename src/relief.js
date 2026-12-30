@@ -3,10 +3,13 @@
 
 /** Couche SCANsat des biomes, qui dévoile aussi la vue Biomes. */
 export const BIOME_BIT = 8;
-/** Couches sans carte à dévoiler (ressources, anomalies) : seule leur couverture est montrée, sur fond de biomes. */
-const COVERAGE_ONLY = 128 | 256 | 16;
+const ORE = 128 | 256;
+/** Couches sans carte à dévoiler (ressources, anomalies) : seule leur couverture est montrée. */
+const COVERAGE_ONLY = ORE | 16;
+/** Zone où le minerai est scanné, violet de SCANsat. La teneur n'est pas dans la sauvegarde : le jeu la calcule d'après `GameSeed`, et la seule formule publique (Regolith, 2015) ignore le réglage `Dispersal` de KSP 1.12. */
+export const ORE_COLOR = [138, 62, 204];
 /** Image d'une couche SCANsat, en basse comme en haute résolution. */
-export const pictureOf = (bit) => (bit & (1 | 2) ? 'height' : bit & (4 | 64) ? 'visual' : 'biomes');
+export const pictureOf = (bit) => (bit & (1 | 2) ? 'height' : bit & (4 | 64) ? 'visual' : bit & ORE ? 'ore' : 'biomes');
 /** Couche à voiler hors des zones scannées, ou 0. `revealed` : le joueur a choisi de dévoiler les biomes. */
 export const maskOf = (bit, revealed) => (!revealed || bit & COVERAGE_ONLY ? bit : 0);
 
