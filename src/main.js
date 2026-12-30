@@ -1,6 +1,6 @@
 import { Globe, drawThumb } from './globe.js';
 import { bodySheet } from './checklist.js';
-import { LANGUAGES, experimentName, kscName, language, longDate, num, pct, pointsParams, setLanguage, t, tallyParams, time } from './i18n.js';
+import { LANGUAGES, experimentName, kscName, language, longDate, num, pct, pointsParams, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
 import { KSC, RECOVERY, SITUATIONS, altitudeBand } from './experiments.js';
 import { OTHER_MODS, buildState, coverageOf, gathered, mergeDefinitions, tally } from './model.js';
 import { drawMapSheet } from './mapsheet.js';
@@ -243,13 +243,13 @@ setInset();
 // ---- Altitudes ----
 /** Altitudes de l'astre affiché, du sol vers l'espace. */
 const altitudes = () => MAP_SITUATIONS.filter((id) => state.subjects.get(current).some((s) => s.sit === id));
-/** Choisir de nouveau la même altitude revient à toutes les altitudes. */
+/** `null` : toutes les altitudes. Choisir de nouveau la même altitude y revient aussi. */
 function chooseAltitude(id) {
   situation = situation === id ? null : id;
   if (biome) biome = null, highlight();
   const focus = document.activeElement?.closest('#altitudes');
   render();
-  if (focus) $('altitudes').querySelector(`[data-sit=${id}]`)?.focus();
+  if (focus) $('altitudes').querySelector(`[data-sit=${id ?? 'all'}]`)?.focus();
 }
 /** Anneaux et boutons : vue Avancement seulement, les autres vues n'en dépendent pas. */
 function renderAltitudes() {
@@ -259,12 +259,13 @@ function renderAltitudes() {
   if (!on) return;
   const sums = altitudes().map((id) => ({ id, ...tally(all.filter((s) => s.sit === id)) }));
   drawRings($('rings'), { levels: sums.map((s) => ({ id: s.id, ratio: s.done / s.total })), atmosphere: b.atmosphere, selected: situation });
-  $('altitudes').replaceChildren(...sums.map((s) => {
-    const button = el('button', { ariaPressed: String(s.id === situation), data: { sit: s.id } },
-      el('b', { textContent: t(`sit.${s.id}`) }), el('span', { textContent: bandText(b, s.id) || t('onGround') }), el('span', { textContent: `${num(s.done)} / ${num(s.total)}` }));
-    button.addEventListener('click', () => chooseAltitude(s.id));
+  const choice = (id, { done, total }, ...title) => {
+    const button = el('button', { ariaPressed: String(id === situation), data: { sit: id ?? 'all' } }, ...title, el('span', { textContent: `${num(done)} / ${num(total)}` }));
+    button.addEventListener('click', () => chooseAltitude(id));
     return button;
-  }));
+  };
+  $('altitudes').replaceChildren(choice(null, tally(all), el('b', { textContent: t('layerEvery') })),
+    ...sums.map((s) => choice(s.id, s, el('b', { textContent: t(`sit.${s.id}`) }), el('span', { textContent: bandText(b, s.id) || t('onGround') }))));
   globe.dirty = true;
 }
 function placeAltitudes() {
@@ -644,18 +645,20 @@ function info(message, error = false) {
 function showStatus() {
   $('save-title').textContent = store.example ? t('exampleGame') : store.save?.title || t('noSave');
   $('save-info').textContent = status();
-  // Prise branchée et carte dessinée seulement pour la partie du joueur, ni l'exemple ni une partie partagée.
+  // Prise branchée seulement pour la partie du joueur, ni l'exemple ni une partie partagée.
   const loaded = !!store.save && !store.example && !readOnly();
   $('open').classList.toggle('on', loaded);
   $('open').title = $('open').ariaLabel = t(loaded ? 'openLoaded' : 'open');
-  $('kerbal-map').hidden = !loaded;
-  $('kerbal-empty').hidden = loaded;
+  $('save-date').textContent = store.example ? t('sampleData') : stamp(store.save?.modified);
+  const drawn = loaded || store.example;
+  $('kerbal-map').hidden = !drawn;
+  $('kerbal-empty').hidden = drawn;
 }
 function showSource(note = null) {
   const count = store.save?.subjects.size;
   info(note ?? (() => (store.example ? t('exampleInfo') : store.save ? t('inSave', { count, readings: t('readings', { n: count }) }) : t('noSaveInfo'))));
 }
-function accept(text, { example = false, note = null } = {}) {
+function accept(text, { example = false, note = null, modified = 0 } = {}) {
   const result = parseAny(text);
   if (readOnly()) leaveGuest(false); // ouvrir sa propre partie quitte la partie partagée
   if (result.experiments?.length) {
@@ -673,7 +676,7 @@ function accept(text, { example = false, note = null } = {}) {
     }
   }
   if (result.kind === 'state') {
-    store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, version: result.version, installed: result.installed };
+    store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, version: result.version, installed: result.installed, modified };
     store.example = example;
   }
   persist();
@@ -685,19 +688,19 @@ function accept(text, { example = false, note = null } = {}) {
 const fail = (e) => info(() => (e.key ? t(e.key, e.params) : e.message || String(e)), true);
 
 const follow = (handle) => sources.watch(handle,
-  (text, file) => !readOnly() && accept(text, { note: () => t('live', { time: time(file.lastModified) }) }),
+  (text, file) => !readOnly() && accept(text, { modified: file.lastModified, note: () => t('live', { time: time(file.lastModified) }) }),
   (e) => { if (e.name !== 'NotReadableError') { sources.stopWatching(); fail(e); } });
 
 async function readFiles(files) {
   try {
     // Les traductions en dernier : elles ne servent qu'aux expériences déjà connues.
-    const texts = await Promise.all(files.map((f) => f.text()));
-    texts.sort((a, b) => /^\s*Localization/m.test(a.slice(0, 500)) - /^\s*Localization/m.test(b.slice(0, 500)));
-    for (const text of texts) {
+    const texts = await Promise.all(files.map(async (f) => ({ text: await f.text(), modified: f.lastModified })));
+    texts.sort(({ text: a }, { text: b }) => /^\s*Localization/m.test(a.slice(0, 500)) - /^\s*Localization/m.test(b.slice(0, 500)));
+    for (const { text, modified } of texts) {
       if (isConfig(text)) { openConfig(text); continue; }
       if (isGpl(text)) { addPalette(text); continue; }
       // Ajouter des définitions n'interrompt pas le suivi de la sauvegarde.
-      if (accept(text) === 'state') { sources.stopWatching(); sources.forgetHandle(); }
+      if (accept(text, { modified }) === 'state') { sources.stopWatching(); sources.forgetHandle(); }
     }
   } catch (e) { fail(e); }
 }
@@ -990,11 +993,15 @@ function showBodies(open) {
   $('bodies').hidden = !open;
   $('bodies-toggle').setAttribute('aria-expanded', String(open));
 }
-$('bodies-toggle').addEventListener('click', () => showBodies($('bodies').hidden));
-addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || $('bodies').hidden || document.querySelector('dialog[open]')) return;
+function closeBodies() {
   showBodies(false);
   $('bodies-toggle').focus();
+}
+$('bodies-toggle').addEventListener('click', () => showBodies($('bodies').hidden));
+$('bodies-close').addEventListener('click', closeBodies);
+$('north').addEventListener('click', () => globe.faceNorth());
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('bodies').hidden && !document.querySelector('dialog[open]')) closeBodies();
 });
 $('bodies').append(...bodies.map((b) => {
   const moon = b.parent && b.parent !== 'Sun', size = moon ? 34 : 48;
@@ -1017,7 +1024,7 @@ function startServer() {
   if (followSaves) return followSaves();
   let known = [];
   const load = async (save) => {
-    try { const text = await sources.serverSave(save.name); if (!readOnly()) accept(text, { note: () => t('live', { time: time(save.modified) }) }); } catch (e) { fail(e); }
+    try { const text = await sources.serverSave(save.name); if (!readOnly()) accept(text, { modified: save.modified, note: () => t('live', { time: time(save.modified) }) }); } catch (e) { fail(e); }
   };
   followSaves = (saves = known) => {
     known = saves;
@@ -1045,7 +1052,7 @@ async function startFile() {
       resume.remove();
       follow(handle);
     });
-    $('open').after(resume);
+    $('open').parentElement.after(resume);
   } else if (!store.save && !Object.keys(manual()).length) await loadExample().catch(fail);
 }
 if (!readOnly()) await startSources();

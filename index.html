@@ -37,6 +37,7 @@
       <select id="layer" data-i18n-label="scanLayer" hidden></select>
     </div>
     <details id="biome-legend" hidden><summary data-i18n="legend">Legend</summary><div id="biome-list"></div></details>
+    <button id="north" data-i18n-label="north" data-i18n-title="north"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 9.5 16 22l-4-2.6L8 22z" fill="currentColor"/><path d="M9.3 7.5V1.5l5.4 6v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
     <div class="tools">
       <button id="bodies-toggle" class="pill" aria-expanded="false" aria-controls="bodies"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/></svg><span data-i18n="bodies">Celestial bodies</span></button>
       <details id="sites-panel" hidden><summary class="pill"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2"/></svg><span id="sites-title">Bases</span></summary><div id="sites-list"></div></details>
@@ -44,6 +45,7 @@
     <div class="ramp" id="ramp"></div>
     <div id="tip" hidden></div>
     <nav id="bodies" data-i18n-label="bodies" hidden></nav>
+    <button id="bodies-close" data-i18n-label="hideBodies" data-i18n-title="hideBodies" aria-controls="bodies"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
   </section>
   <aside class="sheet">
     <div id="guest" role="status" hidden>
@@ -53,10 +55,10 @@
     <div class="source">
       <div><strong id="save-title" dir="auto"></strong><span id="save-info" role="status"></span><span id="game"></span></div>
       <div class="buttons">
-        <button id="open" aria-label="Open my save"><svg viewBox="5 0 50 24" width="60" height="29" fill="currentColor" aria-hidden="true">
+        <div class="plug"><button id="open" aria-label="Open my save"><svg viewBox="5 0 50 24" width="60" height="29" fill="currentColor" aria-hidden="true">
           <g class="socket"><path d="M58 10.5h34v3H58z"/><path fill-rule="evenodd" d="M47 3h8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-8a3 3 0 0 1-3-3v-2h7v-3h-7v-2h7V8h-7V6a3 3 0 0 1 3-3z"/></g>
           <g class="pin"><path d="M-20 10.5h30v3h-30z"/><path d="M13 4h7a2 2 0 0 1 2 2v2h8v3h-8v2h8v3h-8v2a2 2 0 0 1-2 2h-7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/></g>
-        </svg></button>
+        </svg></button><time id="save-date"></time></div>
         <button id="more" aria-expanded="false" aria-controls="options" data-i18n-label="options"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span data-i18n="options">Options</span></button>
         <button id="export" aria-expanded="false" aria-controls="exports" data-i18n-label="export"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg><span data-i18n="export">Export</span></button>
         <button id="share" aria-expanded="false" aria-controls="sharing" data-i18n-label="share" data-i18n-title="share" aria-label="Share"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 5 6 12l12 7" fill="none"/><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/></svg></button>

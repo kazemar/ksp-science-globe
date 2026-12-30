@@ -51,6 +51,7 @@ export function placeRings(svg, { x, y, r }, room, atmosphere, labels) {
     const id = label.dataset.sit, dy = -0.78 * outer + i * step, ring = radii(atmosphere)[id] * r;
     const from = x + Math.sqrt(Math.max(0, ring * ring - dy * dy)), to = x + outer + 22;
     label.style.transform = `translate(${to}px, ${y + dy}px) translateY(-50%)`;
+    if (!ring) return; // « Tout », sans anneau
     leaders.querySelector(`path[data-sit=${id}]`).setAttribute('d', `M${from} ${y + dy}H${to}`);
     const dot = leaders.querySelector(`circle[data-sit=${id}]`);
     dot.setAttribute('cx', from);

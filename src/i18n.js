@@ -30,6 +30,11 @@ export const num = (n) => numbers.format(n);
 /** Pourcentage déjà sur 100. */
 export const pct = (n) => percents.format(n / 100);
 export const time = (d) => new Date(d).toLocaleTimeString(current.locale, { hour: '2-digit', minute: '2-digit' });
+/** Date courte, « 30/12/26 - 14:05 », la même dans toutes les langues ; vide si elle est inconnue. */
+export function stamp(d) {
+  const x = new Date(d || NaN), two = (n) => String(n % 100).padStart(2, '0');
+  return Number.isNaN(x.getTime()) ? '' : `${two(x.getDate())}/${two(x.getMonth() + 1)}/${two(x.getFullYear())} - ${two(x.getHours())}:${two(x.getMinutes())}`;
+}
 export const longDate = (d) => new Date(d).toLocaleDateString(current.locale, { dateStyle: 'long' });
 
 /** Texte dans la langue courante, sinon en anglais. `{x}` est remplacé par params.x ; un texte décliné

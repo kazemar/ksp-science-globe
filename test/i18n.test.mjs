@@ -2,7 +2,7 @@ import test from 'node:test';
 import { LAYERS } from '../src/scansat.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DEFAULT_LANGUAGE, LANGUAGES, experimentName, language, pct, setLanguage, t, tallyParams } from '../src/i18n.js';
+import { DEFAULT_LANGUAGE, LANGUAGES, experimentName, language, pct, setLanguage, stamp, t, tallyParams } from '../src/i18n.js';
 import { DEFAULT_EXPERIMENTS, KSC, RECOVERY, SITUATIONS } from '../src/experiments.js';
 import { PALETTES } from '../src/palettes.js';
 
@@ -57,4 +57,9 @@ test('pluriels, nombres et synthèse selon la langue', () => {
 test('expérience de mod : son propre nom, ou son identifiant', () => {
   assert.equal(experimentName({ id: 'dmTest', label: 'Mon relevé' }), 'Mon relevé');
   assert.equal(experimentName({ id: 'crewReport', label: 'x' }), 'Crew report');
+});
+
+test('date de la sauvegarde : jj/mm/aa - hh:mm, vide si inconnue', () => {
+  assert.equal(stamp(new Date(2026, 1, 3, 4, 5).getTime()), '03/02/26 - 04:05');
+  assert.deepEqual([stamp(0), stamp(undefined), stamp('x')], ['', '', '']);
 });

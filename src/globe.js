@@ -22,6 +22,7 @@ export function biomeAt(map, lon, lat) {
   return map.data[y * map.width + x];
 }
 
+const START = [-74.5, 12]; // vue d'ouverture : longitude du KSC, un peu au nord de l'équateur
 const HALF_VIEW = Math.tan((32 / 2) * RAD); // demi-champ vertical de la caméra
 export class Globe {
   constructor(canvas, { onHover, onPick, onView }) {
@@ -74,7 +75,7 @@ export class Globe {
     this.outline = new LineSegments(new BufferGeometry(), new LineBasicMaterial({ color: 0xf08a24 }));
     this.outline.renderOrder = 2;
     this.scene.add(this.sphere, this.borders, this.outline);
-    this.look(-74.5, 12);
+    this.look(...START);
 
     let down = null;
     canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
@@ -138,6 +139,9 @@ export class Globe {
     this.controls.update();
     this.dirty = true;
   }
+
+  /** Nord en haut et vue de face, comme à l'ouverture ; la longitude et le zoom sont gardés. */
+  faceNorth() { this.look(toLonLat(this.camera.position.clone().normalize())[0], START[1]); }
 
   /** Position à l'écran d'un point du globe, en pixels depuis le coin du canvas ; null s'il est sur la face cachée. */
   project(lon, lat) {

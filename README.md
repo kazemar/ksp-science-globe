@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Puis cliquer sur la prise rouge et choisir `Kerbal Space Program/saves/<partie>/persistent.sfs`. Une fois la partie chargée, la prise se branche, passe au vert et le Kerbal dessine sa carte.
+Puis cliquer sur la prise rouge et choisir `Kerbal Space Program/saves/<partie>/persistent.sfs`. Une fois la partie chargée, la prise se branche et passe au vert ; la date de la dernière version de la sauvegarde s'affiche dessous (« Échantillon » avec les données d'exemple).
 
 ## Trois façons de suivre une partie
 
@@ -49,7 +49,7 @@ Le choix vaut pour la page comme pour les exports.
 
 ## Couches par altitude
 
-Dans la vue « Avancement », des anneaux entourent le globe, un par altitude : posé, vol bas, vol haut, espace bas, espace haut. Chacun a sa teinte et se remplit selon les relevés faits ; la zone bleutée figure l'atmosphère, dont l'épaisseur est exagérée. Un clic sur un anneau ou sur son nom ne garde que cette altitude, un second clic revient à toutes. Le globe, la fiche, les vignettes, leurs pourcentages et l'export PDF suivent ; un tiret signale un astre sans cette altitude (pas de vol sans atmosphère). Les relevés amerris ne comptent qu'avec toutes les altitudes.
+Dans la vue « Avancement », des anneaux entourent le globe, un par altitude : posé, vol bas, vol haut, espace bas, espace haut. Chacun a sa teinte et se remplit selon les relevés faits ; la zone bleutée figure l'atmosphère, dont l'épaisseur est exagérée. Un clic sur un anneau ou sur son nom ne garde que cette altitude, un second clic, ou le bouton « Tout », revient à toutes. L'icône « N » remet la vue de face, nord en haut. Le globe, la fiche, les vignettes, leurs pourcentages et l'export PDF suivent ; un tiret signale un astre sans cette altitude (pas de vol sans atmosphère). Les relevés amerris ne comptent qu'avec toutes les altitudes.
 
 Le bouton « Astres » ouvre la frise des planètes et des lunes, masquée au départ.
 
