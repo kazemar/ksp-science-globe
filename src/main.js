@@ -110,13 +110,14 @@ function applyPalette() {
   }));
 }
 
-/** Textes fixes : tout élément marqué data-i18n (contenu) ou data-i18n-label (nom accessible). */
+/** Textes fixes : tout élément marqué data-i18n (contenu) data-i18n-label (nom accessible) ou data-i18n-title (infobulle). */
 function translatePage() {
   const { id } = language();
   document.documentElement.lang = id === 'zh' ? 'zh-Hans' : id;
   document.title = t('title');
   for (const node of document.querySelectorAll('[data-i18n]')) node.replaceChildren(...rich(t(node.dataset.i18n)));
   for (const node of document.querySelectorAll('[data-i18n-label]')) node.setAttribute('aria-label', t(node.dataset.i18nLabel));
+  for (const node of document.querySelectorAll('[data-i18n-title]')) node.title = t(node.dataset.i18nTitle);
 }
 function applyLanguage() {
   setLanguage(store.lang);

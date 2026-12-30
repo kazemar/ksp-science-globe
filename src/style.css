@@ -65,6 +65,7 @@ h1 { font: 700 clamp(36px, 4.4vw, 60px)/1 var(--title); margin: 0; }
 #save-info.error { color: #a32b12; font-weight: 600; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .buttons button, .back { border: 1px solid #8b9c9b; background: #fff; border-radius: 6px; padding: 8px 14px; min-height: 40px; }
+.buttons button svg { display: block; }
 .buttons button[aria-expanded=true] { background: var(--ink); color: #fff; }
 .buttons button:disabled { opacity: .5; cursor: progress; }
 .buttons .primary { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }

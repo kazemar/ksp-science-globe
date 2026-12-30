@@ -52,7 +52,7 @@ Le bouton « Export » propose deux fichiers, créés dans le navigateur et dans
 
 ## Partage et configuration
 
-La page retrouve à chaque visite la langue, les couleurs, l'astre, la vue, la couche SCANsat et la projection. Le bouton « Partager » propose en plus :
+La page retrouve à chaque visite la langue, les couleurs, l'astre, la vue, la couche SCANsat et la projection. Le bouton de partage (trois points reliés) propose en plus :
 
 - **Lien de partage** : il ouvre la même page, avec le même affichage. Si l'on coche « Inclure ma progression », il contient aussi le nom de la partie et l'état des relevés. Tout est écrit dans l'adresse après le `#`, que le navigateur n'envoie pas au serveur ; toute personne qui a le lien peut en revanche le lire.
 - **Fichier de configuration** : tous les réglages, la partie et la couverture SCANsat, pour une copie de secours, un autre ordinateur ou un partage complet.
