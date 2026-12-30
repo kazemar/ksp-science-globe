@@ -1,7 +1,7 @@
 import { Globe, drawThumb } from './globe.js';
 import { bodySheet } from './checklist.js';
 import { LANGUAGES, experimentName, kscName, language, longDate, num, pct, pointsParams, setLanguage, t, tallyParams, time } from './i18n.js';
-import { KSC, RECOVERY, SITUATIONS } from './experiments.js';
+import { KSC, RECOVERY, SITUATIONS, altitudeBand } from './experiments.js';
 import { OTHER_MODS, buildState, coverageOf, gathered, mergeDefinitions, tally } from './model.js';
 import { drawMapSheet } from './mapsheet.js';
 import { makePdf } from './pdf.js';
@@ -348,6 +348,13 @@ function thumb(b) {
     { covered: visible(b), levels: none ? null : levelsFor(b) });
 }
 
+/** Altitudes d'une situation sur un astre, « 18–70 km » ; vide au sol. */
+function bandText(b, sit) {
+  const [from, to] = altitudeBand(b, sit) ?? [];
+  if (from == null && to == null) return '';
+  return `${from == null ? `<\u00a0${num(to)}` : to == null ? `>\u00a0${num(from)}` : `${num(from)}–${num(to)}`} km`;
+}
+const sitLabel = (b, sit) => t(`sit.${sit}`) + (bandText(b, sit) && ` (${bandText(b, sit)})`);
 /** Vue affichée, avec sa couche d'altitude s'il y a lieu. */
 const viewName = (view) => (view === 'progress' && situation ? `${t(view)} · ${t(`sit.${situation}`)}` : t(view));
 
@@ -363,7 +370,7 @@ function renderCoverage(b, cover) {
 function render() {
   const b = body();
   $('body-name').textContent = b.display;
-  $('body-sum').textContent = (mode === 'progress' && situation ? `${t(`sit.${situation}`)} · ` : '') + t('bodySum', tallyParams(tally(inLayer(state.subjects.get(current)))));
+  $('body-sum').textContent = (mode === 'progress' && situation ? `${sitLabel(b, situation)} · ` : '') + t('bodySum', tallyParams(tally(inLayer(state.subjects.get(current)))));
   globe.setColors(colorsFor(b), levelsFor(b), mode === 'progress' ? palette().outline : undefined);
   const cover = coverageOf(store.save, current);
   globe.setCoverage(veilBit(b) ? cover?.cells ?? BLANK : null, veilBit(b));
@@ -436,9 +443,9 @@ function grid(list, layers = false) {
   const sits = SITUATIONS.filter((x) => list.some((s) => s.sit === x.id));
   const rows = [...new Map(list.map((s) => [s.exp.id, s.exp])).values()];
   const radios = layers && el('tr', { className: 'altitudes' }, el('td', {}, layerRadio(null, t('layerAll'))),
-    ...sits.map((x) => el('td', {}, ...(MAP_SITUATIONS.includes(x.id) ? [layerRadio(x.id, el('span', { className: 'unseen', textContent: t(`sit.${x.id}`) }))] : []))));
+    ...sits.map((x) => el('td', {}, ...(MAP_SITUATIONS.includes(x.id) ? [layerRadio(x.id, el('span', { className: 'unseen', textContent: sitLabel(body(), x.id) }))] : []))));
   return el('table', { className: 'grid' }, ...(layers ? [el('caption', { textContent: t('layerTitle') })] : []),
-    el('thead', {}, ...(radios ? [radios] : []), el('tr', {}, el('th', { textContent: t('experiment'), scope: 'col' }), ...sits.map((x) => el('th', { textContent: t(`sit.${x.id}`), scope: 'col' })))),
+    el('thead', {}, ...(radios ? [radios] : []), el('tr', {}, el('th', { textContent: t('experiment'), scope: 'col' }), ...sits.map((x) => el('th', { scope: 'col' }, t(`sit.${x.id}`), ...(bandText(body(), x.id) ? [el('span', { className: 'band', textContent: bandText(body(), x.id) })] : []))))),
     el('tbody', {}, ...rows.map((e) => el('tr', {}, el('th', { textContent: experimentName(e), scope: 'row' }),
       ...sits.map((x) => {
         const s = list.find((y) => y.exp.id === e.id && y.sit === x.id);
@@ -777,7 +784,7 @@ async function mapPage(b, view, projection) {
   const cover = coverageOf(store.save, b.name), unmapped = pct(100 - (cover && covered ? coveragePercent(cover.cells, veilBit(b, view)) : 0));
   return drawMapSheet({
     name: b.display, radius: b.radius / 1000, num, scaleNotes: { equator: t('atEquator'), pole: t('atPole') }, save: gameName(), date: t('exportedOn', { date: longDate(Date.now()) }), version: gameVersion(),
-    view: `${viewName(view)} · ${t(`projection.${projection.id}`)}`,
+    view: `${view === 'progress' && situation ? `${t(view)} · ${sitLabel(b, situation)}` : viewName(view)} · ${t(`projection.${projection.id}`)}`,
     mods: modsUsed(), modsLabel: t('modsLabel'), noMods: t('noMods'), sep: t('sep'),
     lines: [t('bodySum', tallyParams(sum)), t('gathered', { sci: num(science.sci), cap: num(science.cap) })],
     projection, sites: shownSites().map((s) => ({ label: siteName(s), at: projection.forward(s.lon, s.lat) })), map: maps[b.name], colors, levels, covered, surface,

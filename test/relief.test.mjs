@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { VIEW_BITS, altitudeAt, heightColor, heightSteps, paintRelief, pixelAt, viewOfLayer } from '../src/relief.js';
+import { ATMOSPHERE_TOP, altitudeBand } from '../src/experiments.js';
 import { isCovered } from '../src/scansat.js';
 
 const data = new URL('../public/data/', import.meta.url);
@@ -47,4 +48,15 @@ test('zones scannées : basse ou haute résolution suffit pour l\'altimétrie et
 
 test('ancienne vue Cartographie : chaque couche mène à une vue existante', () => {
   assert.deepEqual([1, 2, 4, 64, 8, 256, 0].map(viewOfLayer), ['height', 'height', 'visual', 'visual', 'biomes', 'biomes', 'biomes']);
+});
+
+test('altitudes : tranches continues, vol seulement avec une atmosphère', () => {
+  for (const b of bodies) {
+    const band = (sit) => altitudeBand(b, sit), top = ATMOSPHERE_TOP[b.name];
+    assert.equal(!!top, b.atmosphere, b.name);
+    assert.equal(band('SrfLanded'), null);
+    assert.equal(band('InSpaceLow')[1], band('InSpaceHigh')[0]);
+    if (top) assert.ok(band('FlyingLow')[1] === band('FlyingHigh')[0] && band('FlyingHigh')[0] < top && band('InSpaceLow')[0] === top && top < band('InSpaceLow')[1], b.name);
+  }
+  assert.deepEqual(altitudeBand(bodies.find((b) => b.name === 'Kerbin'), 'FlyingHigh'), [18, 70]);
 });

@@ -13,6 +13,14 @@ export const SITUATIONS = [
   { id: 'InSpaceHigh', bit: 32 },
 ];
 
+/** Haut de l'atmosphère en km (kittopia-dumps, atmosphereDepth) : limite entre le vol haut et l'espace bas. */
+export const ATMOSPHERE_TOP = { Eve: 90, Kerbin: 70, Duna: 50, Jool: 200, Laythe: 50 };
+/** Altitudes d'une situation en km : [bas, haut], null pour une borne absente ; null pour les situations au sol. */
+export function altitudeBand(body, situation) {
+  const top = ATMOSPHERE_TOP[body.name] ?? null, low = body.flyingAltitude / 1000, high = body.spaceAltitude / 1000;
+  return { FlyingLow: [null, low], FlyingHigh: [low, top], InSpaceLow: [top, high], InSpaceHigh: [high, null] }[situation] ?? null;
+}
+
 export const STOCK = [
   { id: 'crewReport', cap: 5, sit: 63, biome: 7 },
   { id: 'evaReport', cap: 8, sit: 63, biome: 23 },

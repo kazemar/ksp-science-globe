@@ -151,6 +151,8 @@ h3 { font: 600 21px/1.2 var(--title); margin: 28px 0 8px; }
 .grid { width: 100%; border-collapse: collapse; }
 .grid th { font-weight: 400; text-align: start; font-size: 15px; line-height: 1.2; padding-block: 4px; padding-inline: 0 6px; }
 .grid thead th { font-size: 13px; color: var(--soft); text-align: center; vertical-align: bottom; width: 48px; padding: 0 2px 6px; line-height: 1.1; }
+.grid thead th { vertical-align: top; }
+.band { display: block; margin-top: 3px; font-size: 12px; color: var(--ink); }
 .grid thead th:first-child { width: auto; text-align: start; }
 .grid tr { border-bottom: 1px solid var(--line); }
 .grid caption { text-align: start; font-size: 14px; color: var(--soft); margin-bottom: 2px; }
