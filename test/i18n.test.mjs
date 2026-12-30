@@ -4,7 +4,6 @@ import { readFileSync } from 'node:fs';
 import { DEFAULT_LANGUAGE, LANGUAGES, experimentName, language, pct, setLanguage, t, tallyParams } from '../src/i18n.js';
 import { DEFAULT_EXPERIMENTS, KSC, RECOVERY, SITUATIONS } from '../src/experiments.js';
 import { PALETTES } from '../src/palettes.js';
-import { LAYERS } from '../src/scansat.js';
 
 const en = LANGUAGES.find((l) => l.id === 'en').texts;
 const forms = (text) => (typeof text === 'string' ? [text] : Object.values(text));
@@ -37,7 +36,7 @@ test('chaque identifiant du catalogue et de la page a un nom', () => {
   const keys = [
     ...DEFAULT_EXPERIMENTS.map((e) => (e.feature ? `roc.${e.feature}` : `exp.${e.id}`)), ...KSC.map((k) => `ksc.${k.name}`),
     ...SITUATIONS.map((s) => `sit.${s.id}`), ...RECOVERY.map((r) => `recovery.${r.id}`),
-    ...LAYERS.map((l) => `layer.${l.bit}`), ...PALETTES.map((p) => `palette.${p.id}`),
+    ...PALETTES.map((p) => `palette.${p.id}`),
     ...[...html.matchAll(/data-i18n(?:-label|-title)?="([^"]+)"/g)].map((m) => m[1]),
   ];
   for (const key of keys) assert.ok(key in en, key);

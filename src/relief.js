@@ -3,6 +3,8 @@
 
 /** Couches SCANsat qui dévoilent chaque vue : basse ou haute résolution pour l'altitude et le visuel. */
 export const VIEW_BITS = { biomes: 8, height: 1 | 2, visual: 4 | 64 };
+/** Vue qui montre une couche SCANsat ; les biomes pour les ressources et les anomalies, comme dans l'ancienne vue Cartographie. */
+export const viewOfLayer = (bit) => Object.keys(VIEW_BITS).find((view) => VIEW_BITS[view] & bit) ?? 'biomes';
 
 const SEA = [38, 84, 122];
 const STOPS = [[44, 98, 82], [122, 160, 98], [228, 210, 146], [190, 128, 80], [130, 86, 74], [246, 243, 239]];

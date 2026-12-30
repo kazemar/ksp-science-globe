@@ -33,11 +33,11 @@ export class Globe {
     this.palette = new DataTexture(new Uint8Array(32 * 4), 32, 1, RGBAFormat);
     this.blank = this.indexTexture({ width: 1, height: 1, data: new Uint8Array(1) });
     this.material = new ShaderMaterial({
-      uniforms: { surface: { value: null }, textured: { value: 0 }, opaque: { value: 0 }, patterned: { value: 0 }, grain: { value: 16 }, scan: { value: null }, masked: { value: 0 }, index: { value: this.blank }, palette: { value: this.palette }, eye: { value: new Vector3() } },
+      uniforms: { surface: { value: null }, textured: { value: 0 }, patterned: { value: 0 }, grain: { value: 16 }, scan: { value: null }, masked: { value: 0 }, index: { value: this.blank }, palette: { value: this.palette }, eye: { value: new Vector3() } },
       vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
       // La position est convertie en longitude / latitude par pixel : pas de couture ni de pincement aux pôles.
       fragmentShader: `
-        uniform sampler2D index, palette, scan, surface; uniform float masked, opaque, textured, patterned, grain; uniform vec3 eye; varying vec3 p;
+        uniform sampler2D index, palette, scan, surface; uniform float masked, textured, patterned, grain; uniform vec3 eye; varying vec3 p;
         float ink(float d) { float w = fwidth(d); return 1. - smoothstep(-w, w, d); }
         float stripe(float v) { return ink(abs(fract(v) - .5) - .19); }
         // Motifs posés sur les faces d'un cube projeté : ils tournent avec le globe sans se resserrer aux pôles.
@@ -61,7 +61,7 @@ export class Globe {
           if (masked > .5) {
             // Grille SCANsat : la texture est rangée par longitude, donc axes échangés ; sud en premier.
             float seen = texture2D(scan, vec2(1. - uv.y, uv.x)).r;
-            if (seen < .5) c = mix(vec3(.13, .29, .35), vec3(dot(c, vec3(.3, .59, .11))), opaque > .5 ? 0. : .12);
+            if (seen < .5) c = vec3(.13, .29, .35);
           }
           float facing = max(dot(n, normalize(eye - n)), 0.);
           gl_FragColor = vec4(c * (.62 + .38 * pow(facing, .55)), 1.);
@@ -159,10 +159,9 @@ export class Globe {
     this.dirty = true;
   }
 
-  /** Assombrit ce que SCANsat n'a pas encore cartographié ; null pour tout montrer. `opaque` : sans rien laisser deviner. */
-  setCoverage(cells, bit, opaque = false) {
+  /** Voile ce que SCANsat n'a pas encore cartographié ; null pour tout montrer. */
+  setCoverage(cells, bit) {
     const { scan, masked } = this.material.uniforms;
-    this.material.uniforms.opaque.value = opaque ? 1 : 0;
     scan.value?.dispose();
     scan.value = cells && this.indexTexture({ width: 180, height: 360, data: Uint8Array.from(cells, (c) => (c & bit ? 255 : 0)) });
     masked.value = cells ? 1 : 0;

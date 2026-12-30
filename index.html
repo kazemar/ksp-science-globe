@@ -22,11 +22,9 @@
         <button id="mode-biomes" aria-pressed="false" data-i18n="biomes">Biomes</button>
         <button id="mode-height" aria-pressed="false" data-i18n="height">Altimetry</button>
         <button id="mode-visual" aria-pressed="false" data-i18n="visual">Visual</button>
-        <button id="mode-scan" aria-pressed="false" hidden data-i18n="mapping">Mapping</button>
       </div>
-      <div id="scan-panel" hidden><select id="layer" data-i18n-label="scanLayer"></select><span id="layer-sum"></span></div>
       <div class="ramp" id="ramp"></div>
-      <div id="veil-hint" hidden><span data-i18n="mapsVeiled"></span> <button id="unveil" data-i18n="unveil">Reveal the biomes</button></div>
+      <div id="veil-hint" hidden><span id="veil-text"></span> <button id="unveil"></button></div>
       <details id="sites-panel" hidden><summary id="sites-title">Bases</summary><div id="sites-list"></div></details>
     </header>
     <div id="sites" aria-hidden="true"></div>

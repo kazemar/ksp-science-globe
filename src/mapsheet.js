@@ -144,12 +144,14 @@ export async function drawMapSheet(data) {
   ctx.fillRect(12, 142.4, half, 1.2);
   ctx.strokeRect(12, 142.4, bar.length, 1.2);
   [0, bar.km / 2, bar.km].forEach((km, i) => text(data.num(km), 12 + half * i, 146.7, { size: 2.7, align: 'center' }));
-  text(`km ${data.scaleNotes[bar.at]}`, 12 + bar.length + width(data.num(bar.km)) / 2 + 1, 146.7, { size: 2.7 });
+  const noteLeft = 12 + bar.length + width(data.num(bar.km)) / 2 + 1, scaleEnd = noteLeft + text(`km ${data.scaleNotes[bar.at]}`, noteLeft, 146.7, { size: 2.7 }) + 6;
 
   ctx.font = `400 3.4px ${BODY}`;
   const total = data.ramp.reduce((n, r) => n + 5.5 + width(r.label) + 6, -6);
-  let x = (297 - total) / 2;
-  for (const r of data.ramp) { swatch(x, 142.4, r); x += 5.5 + text(r.label, x + 5.5, 145.2) + 6; }
+  // Légende centrée ; trop longue, elle se cale à droite de l'échelle et rapetisse au besoin.
+  const fit = Math.min(1, (287 - scaleEnd) / total);
+  let x = Math.max(scaleEnd, Math.min(287 - total * fit, (297 - total * fit) / 2));
+  for (const r of data.ramp) { swatch(x, 142.4, r, 4 * fit); x += 5.5 * fit + text(r.label, x + 5.5 * fit, 145.2, { size: 3.4 * fit }) + 6 * fit; }
 
   const ROWS = 10, STEP = 4.5, TOP = 159;
   const table = (title, items, left, cols, colWidth) => {

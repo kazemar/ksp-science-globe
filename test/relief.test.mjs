@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { VIEW_BITS, altitudeAt, heightColor, heightSteps, paintRelief, pixelAt } from '../src/relief.js';
+import { VIEW_BITS, altitudeAt, heightColor, heightSteps, paintRelief, pixelAt, viewOfLayer } from '../src/relief.js';
 import { isCovered } from '../src/scansat.js';
 
 const data = new URL('../public/data/', import.meta.url);
@@ -43,4 +43,8 @@ test('zones scannées : basse ou haute résolution suffit pour l\'altimétrie et
   assert.deepEqual(seen('height'), [true, true, false, false, false]);
   assert.deepEqual(seen('visual'), [false, false, true, true, false]);
   assert.deepEqual(seen('biomes'), [false, false, false, false, true]);
+});
+
+test('ancienne vue Cartographie : chaque couche mène à une vue existante', () => {
+  assert.deepEqual([1, 2, 4, 64, 8, 256, 0].map(viewOfLayer), ['height', 'height', 'visual', 'visual', 'biomes', 'biomes', 'biomes']);
 });

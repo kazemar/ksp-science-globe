@@ -8,8 +8,8 @@ import { makePdf } from './pdf.js';
 import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
-import { VIEW_BITS, altitudeAt, heightSteps, paintRelief, pixelAt } from './relief.js';
-import { LAYERS, coveragePercent, isCovered } from './scansat.js';
+import { VIEW_BITS, altitudeAt, viewOfLayer, heightSteps, paintRelief, pixelAt } from './relief.js';
+import { coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
 import { parseAny } from './sfs.js';
 import { isShown, knownSites, placeLabels, sitesOf } from './sites.js';
@@ -71,13 +71,14 @@ if (opened.view) {
 setLanguage(store.lang);
 translatePage();
 const maps = {}, shapes = {};
-let current = 'Kerbin', biome = null, mode, layer, state;
+let current = 'Kerbin', biome = null, mode, state;
 let situation = null; // couche d'altitude de la vue Avancement (identifiant de SITUATIONS), ou null pour tout
-const MODES = ['progress', 'biomes', 'height', 'visual', 'scan'];
+const MODES = ['progress', 'biomes', 'height', 'visual'];
 const MAP_SITUATIONS = SITUATIONS.map((x) => x.id).filter((id) => id !== 'SrfSplashed'); // Amerri ne concerne que quelques biomes
 function restoreView() {
+  // Ancienne vue Cartographie, encore présente dans des liens et des réglages : la vue qui la remplace.
+  if (store.view.mode === 'scan') store.view = { ...store.view, mode: viewOfLayer(store.view.layer) };
   mode = MODES.includes(store.view.mode) ? store.view.mode : 'progress';
-  layer = LAYERS.find((l) => l.bit === store.view.layer)?.bit ?? LAYERS[0].bit;
   situation = MAP_SITUATIONS.includes(store.view.situation) ? store.view.situation : null;
 }
 restoreView();
@@ -149,16 +150,12 @@ function applyLanguage() {
 }
 
 const scanned = () => !!store.save?.coverage?.size && state.mods.includes('SCANsat');
-function isScanned(name, lon, lat, bit = layer) {
-  const c = coverageOf(store.save, name);
-  return !!c && isCovered(c.cells, bit, lon, lat);
-}
 const BLANK = new Uint16Array(360 * 180);
 /** Couche SCANsat qui limite la vue, ou 0 si tout est visible. Un astre sans sol n'a rien à voiler. */
-const veilBit = (b, m = mode, bit = layer) => (m === 'scan' ? bit : (!store.mapSpoilers && b.biomes.length && VIEW_BITS[m]) || 0);
+const veilBit = (b, m = mode) => (!store.mapSpoilers && b.biomes.length && VIEW_BITS[m]) || 0;
 /** Filtre (lon, lat) des zones visibles, ou null si tout l'est. */
-function visible(b, m = mode, bit = layer) {
-  const veil = veilBit(b, m, bit), cells = veil && coverageOf(store.save, b.name)?.cells;
+function visible(b, m = mode) {
+  const veil = veilBit(b, m), cells = veil && coverageOf(store.save, b.name)?.cells;
   return veil ? (lon, lat) => !!cells && isCovered(cells, veil, lon, lat) : null;
 }
 
@@ -204,7 +201,7 @@ const globe = new Globe($('globe'), {
     const sum = tally(inLayer(x ? ofBiome(b.name, x.name) : state.subjects.get(b.name)));
     const site = siteNear(e), hidden = isHidden(b, hit), relief = mode === 'height' && surfaceOf(b.name, 'height'), meters = relief && altitudeAt(relief, hit.lon, hit.lat);
     tip.replaceChildren(...(site ? [el('b', { textContent: siteName(site) })] : []), el(site ? 'span' : 'b', { textContent: (!hidden && x?.display) || b.display }), ...(site ? [el('br')] : []),
-      hidden ? t('notMapped') : mode === 'scan' ? t(isScanned(b.name, hit.lon, hit.lat) ? 'mapped' : 'notMapped')
+      hidden ? t('notMapped')
         : relief ? (meters === null ? t('sea') : t('altitude', { n: num(Math.round(meters / 10) * 10) })) : t('doneOf', tallyParams(sum)), el('br'),
       join([t(hit.lat < 0 ? 'latSouth' : 'latNorth', { n: Math.abs(hit.lat) }), t(hit.lon < 0 ? 'lonWest' : 'lonEast', { n: Math.abs(hit.lon) })]));
     const r = $('globe').getBoundingClientRect();
@@ -220,7 +217,7 @@ const globe = new Globe($('globe'), {
 });
 
 /** Zone masquée par le choix de ne pas dévoiler les biomes. */
-const isHidden = (b, { lon, lat }) => !store.mapSpoilers && visible(b)?.(lon, lat) === false;
+const isHidden = (b, { lon, lat }) => visible(b)?.(lon, lat) === false;
 
 // ---- Bases de Kerbin et sites cachés ----
 const siteName = (s) => (s.key ? t(s.key) : s.name) + (s.n ? ` ${s.n}` : '');
@@ -302,13 +299,13 @@ async function openBody(name) {
   if (current !== name) return;
   drawBorders();
 }
-const keepLines = () => (store.mapSpoilers ? null : visible(body()));
+const keepLines = () => visible(body());
 const highlight = () => globe.setSelected(biome?.ksc ? null : shapes[current]?.find((f) => f.properties.name === biome?.biome), keepLines());
 /** Limites de biomes, refaites seulement si ce qui est visible a changé. Aucune sur l'altimétrie ni le visuel. */
 let drawn = null;
 function drawBorders() {
   if (!shapes[current]) return;
-  const now = [current, isSurface(mode), !store.mapSpoilers && veilBit(body()), store.save];
+  const now = [current, isSurface(mode), veilBit(body()), store.save];
   if (drawn?.every((x, i) => x === now[i])) return;
   drawn = now;
   globe.setBorders(isSurface(mode) ? [] : shapes[current], keepLines());
@@ -326,7 +323,6 @@ function select(target) {
 function refresh() {
   state = buildState(bodies, { experiments: mergeDefinitions(store.definitions, store.names, language().id), save: store.save, manual: manual(), choices: choices(), spoilers: store.spoilers });
   renderSites();
-  if (mode === 'scan' && !scanned()) mode = 'progress';
   $('mods').replaceChildren(...state.content.map(({ name, detected, on }) => {
     const box = el('input', { type: 'checkbox', checked: on }), auto = t(detected ? 'detected' : 'notDetected');
     box.addEventListener('change', () => {
@@ -352,26 +348,30 @@ function thumb(b) {
     { covered: visible(b), levels: none ? null : levelsFor(b) });
 }
 
-/** Vue affichée, avec sa couche SCANsat s'il y a lieu. */
-const viewName = (view, bit) => (view === 'scan' ? `${t('mapping')} · ${t(`layer.${bit}`)}` : view === 'progress' && situation ? `${t(view)} · ${t(`sit.${situation}`)}` : t(view));
+/** Vue affichée, avec sa couche d'altitude s'il y a lieu. */
+const viewName = (view) => (view === 'progress' && situation ? `${t(view)} · ${t(`sit.${situation}`)}` : t(view));
 
+/** Part scannée avec SCANsat, et lien pour montrer toute la carte ou les seules zones scannées. */
+function renderCoverage(b, cover) {
+  const bits = b.biomes.length && VIEW_BITS[mode], veiled = !!veilBit(b), known = scanned();
+  $('veil-hint').hidden = !bits || !(veiled || known);
+  if ($('veil-hint').hidden) return;
+  const percent = cover ? coveragePercent(cover.cells, bits) : 0;
+  $('veil-text').textContent = !known ? t('mapsVeiled') : percent ? t('surfaceMapped', { percent: pct(percent) }) : t('nothingMapped', { body: b.display });
+  $('unveil').textContent = t(veiled ? 'unveil' : 'veilAgain');
+}
 function render() {
   const b = body();
   $('body-name').textContent = b.display;
   $('body-sum').textContent = (mode === 'progress' && situation ? `${t(`sit.${situation}`)} · ` : '') + t('bodySum', tallyParams(tally(inLayer(state.subjects.get(current)))));
   globe.setColors(colorsFor(b), levelsFor(b), mode === 'progress' ? palette().outline : undefined);
   const cover = coverageOf(store.save, current);
-  globe.setCoverage(veilBit(b) ? cover?.cells ?? BLANK : null, veilBit(b), !store.mapSpoilers);
+  globe.setCoverage(veilBit(b) ? cover?.cells ?? BLANK : null, veilBit(b));
   showSurface();
   drawBorders();
-  $('veil-hint').hidden = mode === 'scan' || !veilBit(b);
-  $('mode-scan').hidden = !scanned();
-  $('scan-panel').hidden = mode !== 'scan';
-  const mapped = (bit) => cover?.percent[bit] ?? 0;
-  $('layer-sum').textContent = mapped(layer) ? t('surfaceMapped', { percent: pct(mapped(layer)) }) : t('layerEmpty', { body: b.display });
-  for (const option of $('layer').options) option.textContent = `${t(`layer.${option.value}`)} · ${pct(mapped(option.value))}`;
+  renderCoverage(b, cover);
   renderRamp();
-  $('pdf-current').textContent = `${b.display} · ${viewName(mode, layer)}`;
+  $('pdf-current').textContent = `${b.display} · ${viewName(mode)}`;
   for (const m of MODES) $(`mode-${m}`).setAttribute('aria-pressed', mode === m);
   for (const button of $('bodies').children) {
     const x = bodies.find((y) => y.name === button.dataset.body);
@@ -386,7 +386,7 @@ function render() {
 }
 /** La vue est retrouvée à la prochaine visite. */
 function rememberView() {
-  const view = { mode, layer, situation: situation ?? '', body: current, projection: $('pdf-projection').value || store.view.projection };
+  const view = { mode, situation: situation ?? '', body: current, projection: $('pdf-projection').value || store.view.projection };
   if (Object.keys(view).every((k) => view[k] === store.view[k])) return;
   store.view = view;
   if (!guest) persist();
@@ -640,8 +640,6 @@ for (const id of Object.keys(PANELS)) $(id).addEventListener('click', () => {
 });
 $('add-defs').addEventListener('click', () => $('file').click());
 $('add-palette').addEventListener('click', () => $('palette-file').click());
-$('layer').append(...LAYERS.map((l) => el('option', { value: l.bit }))); // textes : voir render, avec la part scannée
-$('layer').addEventListener('change', () => { layer = Number($('layer').value); render(); });
 const loadExample = async (name = 'example') => accept(await (await fetch(`data/${name}.txt`)).text(), { example: true });
 for (const name of ['example', 'example-full']) $(name).addEventListener('click', () => { sources.stopWatching(); loadExample(name).catch(fail); });
 let armed = 0;
@@ -658,16 +656,7 @@ $('reset').addEventListener('click', () => {
   showSource();
   $('reset').textContent = t('reset');
 });
-for (const m of MODES) $(`mode-${m}`).addEventListener('click', () => {
-  // Une couche vide ne montre qu'un globe voilé : à l'ouverture, préférer la première qui a des données ici.
-  const percent = coverageOf(store.save, current)?.percent;
-  if (m === 'scan' && mode !== 'scan' && percent && !percent[layer]) {
-    layer = LAYERS.find((l) => percent[l.bit])?.bit ?? layer;
-    $('layer').value = layer;
-  }
-  mode = m;
-  render();
-});
+for (const m of MODES) $(`mode-${m}`).addEventListener('click', () => { mode = m; render(); });
 addEventListener('hashchange', () => {
   const hash = location.hash.slice(1);
   if (hash === current + suffix) return;
@@ -742,7 +731,7 @@ $('spoilers').checked = store.spoilers;
 $('spoilers').addEventListener('change', () => { store.spoilers = $('spoilers').checked; persist(); refresh(); render(); });
 $('map-spoilers').checked = store.mapSpoilers;
 $('map-spoilers').addEventListener('change', () => { store.mapSpoilers = $('map-spoilers').checked; persist(); render(); });
-$('unveil').addEventListener('click', () => { $('map-spoilers').click(); $(`mode-${mode}`).focus(); });
+$('unveil').addEventListener('click', () => $('map-spoilers').click());
 $('language').append(...LANGUAGES.map((l) => el('option', { value: l.id, textContent: l.name, lang: l.id })));
 $('language').value = language().id;
 $('language').addEventListener('change', () => { store.lang = $('language').value; persist(); applyLanguage(); });
@@ -772,9 +761,9 @@ async function exportXlsx() {
   download(await makeXlsx(bodies.map((b) => bodySheet(b, state, about))), [gameName(), '.xlsx']);
 }
 
-async function mapPage(b, view, bit, projection) {
+async function mapPage(b, view, projection) {
   if (b.biomes.length && !maps[b.name]) await loadMap(b.name);
-  const all = inLayer(state.subjects.get(b.name), view), sum = tally(all), science = gathered(all), p = palette(), covered = visible(b, view, bit);
+  const all = inLayer(state.subjects.get(b.name), view), sum = tally(all), science = gathered(all), p = palette(), covered = visible(b, view);
   const colors = colorsFor(b, view), levels = levelsFor(b, view), image = await loadSurface(b, view);
   const surface = image && ((lon, lat) => { const at = pixelAt(image, lon, lat) * 4; return image.data.subarray(at, at + 3); });
   const count = (list) => { const x = tally(list); return `${num(x.done)} / ${num(x.total)}`; };
@@ -785,24 +774,24 @@ async function mapPage(b, view, bit, projection) {
   if (all.some((s) => s.ksc)) biomes.push({ label: t('spaceCenter'), value: count(all.filter((s) => s.ksc)) });
   biomes.push({ label: t(b.biomes.length ? 'wholeShort' : 'possible'), value: count(all.filter((s) => !s.biome)) });
   const rows = [...exps.values()].map((list) => ({ label: experimentName(list[0].exp), value: points(list), list }));
-  const cover = coverageOf(store.save, b.name), veil = veilBit(b, view, bit), percent = pct(cover ? (cover.percent[veil] ?? coveragePercent(cover.cells, veil)) : 0);
+  const cover = coverageOf(store.save, b.name), unmapped = pct(100 - (cover && covered ? coveragePercent(cover.cells, veilBit(b, view)) : 0));
   return drawMapSheet({
     name: b.display, radius: b.radius / 1000, num, scaleNotes: { equator: t('atEquator'), pole: t('atPole') }, save: gameName(), date: t('exportedOn', { date: longDate(Date.now()) }), version: gameVersion(),
-    view: `${viewName(view, bit)} · ${t(`projection.${projection.id}`)}`,
+    view: `${viewName(view)} · ${t(`projection.${projection.id}`)}`,
     mods: modsUsed(), modsLabel: t('modsLabel'), noMods: t('noMods'), sep: t('sep'),
     lines: [t('bodySum', tallyParams(sum)), t('gathered', { sci: num(science.sci), cap: num(science.cap) })],
     projection, sites: shownSites().map((s) => ({ label: siteName(s), at: projection.forward(s.lon, s.lat) })), map: maps[b.name], colors, levels, covered, surface,
     ramp: view === 'progress' ? rampSteps().map(({ label: text, index }) => ({ label: text, color: classColor(p, index), level: p.patterns ? index : null }))
-      : [...(image?.scale ? heightLegend(image) : []), ...(covered ? [{ label: `${t('notMapped')} (${t('surfaceMapped', { percent })})`, color: [214, 219, 219] }] : [])],
+      : [...(image?.scale ? heightLegend(image) : []), ...(covered ? [{ label: `${t('notMapped')} (${unmapped})`, color: [214, 219, 219] }] : [])],
     biomeTitle: t('progressByBiome'), biomes, swatches: b.biomes.length > 0 && !image,
     expTitle: t('scienceByExp'), exps: rows, rest: (left) => ({ label: t('others'), value: points(left.flatMap((r) => r.list)) }),
   });
 }
-/** L'export PDF reprend l'affichage en cours : astre, vue et couche SCANsat. Seule la projection se choisit. */
+/** L'export PDF reprend l'affichage en cours : astre, vue et couche d'altitude. Seule la projection se choisit. */
 async function exportPdf() {
   const b = body(), projection = PROJECTIONS.find((p) => p.id === $('pdf-projection').value);
-  const page = await mapPage(b, mode, layer, projection);
-  const name = [gameName(), b.display, viewName(mode, layer), t(`projection.${projection.id}`)].join(' ');
+  const page = await mapPage(b, mode, projection);
+  const name = [gameName(), b.display, viewName(mode), t(`projection.${projection.id}`)].join(' ');
   download(makePdf([page], `KSP ${name}`), [name, '.pdf']);
 }
 $('pdf-projection').append(...PROJECTIONS.map((p) => label('option', `projection.${p.id}`, { value: p.id })));
@@ -819,7 +808,7 @@ async function shareUrl() {
     title: store.example ? '' : store.save?.title ?? '', version: gameVersion(), example: store.example,
   };
   const local = sources.hasServer || ['localhost', '127.0.0.1'].includes(location.hostname);
-  return `${local ? PUBLIC : location.origin + location.pathname}#${current}${await encodeShare({ mode, layer, situation, lang: language().id, palette: palette(), reversed: store.reversed }, progress || null)}`;
+  return `${local ? PUBLIC : location.origin + location.pathname}#${current}${await encodeShare({ mode, situation, lang: language().id, palette: palette(), reversed: store.reversed }, progress || null)}`;
 }
 $('share-progress').addEventListener('change', () => { $('share-warn').hidden = !$('share-progress').checked; $('link').hidden = true; });
 $('copy-link').addEventListener('click', async () => {
@@ -856,7 +845,6 @@ function showStore() {
   $('reversed').checked = store.reversed;
   $('spoilers').checked = store.spoilers;
   $('map-spoilers').checked = store.mapSpoilers;
-  $('layer').value = layer;
   if (store.view.projection) $('pdf-projection').value = store.view.projection;
   $('link').hidden = true;
   applyLanguage();
@@ -881,7 +869,6 @@ $('guest-adopt').addEventListener('click', () => {
 });
 
 // ---- Démarrage ----
-$('layer').value = layer;
 refresh();
 $('bodies').append(...bodies.map((b) => {
   const moon = b.parent && b.parent !== 'Sun', size = moon ? 34 : 48;

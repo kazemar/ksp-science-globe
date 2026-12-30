@@ -129,7 +129,7 @@ Les valeurs du jeu de base, de Breaking Ground et de SCANsat sont intégrées. P
 
 Sans ces fichiers, les relevés de mods déjà faits apparaissent quand même sous « Autres mods », mais pas ceux qui restent à faire.
 
-**SCANsat** : la couverture est lue dans la sauvegarde. La vue « Cartographie » assombrit les zones non balayées,
+**SCANsat** : la couverture est lue dans la sauvegarde. Les vues « Biomes », « Altimétrie » et « Visuel » en donnent la part scannée et voilent le reste, sauf si l'on choisit de tout montrer,
 et la section SCANsat indique les points à prendre avec « Analyze Data ».
 
 Non pris en charge : les planètes ajoutées par des mods, et les échantillons d'astéroïdes et de comètes.
