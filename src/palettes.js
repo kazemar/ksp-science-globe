@@ -51,6 +51,9 @@ export function parseGpl(text) {
   return { id: `gpl:${name}`, name, stops, ...(r - b > 60 && { outline: 0x1fa3c8 }) };
 }
 
+/** Tranche dont on prend la couleur ou le motif : la même, ou son opposée quand l'affichage est inversé. */
+export const shownClass = (level, reversed) => (reversed ? CLASSES.length - 1 - level : level);
+
 /** Encre ou papier à la position (x, y), le motif se répétant toutes les unités. Même dessin que dans globe.js. */
 export function hasInk(level, x, y) {
   const fx = x - Math.floor(x) - 0.5, fy = y - Math.floor(y) - 0.5;

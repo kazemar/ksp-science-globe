@@ -82,6 +82,7 @@ export default {
   errNoExperiment: 'Kein Experiment in dieser Datei gefunden.',
   errRead: '„{name}“ konnte nicht gelesen werden ({status}).',
 
+  paletteReverse: 'Farben umkehren: dunkel = nichts erledigt',
   paletteHelp: 'Für eigene Farben wähle auf ColorBrewer ein sequenzielles Schema („sequential“) mit 6 Klassen („data classes“): eine pro Fortschrittsbereich. Bei 3 bis 5 werden die fehlenden Farbtöne berechnet, bei mehr als 6 wird das Schema auf 6 reduziert. Lade dann unter „Export“ die „GIMP color palette“ (`.gpl`) herunter.',
   paletteLink: 'ColorBrewer öffnen',
   addPalette: 'Palette hinzufügen (.gpl)',

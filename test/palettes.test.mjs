@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CLASSES, classColor, isGpl, isSequential, paletteById, parseGpl } from '../src/palettes.js';
+import { CLASSES, classColor, isGpl, isSequential, paletteById, parseGpl, shownClass } from '../src/palettes.js';
 
 const gpl = (name, colors, eol = '\n') => ['GIMP Palette', `Name: ${name}`, 'Columns: 3', '# commentaire', ...colors.map((c, i) => `${c.map((x) => String(x).padStart(3)).join(' ')}  c_${i}`), ''].join(eol);
 const BLUES = [[239, 243, 255], [198, 219, 239], [158, 202, 225], [107, 174, 214], [49, 130, 189], [8, 81, 156]];
@@ -31,4 +31,9 @@ test('.gpl : palette divergente signalée, fichier trop court refusé, contour b
   assert.ok(parseGpl(gpl('Oranges', [[254, 237, 222], [253, 141, 60], [166, 54, 3]])).outline);
   assert.equal(parseGpl(gpl('Blues', BLUES)).outline, undefined);
   assert.equal(isGpl('GAME\n{'), false);
+});
+
+test('inversion : tranches échangées de bout en bout', () => {
+  assert.deepEqual(CLASSES.map((_, i) => shownClass(i, true)), [5, 4, 3, 2, 1, 0]);
+  assert.deepEqual(CLASSES.map((_, i) => shownClass(i, false)), [0, 1, 2, 3, 4, 5]);
 });

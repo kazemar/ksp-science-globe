@@ -82,6 +82,7 @@ export default {
   errNoExperiment: '此文件中没有找到实验。',
   errRead: '无法读取“{name}”（{status}）。',
 
+  paletteReverse: '反转颜色：深色表示尚未完成',
   paletteHelp: '如需使用自己的配色，请在 ColorBrewer 上选择顺序型（sequential）方案，并将类别数（data classes）设为 6：每个进度区间对应一种颜色。3 至 5 类时，缺少的色调会自动计算；超过 6 类时，方案会缩减为 6 种颜色。然后在“Export”下下载“GIMP color palette”（`.gpl`）。',
   paletteLink: '打开 ColorBrewer',
   addPalette: '添加配色（.gpl）',

@@ -2,7 +2,7 @@ import { Globe, drawThumb } from './globe.js';
 import { LANGUAGES, experimentName, language, num, pct, pointsParams, setLanguage, t, tallyParams, time } from './i18n.js';
 import { KSC, RECOVERY, SITUATIONS } from './experiments.js';
 import { OTHER_MODS, buildState, coverageOf, mergeDefinitions, tally } from './model.js';
-import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade } from './palettes.js';
+import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
 import { LAYERS, isCovered } from './scansat.js';
 import { parseAny } from './sfs.js';
 import * as sources from './sources.js';
@@ -26,7 +26,7 @@ const PLAIN = { Sun: [244, 196, 72], Jool: [112, 158, 58] };
 
 // ---- État ----
 const KEY = `ksp-globe-v1${sources.CHANNEL}`;
-const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], lang: 'en', save: null, example: false };
+const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, lang: 'en', save: null, example: false };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   if (saved) Object.assign(store, saved, { save: saved.save && { ...saved.save, subjects: new Map(saved.save.subjects), aboard: new Map(saved.save.aboard), coverage: new Map(saved.save.coverage) } });
@@ -54,19 +54,21 @@ const ofKsc = (b) => state.subjects.get('Kerbin').filter((s) => s.ksc && s.biome
 
 function colorsFor(b, m = mode) {
   if (m !== 'progress') return b.biomes.length ? b.biomes.map((x) => x.color) : [PLAIN[b.name]];
-  return ratios(b).map((r) => classColor(palette(), classOf(r)));
+  return ratios(b).map((r) => classColor(palette(), shown(classOf(r))));
 }
+const shown = (level) => shownClass(level, store.reversed);
 const palette = () => paletteById(store.palette, store.palettes);
 const ratios = (b) => (b.biomes.length ? b.biomes.map((x) => tally(ofBiome(b.name, x.name)).ratio) : [tally(state.subjects.get(b.name)).ratio]);
-const levelsFor = (b) => (mode === 'progress' && palette().patterns ? ratios(b).map(classOf) : null);
+const levelsFor = (b) => (mode === 'progress' && palette().patterns ? ratios(b).map((r) => shown(classOf(r))) : null);
 
-/** Légende, barres et cases suivent le jeu de couleurs choisi. */
+/** Légende, barres et cases suivent le jeu de couleurs choisi. L'inversion ne touche que le globe, les vignettes et la
+ *  légende : cases cochées et barres gardent la teinte foncée, sinon la coche blanche disparaît. */
 function applyPalette() {
   const p = palette(), css = (c) => `rgb(${c})`, root = document.documentElement.style;
   root.setProperty('--done', css(p.stops.at(-1)));
   root.setProperty('--part', css(shade(p, p.patterns ? 0.3 : 0.4)));
-  $('ramp').replaceChildren(...CLASSES.map(([from, to], i) => {
-    const box = el('i', { className: p.patterns ? `p${i}` : '' });
+  $('ramp').replaceChildren(...CLASSES.map(([from, to], level) => {
+    const i = shown(level), box = el('i', { className: p.patterns ? `p${i}` : '' });
     if (!p.patterns) box.style.background = css(classColor(p, i));
     return el('span', { className: 'step' }, box, to ? t('range', { a: num(from), b: pct(to) }) : pct(from));
   }));
@@ -471,8 +473,8 @@ function renamePalette(p, row) {
 }
 function renderPalettes() { $('palette-list').replaceChildren(...[...PALETTES, ...store.palettes].map((p) => {
   const radio = el('input', { type: 'radio', name: 'palette', id: `palette-${p.id}`, checked: p === palette() });
-  const sample = el('span', { className: 'sample' }, ...CLASSES.map((_, i) => {
-    const box = el('i', { className: p.patterns ? `p${i}` : '' });
+  const sample = el('span', { className: 'sample' }, ...CLASSES.map((_, level) => {
+    const i = shown(level), box = el('i', { className: p.patterns ? `p${i}` : '' });
     if (!p.patterns) box.style.background = `rgb(${classColor(p, i)})`;
     return box;
   }));
@@ -488,6 +490,8 @@ function renderPalettes() { $('palette-list').replaceChildren(...[...PALETTES, .
   return row;
 })); }
 renderPalettes();
+$('reversed').checked = store.reversed;
+$('reversed').addEventListener('change', () => { store.reversed = $('reversed').checked; choosePalette(store.palette); renderPalettes(); });
 $('language').append(...LANGUAGES.map((l) => el('option', { value: l.id, textContent: l.name, lang: l.id })));
 $('language').value = language().id;
 $('language').addEventListener('change', () => { store.lang = $('language').value; persist(); applyLanguage(); });
