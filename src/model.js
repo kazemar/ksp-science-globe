@@ -114,8 +114,9 @@ export function coverageOf(save, body) {
 const split = (id) => { const at = id.indexOf('@'); return at < 0 ? null : [id.slice(0, at), id.slice(at + 1)]; };
 
 /** Croise le catalogue avec une sauvegarde et les cases cochées à la main. 
- *  Sans indice de DLC ni de mod, seul le jeu de base est compté. `choices` : { contenu: true ou false } imposé. */
-export function buildState(bodies, { experiments = mergeDefinitions(), save = null, manual = {}, choices = {} } = {}) {
+ *  Sans indice de DLC ni de mod, seul le jeu de base est compté. `choices` : { contenu: true ou false } imposé.
+ *  Sans `spoilers`, `veiled` liste ce dont le nom est à cacher. */
+export function buildState(bodies, { experiments = mergeDefinitions(), save = null, manual = {}, choices = {}, spoilers = true } = {}) {
   const saved = new Map();
   for (const [id, s] of save?.subjects ?? []) {
     const parts = split(id);
@@ -169,7 +170,21 @@ export function buildState(bodies, { experiments = mergeDefinitions(), save = nu
   }
   const extra = [...saved].filter(([k]) => !matched.has(k)).map(([, s]) => s);
   const content = Object.keys(detected).sort((a, b) => a.localeCompare(b)).map((name) => ({ name, detected: detected[name], on: isOn(name) }));
-  return { subjects: result, extra, content, mods: content.filter((c) => c.on).map((c) => c.name) };
+  return { subjects: result, veiled: spoilers ? new Set() : veiledNames(bodies, result), extra, content, mods: content.filter((c) => c.on).map((c) => c.name) };
+}
+
+const SECRET = ['Baikerbanur', 'BaikerbanurLaunchpad'];
+/** Biomes hors de Kerbin, curiosités de surface et base secrète dont aucun relevé n'est commencé : `astre@lieu` ou identifiant d'expérience. */
+function veiledNames(bodies, subjects) {
+  const veiled = new Set();
+  for (const body of bodies) {
+    const all = subjects.get(body.name), started = all.filter((s) => s.done || s.sci > 0 || s.aboard);
+    const places = new Set(started.map((s) => s.biome)), exps = new Set(started.map((s) => s.exp.id));
+    if (body.name !== 'Kerbin') for (const x of body.biomes) if (!places.has(x.name)) veiled.add(`${body.name}@${x.name}`);
+    if (body.name === 'Kerbin' && !SECRET.some((x) => places.has(x))) for (const x of SECRET) veiled.add(`Kerbin@${x}`);
+    for (const s of all) if (s.exp.feature && !exps.has(s.exp.id)) veiled.add(s.exp.id);
+  }
+  return veiled;
 }
 
 function fromSave(key, id, body, byId) {

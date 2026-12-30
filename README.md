@@ -31,7 +31,11 @@ Les noms d'astres et de biomes restent ceux du jeu en anglais. Pour corriger une
 
 ## Bases de Kerbin
 
-Sur Kerbin, le menu « Bases » affiche ou masque l'emplacement de chaque base, sur le globe et dans l'export PDF. Les quatre sites de lancement à découvrir dans le jeu (Cove, Crater, Glacier Lake, Mahi Mahi) sont masqués au départ. Dessert et Woomerang demandent l'extension Making History.
+Sur Kerbin, le menu « Bases » affiche ou masque l'emplacement de chaque base, sur le globe et dans l'export PDF. Les bases à découvrir dans le jeu n'y figurent que si les spoilers sont dévoilés. Dessert et Woomerang demandent l'extension Making History.
+
+## Spoilers
+
+Par défaut, « ??? » remplace le nom de ce que la partie n'a pas encore atteint : biomes (sauf ceux de Kerbin), curiosités de Breaking Ground et base secrète. Les totaux restent justes. La case « Dévoiler les spoilers », dans « Options », montre tous les noms, sur la page comme dans les exports.
 
 ## Couleurs
 

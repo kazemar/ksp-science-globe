@@ -81,3 +81,12 @@ test('pdf : table des objets exacte, une page par carte', async () => {
   assert.equal(text.indexOf('xref'), Number(text.match(/startxref\n(\d+)/)[1]));
   assert.match(text, /\/Count 2 .*\n?/);
 });
+
+test('Excel : les noms non atteints sont cachés sans spoilers', () => {
+  const text = (spoilers) => {
+    const state = buildState(bodies, { choices: { 'Breaking Ground': true }, spoilers });
+    return JSON.stringify(bodies.map((b) => bodySheet(b, state, { save: 'x', date: 'd', version: '1.12.5', mods: [] }).rows));
+  };
+  for (const name of ['Midland Canyon', 'Baobab', 'Baikerbanur']) assert.deepEqual([text(true).includes(name), text(false).includes(name)], [true, false], name);
+  assert.ok(text(false).includes('???') && text(false).includes('Grasslands'));
+});

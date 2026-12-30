@@ -190,3 +190,14 @@ test('détection : la sauvegarde prime sur les définitions, le choix manuel sur
   assert.deepEqual(contentOf(scenario('DeployedScience'), { choices: { 'Breaking Ground': true } }).mods, ['Breaking Ground']);
   assert.deepEqual(contentOf(scenario('DeployedScience', SEISMIC), { choices: { 'Breaking Ground': false } }).mods, []);
 });
+
+test('spoilers : noms cachés tant que rien n\'est commencé, jamais sur Kerbin sauf la base secrète', () => {
+  const options = { save: parseSave(save(sci('surfaceSample@MunSrfLandedMidlands', 1, 320, 8))), choices: { 'Breaking Ground': true }, spoilers: false };
+  const { veiled } = buildState(bodies, options);
+  assert.ok(!veiled.has('Mun@Midlands') && veiled.has('Mun@Highlands') && veiled.has('Kerbin@Baikerbanur') && !veiled.has('Kerbin@Deserts'));
+  const stone = [...veiled].find((id) => id.startsWith('ROCScience_Mun'));
+  assert.ok(stone);
+  const known = buildState(bodies, { ...options, manual: { [`${stone}@MunSrfLanded`]: 1, 'crewReport@KerbinSrfLandedBaikerbanur': 1 } }).veiled;
+  assert.ok(!known.has(stone) && !known.has('Kerbin@Baikerbanur') && !known.has('Kerbin@BaikerbanurLaunchpad'));
+  assert.equal(buildState(bodies, { ...options, spoilers: true }).veiled.size, 0);
+});

@@ -1,6 +1,6 @@
 // Bases de Kerbin. Positions en degrés, est et nord positifs, d'après le wiki de KSP ; Cove : MechJeb (LandingSites.cfg).
 // Aucune dépendance au DOM. Les noms propres restent ceux du jeu ; `key` renvoie à un texte traduit.
-// `hidden` : base que le joueur doit trouver dans le jeu (1.12), donc décochée au départ. `dlc` : extension nécessaire.
+// `hidden` : base que le joueur doit trouver dans le jeu (1.12), donc un spoiler. `dlc` : extension nécessaire.
 // L'ordre est celui des étiquettes : en cas de chevauchement, la première l'emporte.
 export const SITES = [
   { id: 'KSC', name: 'KSC', lon: -74.575, lat: -0.1025 },
@@ -13,8 +13,10 @@ export const SITES = [
   { id: 'GlacierLake', name: 'Glacier Lake', lon: 84.247, lat: 73.562, hidden: true },
   { id: 'MahiMahi', name: 'Mahi Mahi', lon: -120.75, lat: -49.8, hidden: true },
 ];
+/** Bases qui ne dévoilent rien. Baikerbanur l'est aussi tant qu'aucun relevé n'y est commencé (`veiled`, voir model.js). */
+export const knownSites = (spoilers, veiled) => SITES.filter((s) => spoilers || (!s.hidden && !veiled.has(`Kerbin@${s.id}`)));
 /** `choices` : { id: vrai ou faux } pour les bases que le joueur a cochées ou décochées. */
-export const isShown = (site, choices) => choices?.[site.id] ?? !site.hidden;
+export const isShown = (site, choices) => choices?.[site.id] ?? true;
 
 /** Place les étiquettes, à droite du point ou à gauche, sans chevauchement. `points` : [{ x, y, width }], positions des
  *  points et largeurs des textes. Renvoie pour chacun 1 (à droite), -1 (à gauche) ou 0 (pas de place). */

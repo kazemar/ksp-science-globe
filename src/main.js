@@ -1,6 +1,6 @@
 import { Globe, drawThumb } from './globe.js';
 import { bodySheet } from './checklist.js';
-import { LANGUAGES, experimentName, language, longDate, num, pct, pointsParams, setLanguage, t, tallyParams, time } from './i18n.js';
+import { LANGUAGES, language, longDate, num, pct, pointsParams, setLanguage, t, tallyParams, time } from './i18n.js';
 import { KSC, RECOVERY, SITUATIONS } from './experiments.js';
 import { OTHER_MODS, buildState, coverageOf, gathered, mergeDefinitions, tally } from './model.js';
 import { drawMapSheet } from './mapsheet.js';
@@ -11,7 +11,8 @@ import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteByI
 import { LAYERS, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
 import { parseAny } from './sfs.js';
-import { SITES, isShown, placeLabels } from './sites.js';
+import { biomeName, expName, isVeiled, kscName } from './names.js';
+import { SITES, isShown, knownSites, placeLabels } from './sites.js';
 import * as sources from './sources.js';
 
 const $ = (id) => document.getElementById(id);
@@ -33,7 +34,7 @@ const PLAIN = { Sun: [244, 196, 72], Jool: [112, 158, 58] };
 
 // ---- État ----
 const KEY = `ksp-globe-v1${sources.CHANNEL}`;
-const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, sites: {}, lang: 'en', view: {}, save: null, example: false };
+const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, sites: {}, spoilers: false, lang: 'en', view: {}, save: null, example: false };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   if (saved) Object.assign(store, saved, { save: saved.save && { ...saved.save, subjects: new Map(saved.save.subjects), aboard: new Map(saved.save.aboard), coverage: new Map(saved.save.coverage) } });
@@ -43,7 +44,7 @@ try {
 } catch { /* stockage absent ou illisible : on repart de zéro */ }
 // Vue venue d'un lien (« view » : affichage seul, « link » : avec progression) ou d'un fichier (« file »).
 // `own` garde ce qui appartient au visiteur : c'est lui qui est enregistré, jamais ce qui est montré.
-const SETTINGS = ['lang', 'palette', 'palettes', 'reversed', 'sites', 'view'];
+const SETTINGS = ['lang', 'palette', 'palettes', 'reversed', 'sites', 'spoilers', 'view'];
 const DATA = ['manual', 'definitions', 'names', 'choices', 'complete', 'save', 'example'];
 let guest = null, suffix = '';
 const readOnly = () => !!guest && guest.kind !== 'view';
@@ -125,7 +126,6 @@ function applyLanguage() {
   translatePage();
   renderPalettes();
   applyPalette();
-  renderSites();
   refresh();
   render();
   showStatus();
@@ -148,7 +148,7 @@ const globe = new Globe($('globe'), {
     const b = body(), x = b.biomes[hit.index];
     const sum = tally(x ? ofBiome(b.name, x.name) : state.subjects.get(b.name));
     const site = siteNear(e);
-    tip.replaceChildren(...(site ? [el('b', { textContent: siteName(site) })] : []), el(site ? 'span' : 'b', { textContent: x?.display ?? b.display }), ...(site ? [el('br')] : []),
+    tip.replaceChildren(...(site ? [el('b', { textContent: siteName(site) })] : []), el(site ? 'span' : 'b', { textContent: x ? biomeName(state, b, x) : b.display }), ...(site ? [el('br')] : []),
       mode === 'scan' ? t(isScanned(b.name, hit.lon, hit.lat) ? 'mapped' : 'notMapped') : t('doneOf', tallyParams(sum)), el('br'),
       join([t(hit.lat < 0 ? 'latSouth' : 'latNorth', { n: Math.abs(hit.lat) }), t(hit.lon < 0 ? 'lonWest' : 'lonEast', { n: Math.abs(hit.lon) })]));
     const r = $('globe').getBoundingClientRect();
@@ -165,7 +165,7 @@ const globe = new Globe($('globe'), {
 
 // ---- Bases de Kerbin ----
 const siteName = (s) => (s.key ? t(s.key) : s.name);
-const shownSites = () => (current === 'Kerbin' ? SITES.filter((s) => isShown(s, store.sites)) : []);
+const shownSites = () => (current === 'Kerbin' ? knownSites(store.spoilers, state.veiled).filter((s) => isShown(s, store.sites)) : []);
 /** Points et étiquettes posés sur le globe, recalculés à chaque image dessinée. */
 function placeSites() {
   const marks = [...$('sites').children].map((node) => ({ node, at: globe.project(Number(node.dataset.lon), Number(node.dataset.lat)) }));
@@ -189,21 +189,22 @@ function showSites() {
 }
 /** Liste à cocher : toutes, puis une par une. */
 function renderSites() {
+  const sites = knownSites(store.spoilers, state.veiled), left = SITES.length - sites.length;
   const box = (text, note, change) => {
     const input = el('input', { type: 'checkbox' });
     input.addEventListener('change', () => { change(input.checked); persist(); update(); showSites(); });
     return { input, row: el('label', {}, input, el('span', {}, text, ...(note ? [' ', el('span', { className: 'auto', textContent: note })] : []))) };
   };
-  const all = box(t('sitesAll'), '', (on) => { store.sites = Object.fromEntries(SITES.map((s) => [s.id, on])); });
-  const each = SITES.map((s) => box(siteName(s), s.dlc ?? (s.hidden ? t('siteHidden') : ''), (on) => { store.sites = { ...store.sites, [s.id]: on }; }));
+  const all = box(t('sitesAll'), '', (on) => { store.sites = { ...store.sites, ...Object.fromEntries(sites.map((s) => [s.id, on])) }; });
+  const each = sites.map((s) => box(siteName(s), s.dlc ?? (s.hidden ? t('siteHidden') : ''), (on) => { store.sites = { ...store.sites, [s.id]: on }; }));
   function update() {
-    const on = SITES.map((s) => isShown(s, store.sites));
+    const on = sites.map((s) => isShown(s, store.sites));
     each.forEach(({ input }, i) => { input.checked = on[i]; });
     all.input.checked = on.every(Boolean);
     all.input.indeterminate = !all.input.checked && on.some(Boolean);
   }
   update();
-  $('sites-list').replaceChildren(all.row, ...each.map((x) => x.row));
+  $('sites-list').replaceChildren(all.row, ...each.map((x) => x.row), ...(left ? [el('p', { className: 'auto', textContent: t('sitesVeiled', { n: left }) })] : []));
 }
 
 async function loadMap(name) {
@@ -247,7 +248,8 @@ function select(target) {
 
 // ---- Affichage ----
 function refresh() {
-  state = buildState(bodies, { experiments: mergeDefinitions(store.definitions, store.names, language().id), save: store.save, manual: manual(), choices: choices() });
+  state = buildState(bodies, { experiments: mergeDefinitions(store.definitions, store.names, language().id), save: store.save, manual: manual(), choices: choices(), spoilers: store.spoilers });
+  renderSites();
   if (mode === 'scan' && !scanned()) mode = 'progress';
   $('mods').replaceChildren(el('legend', { textContent: t('content') }), ...state.content.map(({ name, detected, on }) => {
     const box = el('input', { type: 'checkbox', checked: on }), auto = t(detected ? 'detected' : 'notDetected');
@@ -309,7 +311,7 @@ function rememberView() {
 }
 
 function describe(s) {
-  const parts = [experimentName(s.exp), t(`${s.exp.recovery ? 'recovery' : 'sit'}.${s.sit}`)];
+  const parts = [expName(state, s.exp), t(`${s.exp.recovery ? 'recovery' : 'sit'}.${s.sit}`)];
   if (s.manual) parts.push(t('checked'));
   else if (s.done) parts.push(t('done'));
   else if (s.ratio) parts.push(t('partial', { percent: pct(Math.round(s.ratio * 100)) }));
@@ -342,7 +344,7 @@ function grid(list) {
   const rows = [...new Map(list.map((s) => [s.exp.id, s.exp])).values()];
   return el('table', { className: 'grid' },
     el('thead', {}, el('tr', {}, el('th', { textContent: t('experiment'), scope: 'col' }), ...sits.map((x) => el('th', { textContent: t(`sit.${x.id}`), scope: 'col' })))),
-    el('tbody', {}, ...rows.map((e) => el('tr', {}, el('th', { textContent: experimentName(e), scope: 'row' }),
+    el('tbody', {}, ...rows.map((e) => el('tr', {}, el('th', { textContent: expName(state, e), scope: 'row' }),
       ...sits.map((x) => {
         const s = list.find((y) => y.exp.id === e.id && y.sit === x.id);
         return el('td', {}, ...(s ? [cell(s)] : []));
@@ -380,6 +382,8 @@ function section(id, title, items, ...content) {
   return node;
 }
 
+const veil = () => el('p', { className: 'note', textContent: t('veiled') });
+
 function renderDetail() {
   const box = $('detail'), b = body(), all = state.subjects.get(current);
   const summary = (list) => {
@@ -391,7 +395,8 @@ function renderDetail() {
     const list = biome.ksc ? ofKsc(biome.biome) : ofBiome(current, biome.biome);
     const back = el('button', { className: 'back', textContent: t('back', { body: b.display }) });
     back.addEventListener('click', () => select(null));
-    box.replaceChildren(back, el('h2', { textContent: info.display ?? t(`ksc.${info.name}`) }), summary(list));
+    box.replaceChildren(back, el('h2', { textContent: biome.ksc ? kscName(state, info) : biomeName(state, b, info) }), summary(list));
+    if (isVeiled(state, current, info.name)) box.append(veil());
     if (list.length) box.append(grid(list), key());
     if (info.unreachable) box.append(el('p', { className: 'note', textContent: t('unreachable') }));
     else if (info.area === 0) box.append(el('p', { className: 'note', textContent: t('notOnMap') }));
@@ -401,11 +406,11 @@ function renderDetail() {
   box.replaceChildren(el('h2', { textContent: t(b.biomes.length ? 'wholeBody' : 'possible') }), summary(global), grid(global), key());
   if (b.biomes.length) {
     box.append(section('biomes', t('biomes'), all.filter((s) => s.biome && !s.ksc), progressRows(b.biomes.filter((x) => !x.unreachable).map((x) => ({
-      label: x.display, color: x.color, list: ofBiome(current, x.name), target: { biome: x.name },
-    })))));
+      label: biomeName(state, b, x), color: x.color, list: ofBiome(current, x.name), target: { biome: x.name },
+    }))), ...(b.biomes.some((x) => isVeiled(state, current, x.name)) ? [veil()] : [])));
   }
   if (current === 'Kerbin') {
-    box.append(section('ksc', t('spaceCenter'), all.filter((s) => s.ksc), progressRows(KSC.map((x) => ({ label: t(`ksc.${x.name}`), list: ofKsc(x.name), target: { biome: x.name, ksc: true } })))));
+    box.append(section('ksc', t('spaceCenter'), all.filter((s) => s.ksc), progressRows(KSC.map((x) => ({ label: kscName(state, x), list: ofKsc(x.name), target: { biome: x.name, ksc: true } }))), ...(KSC.some((x) => isVeiled(state, current, x.name)) ? [veil()] : [])));
   }
   const list = (items, label) => el('ul', { className: 'list' }, ...items.map((s) => {
     const what = el('span', { className: 'what', textContent: label(s) });
@@ -424,7 +429,8 @@ function renderDetail() {
     const { ready } = tally(items);
     box.append(section(`mod:${mod}`, modName(mod), items,
       ...(ready >= 0.05 ? [el('p', { className: 'ready', textContent: t('analyze', pointsParams(ready)) })] : []),
-      new Set(items.map((s) => s.exp.id)).size === items.length ? list(items, (s) => experimentName(s.exp)) : grid(items)));
+      new Set(items.map((s) => s.exp.id)).size === items.length ? list(items, (s) => expName(state, s.exp)) : grid(items),
+      ...(items.some((s) => state.veiled.has(s.exp.id)) ? [veil()] : [])));
   }
   const returns = all.filter((s) => s.exp.recovery);
   box.append(section('recoveries', t('recoveries'), returns, el('p', { className: 'meta', textContent: t('recoveriesHelp') }), list(returns, (s) => t(`recovery.${s.sit}`))));
@@ -629,6 +635,8 @@ function renderPalettes() { $('palette-list').replaceChildren(...[...PALETTES, .
 renderPalettes();
 $('reversed').checked = store.reversed;
 $('reversed').addEventListener('change', () => { store.reversed = $('reversed').checked; choosePalette(store.palette); renderPalettes(); });
+$('spoilers').checked = store.spoilers;
+$('spoilers').addEventListener('change', () => { store.spoilers = $('spoilers').checked; persist(); refresh(); render(); });
 $('language').append(...LANGUAGES.map((l) => el('option', { value: l.id, textContent: l.name, lang: l.id })));
 $('language').value = language().id;
 $('language').addEventListener('change', () => { store.lang = $('language').value; persist(); applyLanguage(); });
@@ -666,10 +674,10 @@ async function mapPage(b, view, bit, projection) {
   const points = (list) => { const g = gathered(list); return `${num(g.sci)} / ${num(g.cap)}`; };
   const exps = new Map();
   for (const s of all) exps.set(s.exp.id, [...(exps.get(s.exp.id) ?? []), s]);
-  const biomes = b.biomes.flatMap((x, i) => (x.unreachable ? [] : [{ label: x.display, color: colors[i], level: levels?.[i], value: count(ofBiome(b.name, x.name)) }]));
+  const biomes = b.biomes.flatMap((x, i) => (x.unreachable ? [] : [{ label: biomeName(state, b, x), color: colors[i], level: levels?.[i], value: count(ofBiome(b.name, x.name)) }]));
   if (b.name === 'Kerbin') biomes.push({ label: t('spaceCenter'), value: count(all.filter((s) => s.ksc)) });
   biomes.push({ label: t(b.biomes.length ? 'wholeShort' : 'possible'), value: count(all.filter((s) => !s.biome)) });
-  const rows = [...exps.values()].map((list) => ({ label: experimentName(list[0].exp), value: points(list), list }));
+  const rows = [...exps.values()].map((list) => ({ label: expName(state, list[0].exp), value: points(list), list }));
   const percent = pct(coverageOf(store.save, b.name)?.percent[bit] ?? 0);
   return drawMapSheet({
     name: b.display, save: gameName(), date: t('exportedOn', { date: longDate(Date.now()) }), version: gameVersion(),
@@ -739,6 +747,7 @@ function showStore() {
   restoreView();
   $('language').value = setLanguage(store.lang).id;
   $('reversed').checked = store.reversed;
+  $('spoilers').checked = store.spoilers;
   $('layer').value = layer;
   if (store.view.projection) $('pdf-projection').value = store.view.projection;
   $('link').hidden = true;
@@ -764,7 +773,6 @@ $('guest-adopt').addEventListener('click', () => {
 });
 
 // ---- Démarrage ----
-renderSites();
 $('layer').value = layer;
 refresh();
 $('bodies').append(...bodies.map((b) => {
