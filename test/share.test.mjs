@@ -74,3 +74,9 @@ test('lien : la couche d\'altitude suit la vue Avancement, et elle seule', async
   assert.equal((await link('progress')).view.view.situation, 'FlyingLow');
   assert.equal((await link('biomes')).view.view.situation, '');
 });
+
+test('lien : la couche du menu SCANsat est transmise, dans cette vue seulement', async () => {
+  const layerOf = async (mode) => (await decodeShare(`#Mun${await encodeShare({ ...view, mode, layer: 64 })}`, bodies)).view.view.layer;
+  assert.equal(await layerOf('scan'), 64);
+  assert.equal(await layerOf('biomes'), 0);
+});

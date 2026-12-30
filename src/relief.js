@@ -1,10 +1,14 @@
 // Cartes d'altitude et cartes visuelles, à la manière de SCANsat. Aucune dépendance au DOM.
 // Données : public/data/maps/, produites par tools/build_maps.py.
 
-/** Couches SCANsat qui dévoilent chaque vue : basse ou haute résolution pour l'altitude et le visuel. */
-export const VIEW_BITS = { biomes: 8, height: 1 | 2, visual: 4 | 64 };
-/** Vue qui montre une couche SCANsat ; les biomes pour les ressources et les anomalies, comme dans l'ancienne vue Cartographie. */
-export const viewOfLayer = (bit) => Object.keys(VIEW_BITS).find((view) => VIEW_BITS[view] & bit) ?? 'biomes';
+/** Couche SCANsat des biomes, qui dévoile aussi la vue Biomes. */
+export const BIOME_BIT = 8;
+/** Couches sans carte à dévoiler (ressources, anomalies) : seule leur couverture est montrée, sur fond de biomes. */
+const COVERAGE_ONLY = 128 | 256 | 16;
+/** Image d'une couche SCANsat, en basse comme en haute résolution. */
+export const pictureOf = (bit) => (bit & (1 | 2) ? 'height' : bit & (4 | 64) ? 'visual' : 'biomes');
+/** Couche à voiler hors des zones scannées, ou 0. `revealed` : le joueur a choisi de dévoiler les biomes. */
+export const maskOf = (bit, revealed) => (!revealed || bit & COVERAGE_ONLY ? bit : 0);
 
 const SEA = [38, 84, 122];
 const STOPS = [[44, 98, 82], [122, 160, 98], [228, 210, 146], [190, 128, 80], [130, 86, 74], [246, 243, 239]];

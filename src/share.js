@@ -23,7 +23,6 @@ const cleanStops = (stops) => list(stops).slice(0, 256).filter((c) => Array.isAr
 const cleanPalettes = (palettes) => list(palettes).map((p) => ({
   id: `gpl:${text(p?.id).replace(/^gpl:/, '')}`, name: text(p?.name, 40) || 'GPL', stops: cleanStops(p?.stops), ...(Number.isInteger(p?.outline) && { outline: p.outline }),
 })).filter((p) => p.stops.length >= 3);
-// `layer` ne sert plus qu'aux anciens liens et réglages (vue Cartographie).
 const cleanView = (v) => ({ mode: text(v?.mode), layer: number(v?.layer), situation: text(v?.situation, 20), body: text(v?.body), projection: text(v?.projection) });
 const cleanSave = (s) => (s && typeof s === 'object' ? {
   title: text(s.title), version: text(s.version, 20),
@@ -111,8 +110,9 @@ function unpackProgress(bodies, content) {
 }
 
 /** Partie de l'adresse après l'astre. `progress` : { bodies, state, experiments, title, version, example }, ou null pour l'affichage seul. */
-export async function encodeShare({ mode, situation, lang, palette, reversed }, progress = null) {
+export async function encodeShare({ mode, layer, situation, lang, palette, reversed }, progress = null) {
   const q = new URLSearchParams({ share: 1, view: mode, lang });
+  if (mode === 'scan') q.set('layer', layer);
   if (mode === 'progress' && situation) q.set('situation', situation);
   if (palette.id.startsWith('gpl:')) { q.set('colors', hex(palette.stops)); q.set('name', palette.name); } else q.set('palette', palette.id);
   if (reversed) q.set('reversed', 1);

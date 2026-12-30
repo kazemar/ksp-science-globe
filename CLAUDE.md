@@ -14,7 +14,7 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - `src/experiments.js` : catalogue des expériences, masques, mini-biomes du KSC
 - `src/sfs.js` : lecture de `persistent.sfs`, `ScienceDefs.cfg` et de l'export du plugin
 - `src/scansat.js` : décodage de la couverture SCANsat, seuils de science
-- `src/relief.js` : altimétrie (couleurs, ombrage, légende) et couches SCANsat qui dévoilent chaque vue (`VIEW_BITS`) ; dans `main.js`, `visible()` décide de ce qui est voilé, pour le globe, les vignettes, les limites et le PDF
+- `src/relief.js` : altimétrie (couleurs, ombrage, légende) et image et voile de chaque couche du menu SCANsat (`pictureOf`, `maskOf`) ; dans `main.js`, `visible()` décide de ce qui est voilé, pour le globe, les vignettes, les limites et le PDF
 - `src/model.js` : relevés possibles, croisement avec la sauvegarde, totaux
 - `src/palettes.js` : jeux de couleurs, lecture des palettes `.gpl` ajoutées (gardées dans `store.palettes`), et motifs de la vue Avancement (motifs dessinés deux fois : shader de `globe.js` et `hasInk` pour les vignettes, à garder identiques)
 - `src/i18n.js` et `src/locales/*.js` : textes de l'interface, une clé par texte, `en.js` fait référence ; bâtiments du KSC : `kscName`, jamais la clé `ksc.` seule (spoiler)

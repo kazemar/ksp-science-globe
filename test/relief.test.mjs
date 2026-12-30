@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { VIEW_BITS, altitudeAt, heightColor, heightSteps, paintRelief, pixelAt, viewOfLayer } from '../src/relief.js';
+import { altitudeAt, heightColor, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from '../src/relief.js';
 import { ATMOSPHERE_TOP, altitudeBand } from '../src/experiments.js';
-import { isCovered } from '../src/scansat.js';
+import { LAYERS } from '../src/scansat.js';
 
 const data = new URL('../public/data/', import.meta.url);
 const bodies = JSON.parse(readFileSync(new URL('bodies.json', data))), scales = JSON.parse(readFileSync(new URL('maps/scales.json', data)));
@@ -37,18 +37,13 @@ test('relief : couleurs aux bornes, terrain plat sans ombre, légende arrondie',
   assert.deepEqual([...flat.slice(0, 4)], [...heightColor(400, scale), 255]);
 });
 
-test('zones scannées : basse ou haute résolution suffit pour l\'altimétrie et le visuel', () => {
-  const cells = new Uint16Array(360 * 180);
-  [1, 2, 4, 64, 8].forEach((bit, x) => { cells[x * 180] = bit; });
-  const seen = (view) => [0, 1, 2, 3, 4].map((x) => isCovered(cells, VIEW_BITS[view], x - 179.5, -89.5));
-  assert.deepEqual(seen('height'), [true, true, false, false, false]);
-  assert.deepEqual(seen('visual'), [false, false, true, true, false]);
-  assert.deepEqual(seen('biomes'), [false, false, false, false, true]);
+test('couches SCANsat : image de chacune, et ce qui reste voilé une fois les biomes dévoilés', () => {
+  assert.deepEqual(LAYERS.map((l) => pictureOf(l.bit)), ['height', 'height', 'biomes', 'visual', 'biomes', 'visual', 'biomes', 'biomes']);
+  assert.ok(LAYERS.every((l) => maskOf(l.bit, false) === l.bit));
+  assert.deepEqual(LAYERS.filter((l) => maskOf(l.bit, true)).map((l) => l.bit), [256, 128, 16]);
+  assert.equal(maskOf(0, false), 0);
 });
 
-test('ancienne vue Cartographie : chaque couche mène à une vue existante', () => {
-  assert.deepEqual([1, 2, 4, 64, 8, 256, 0].map(viewOfLayer), ['height', 'height', 'visual', 'visual', 'biomes', 'biomes', 'biomes']);
-});
 
 test('altitudes : tranches continues, vol seulement avec une atmosphère', () => {
   for (const b of bodies) {

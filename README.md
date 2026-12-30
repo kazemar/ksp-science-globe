@@ -40,7 +40,7 @@ Sur onze autres astres, le menu « Sites cachés » fait de même pour les easte
 Dans « Options », deux cases, décochées par défaut :
 
 - « Sites cachés » : sans elle, les bases et les sites à découvrir dans le jeu ne sont pas montrés, et « ??? » remplace le nom de Baikerbanur tant que la partie n'y a aucun relevé. Les totaux restent justes.
-- « Biomes » : sans elle, les vues « Biomes », « Altimétrie » et « Visuel » ne montrent que les zones déjà scannées avec SCANsat. La vue « Avancement » et les listes ne changent pas.
+- « Biomes » : sans elle, les vues « Biomes » et « SCANsat » ne montrent que les zones déjà scannées avec SCANsat. La vue « Avancement » et les listes ne changent pas.
 
 Le choix vaut pour la page comme pour les exports.
 
@@ -48,11 +48,11 @@ Le choix vaut pour la page comme pour les exports.
 
 Au-dessus des colonnes du tableau, un bouton radio choisit ce que montre la vue « Avancement » : tout, posé, vol bas, vol haut, espace bas ou espace haut. Il est grisé dans les autres vues. Le globe, les vignettes, leurs pourcentages et l'export PDF suivent ; un tiret signale un astre sans cette couche (pas de vol sans atmosphère). Les relevés amerris ne comptent que dans « Tout ».
 
-## Altimétrie et visuel
+## Vue SCANsat
 
-Ces deux vues reprennent les cartes de SCANsat, sur le globe et dans l'export PDF. En altimétrie, la bulle donne l'altitude sous le pointeur.
+Son menu regroupe les couches de SCANsat : altimétrie, visuel, biomes, ressources et anomalies. Pour les deux dernières, seule la couverture est montrée. L'altimétrie et le visuel fonctionnent sur le globe et dans l'export PDF. En altimétrie, la bulle donne l'altitude sous le pointeur.
 Les altitudes sont approchées : 256 niveaux par astre, soit un pas de 20 à 120 m. L'échelle est calée sur le plus haut sommet connu de chaque astre ; pour Minmus et Laythe, dont la carte est écrêtée, elle est estimée, et les sommets portent « 5 000 m et plus ».
-Kerbol et Jool n'ont pas de sol, donc pas de carte. Les ressources n'y sont pas : elles changent d'une partie à l'autre.
+Kerbol et Jool n'ont pas de sol, donc pas de carte. Les gisements ne sont pas dessinés : ils changent d'une partie à l'autre.
 
 ## Couleurs
 
@@ -129,7 +129,7 @@ Les valeurs du jeu de base, de Breaking Ground et de SCANsat sont intégrées. P
 
 Sans ces fichiers, les relevés de mods déjà faits apparaissent quand même sous « Autres mods », mais pas ceux qui restent à faire.
 
-**SCANsat** : la couverture est lue dans la sauvegarde. Les vues « Biomes », « Altimétrie » et « Visuel » en donnent la part scannée et voilent le reste, sauf si l'on choisit de tout montrer,
+**SCANsat** : la couverture est lue dans la sauvegarde. Les vues « Biomes » et « SCANsat » en donnent la part scannée et voilent le reste, sauf si l'on choisit de tout montrer,
 et la section SCANsat indique les points à prendre avec « Analyze Data ».
 
 Non pris en charge : les planètes ajoutées par des mods, et les échantillons d'astéroïdes et de comètes.
