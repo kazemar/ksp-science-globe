@@ -3,6 +3,8 @@
 Globes 3D des astres de Kerbal Space Program 1.12.5, colorés selon l'avancement des relevés de science.
 L'application lit la sauvegarde du jeu, dans le navigateur : pas de compte, pas de base de données.
 
+Nom affiché sur la page : « Kartographic Science Progress ». Les liens « Infos » et « Auteur » ouvrent une présentation ; les catégories de la fiche se déplient d'un clic.
+
 ## Démarrer
 
 ```

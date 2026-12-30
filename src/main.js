@@ -321,6 +321,16 @@ function progressRows(items) {
   }));
 }
 
+/** Catégorie repliée au départ. L'état survit au réaffichage, qui a lieu à chaque case cochée et à chaque sauvegarde suivie. */
+const unfolded = new Set();
+function section(id, title, items, ...content) {
+  const sum = tally(items), count = `${num(sum.done)} / ${num(sum.total)}`;
+  const node = el('details', { className: 'section', open: unfolded.has(id) },
+    el('summary', {}, el('h3', { textContent: title }), el('span', { className: 'n', textContent: sum.ready >= 0.05 ? `${t('pointsReady', pointsParams(sum.ready))} · ${count}` : count })), ...content);
+  node.addEventListener('toggle', () => { if (node.open) unfolded.add(id); else unfolded.delete(id); });
+  return node;
+}
+
 function renderDetail() {
   const box = $('detail'), b = body(), all = state.subjects.get(current);
   const summary = (list) => {
@@ -341,12 +351,12 @@ function renderDetail() {
   const global = all.filter((s) => !s.biome && !s.exp.mod && !s.exp.recovery);
   box.replaceChildren(el('h2', { textContent: t(b.biomes.length ? 'wholeBody' : 'possible') }), summary(global), grid(global), key());
   if (b.biomes.length) {
-    box.append(el('h3', { textContent: t('biomes') }), progressRows(b.biomes.filter((x) => !x.unreachable).map((x) => ({
+    box.append(section('biomes', t('biomes'), all.filter((s) => s.biome && !s.ksc), progressRows(b.biomes.filter((x) => !x.unreachable).map((x) => ({
       label: x.display, color: x.color, list: ofBiome(current, x.name), target: { biome: x.name },
-    }))));
+    })))));
   }
   if (current === 'Kerbin') {
-    box.append(el('h3', { textContent: t('spaceCenter') }), progressRows(KSC.map((x) => ({ label: t(`ksc.${x.name}`), list: ofKsc(x.name), target: { biome: x.name, ksc: true } }))));
+    box.append(section('ksc', t('spaceCenter'), all.filter((s) => s.ksc), progressRows(KSC.map((x) => ({ label: t(`ksc.${x.name}`), list: ofKsc(x.name), target: { biome: x.name, ksc: true } })))));
   }
   const list = (items, label) => el('ul', { className: 'list' }, ...items.map((s) => {
     const what = el('span', { className: 'what', textContent: label(s) });
@@ -362,13 +372,13 @@ function renderDetail() {
   for (const mod of state.mods) {
     const items = all.filter((s) => s.exp.mod === mod && !s.biome);
     if (!items.length) continue;
-    box.append(el('h3', { textContent: modName(mod) }));
-    const ready = tally(items).ready;
-    if (ready >= 0.05) box.append(el('p', { className: 'ready', textContent: t('analyze', pointsParams(ready)) }));
-    box.append(new Set(items.map((s) => s.exp.id)).size === items.length ? list(items, (s) => experimentName(s.exp)) : grid(items));
+    const { ready } = tally(items);
+    box.append(section(`mod:${mod}`, modName(mod), items,
+      ...(ready >= 0.05 ? [el('p', { className: 'ready', textContent: t('analyze', pointsParams(ready)) })] : []),
+      new Set(items.map((s) => s.exp.id)).size === items.length ? list(items, (s) => experimentName(s.exp)) : grid(items)));
   }
   const returns = all.filter((s) => s.exp.recovery);
-  box.append(el('h3', { textContent: t('recoveries') }), list(returns, (s) => t(`recovery.${s.sit}`)));
+  box.append(section('recoveries', t('recoveries'), returns, list(returns, (s) => t(`recovery.${s.sit}`))));
   if (state.extra.length) {
     box.append(el('details', { className: 'note' }, el('summary', { textContent: t('extra', { n: state.extra.length }) }),
       el('p', { textContent: state.extra.map((s) => s.id).join(', ') })));
@@ -454,6 +464,16 @@ for (const id of ['file', 'palette-file', 'config-file']) $(id).addEventListener
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.add('drop'); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
 addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); if (e.dataTransfer.files.length) readFiles([...e.dataTransfer.files]); });
+
+for (const button of document.querySelectorAll('[data-dialog]')) {
+  const dialog = $(button.dataset.dialog);
+  button.addEventListener('click', () => { dialog.showModal(); dialog.scrollTop = 0; });
+  // Un clic hors du cadre ferme la fenêtre (le fond a la fenêtre elle-même pour cible).
+  dialog.addEventListener('click', (e) => {
+    const r = dialog.getBoundingClientRect();
+    if (e.target === dialog && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) dialog.close();
+  });
+}
 
 const PANELS = { more: 'options', export: 'exports', share: 'sharing' };
 for (const id of Object.keys(PANELS)) $(id).addEventListener('click', () => {

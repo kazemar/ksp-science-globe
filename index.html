@@ -29,6 +29,11 @@
     <nav id="bodies" data-i18n-label="bodies"></nav>
   </section>
   <aside class="sheet">
+    <div class="brand">
+      <h2>Kartographic Science Progress</h2>
+      <p data-i18n="tagline">Live tracking of your exploration of the Kerbol system (Kerbal Space Program).</p>
+      <div class="links"><button data-dialog="about" aria-haspopup="dialog" data-i18n="about">About</button><button data-dialog="author" aria-haspopup="dialog" data-i18n="author">Author</button></div>
+    </div>
     <div id="guest" role="status" hidden>
       <p id="guest-text"></p>
       <div class="buttons"><button id="guest-adopt" data-i18n="guestAdopt">Keep this configuration</button><button id="guest-leave" data-i18n="guestLeave">Back to my data</button></div>
@@ -92,6 +97,30 @@
     <div id="detail"></div>
   </aside>
 </main>
+<dialog id="about" aria-labelledby="about-title">
+  <h2 id="about-title" data-i18n="aboutTitle">How it works</h2>
+  <p data-i18n="aboutIntro"></p>
+  <ul>
+    <li data-i18n="aboutOpen"></li>
+    <li data-i18n="aboutRead"></li>
+    <li data-i18n="aboutLive"></li>
+    <li data-i18n="aboutMore"></li>
+  </ul>
+  <h3 data-i18n="safeTitle">Security and data</h3>
+  <ul>
+    <li><span data-i18n="safeCode"></span> <a href="https://github.com/kazemar/ksp-science-globe" target="_blank" rel="noopener noreferrer" data-i18n="safeCodeLink">View the code on GitHub</a></li>
+    <li data-i18n="safeSave"></li>
+    <li data-i18n="safeData"></li>
+    <li data-i18n="safeShare"></li>
+  </ul>
+  <form method="dialog" class="buttons"><button data-i18n="close">Close</button></form>
+</dialog>
+<dialog id="author" aria-labelledby="author-name">
+  <h2 id="author-name"><a href="https://www.linkedin.com/in/karl-azemar" target="_blank" rel="noopener noreferrer">Karl Azémar</a></h2>
+  <p data-i18n="authorJob"></p>
+  <p data-i18n="authorStory"></p>
+  <form method="dialog" class="buttons"><button data-i18n="close">Close</button></form>
+</dialog>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
