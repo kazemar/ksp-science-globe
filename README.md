@@ -37,10 +37,13 @@ Sur onze autres astres, le menu « Sites cachés » fait de même pour les easte
 
 ## Spoilers
 
-Dans « Options », deux cases, décochées par défaut :
+Dans « Options », trois cases, décochées par défaut :
 
 - « Sites cachés » : sans elle, les bases et les sites à découvrir dans le jeu ne sont pas montrés, et « ??? » remplace le nom de Baikerbanur tant que la partie n'y a aucun relevé. Les totaux restent justes.
-- « Biomes » : sans elle, les vues « Biomes » et « SCANsat » ne montrent que les zones déjà scannées avec SCANsat. La vue « Avancement » et les listes ne changent pas.
+- « Biomes » : sans elle, la vue « Biomes » ne montre que les zones déjà scannées avec SCANsat. La vue « Avancement » et les listes ne changent pas.
+- « SCANsat » : de même pour l'altimétrie, le visuel et les biomes du menu SCANsat. Les ressources et les anomalies restent limitées à la couverture de la sauvegarde.
+
+Si rien n'est scanné sur l'astre pour la vue choisie, la carte montre son visuel haute résolution.
 
 Le choix vaut pour la page comme pour les exports.
 
