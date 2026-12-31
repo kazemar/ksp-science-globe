@@ -55,7 +55,7 @@ Dans la vue « Avancement », des anneaux entourent le globe, un par altitude : 
 
 Le bouton « Astres » ouvre la frise des planètes et des lunes, masquée au départ.
 
-Sur téléphone, la ligne à deux chevrons, sous le nom de l'astre, agrandit la carte : un appui ou un glissement vers le bas masque les menus et la fiche, un second appui ou un glissement vers le haut les ramène.
+Sur téléphone, la ligne à chevron, sous le nom de l'astre, agrandit la carte : un appui ou un glissement vers le bas masque les menus et la fiche, un second appui ou un glissement vers le haut les ramène.
 
 ## Légende des biomes
 

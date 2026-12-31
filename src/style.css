@@ -301,7 +301,7 @@ h3 { font: 600 21px/1.2 var(--title); margin: 28px 0 8px; }
   h1 { font-size: 40px; }
   .stage header p { margin: 0; max-width: none; flex: 1; font-size: 14px; line-height: 1.3; text-align: end; }
   .stage header #veil-hint { flex-basis: 100%; margin-top: 6px; text-align: start; }
-  /* Trait sous le nom de l'astre, avec deux chevrons : agrandit ou réduit la carte. */
+  /* Trait sous le nom de l'astre, avec un chevron : agrandit ou réduit la carte. */
   #enlarge { grid-area: 3 / 1; display: grid; place-items: center; height: 32px; margin: -10px 16px; padding: 0; border: 0; background: linear-gradient(#ffffff59, #ffffff59) center / 100% 2px no-repeat; color: #fff; touch-action: none; }
   #enlarge svg { width: 60px; padding: 0 8px; border-radius: 12px; background: #1c4857; }
   .enlarged #enlarge { margin-bottom: 0; }
