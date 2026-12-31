@@ -248,8 +248,35 @@ const globe = new Globe($('globe'), {
 /** Grand écran : fiche à droite du globe. Sinon, elle glisse par-dessus. */
 const wide = matchMedia('(min-width: 901px)');
 const setInset = () => (wide.matches ? globe.setInset(80, 130) : globe.setInset(0, 0));
-wide.addEventListener('change', setInset);
+wide.addEventListener('change', () => { setInset(); enlarge(false); });
 setInset();
+/** Petit écran : la carte prend toute la hauteur, seule la ligne du nom de l'astre reste. */
+const enlarged = () => document.body.classList.contains('enlarged');
+const fillStage = () => globe.setFill(enlarged() && mode !== 'progress' ? 0.92 : 0.62);
+function enlarge(on) {
+  document.body.classList.toggle('enlarged', on);
+  $('enlarge').setAttribute('aria-pressed', String(on));
+  if (on) scrollTo(0, 0);
+  fillStage();
+}
+// Un appui bascule ; glisser vers le bas agrandit, vers le haut réduit.
+// Un glissement au doigt n'est suivi d'aucun clic, à la souris si : `swiped` évite de compter deux fois.
+let pulled = 0;
+let swiped = false;
+$('enlarge').addEventListener('pointerdown', (e) => {
+  pulled = e.clientY;
+  swiped = false;
+  $('enlarge').setPointerCapture(e.pointerId);
+});
+$('enlarge').addEventListener('pointerup', (e) => {
+  const way = e.clientY - pulled;
+  swiped = Math.abs(way) > 12;
+  if (swiped) enlarge(way > 0);
+});
+$('enlarge').addEventListener('click', (e) => {
+  if (!swiped || !e.detail) enlarge(!enlarged());
+  swiped = false;
+});
 
 // ---- Altitudes ----
 /** Altitudes de l'astre affiché, du sol vers l'espace. */
@@ -441,7 +468,7 @@ function select(target) {
   highlight();
   renderDetail();
   document.querySelector('.sheet').scrollTop = 0;
-  if (target && !wide.matches) $('detail').scrollIntoView(); // la fiche est sous le globe
+  if (target && !wide.matches && !enlarged()) $('detail').scrollIntoView(); // la fiche est sous le globe
 }
 
 // ---- Affichage ----
@@ -509,6 +536,7 @@ function render() {
   renderRamp();
   renderBiomeLegend();
   renderAltitudes();
+  fillStage();
   $('pdf-current').textContent = `${b.display} · ${viewName(mode)}`;
   for (const m of MODES) $(`mode-${m}`).setAttribute('aria-pressed', mode === m);
   for (const button of document.querySelectorAll('[data-body]')) {

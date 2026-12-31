@@ -139,6 +139,7 @@ export default {
   layerEvery: 'Alle',
   hideBodies: 'Himmelskörper ausblenden',
   north: 'Ansicht nach Norden ausrichten',
+  enlargeMap: 'Karte vergrößern',
   sampleData: 'Beispiel',
   onGround: 'am Boden',
   keySaved: 'Im Spielstand',

@@ -139,6 +139,7 @@ export default {
   layerEvery: '全部',
   hideBodies: '隐藏天体',
   north: '视图重新朝北',
+  enlargeMap: '放大地图',
   sampleData: '示例',
   onGround: '地面',
   keySaved: '存档中已有',

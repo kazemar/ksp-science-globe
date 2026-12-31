@@ -139,6 +139,7 @@ export default {
   layerEvery: 'Todo',
   hideBodies: 'Ocultar los astros',
   north: 'Reorientar la vista al norte',
+  enlargeMap: 'Ampliar el mapa',
   sampleData: 'Muestra',
   onGround: 'en el suelo',
   keySaved: 'En la partida',

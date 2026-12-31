@@ -141,6 +141,7 @@ export default {
   layerEvery: 'All',
   hideBodies: 'Hide celestial bodies',
   north: 'Face north again',
+  enlargeMap: 'Enlarge the map',
   sampleData: 'Sample',
   onGround: 'on the ground',
   keySaved: 'In the save',

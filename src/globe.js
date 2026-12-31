@@ -108,6 +108,8 @@ export class Globe {
     });
   }
 
+  fill = 0.62; // de quoi loger les anneaux d'altitude
+
   resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
     if (!w || !h) return;
@@ -126,8 +128,17 @@ export class Globe {
   /** Marges à droite et à gauche, en pixels, laissées aux étiquettes. */
   setInset(left, right) { this.inset = { left, right }; this.resize(); }
 
+  /** Part de la place libre occupée par le globe ; le zoom choisi est gardé. */
+  setFill(fill) {
+    if (fill === this.fill) return;
+    const zoom = this.placed ? this.camera.position.length() / this.fit() : 1;
+    this.fill = fill;
+    if (this.placed) this.camera.position.setLength(zoom * this.fit());
+    this.dirty = true;
+  }
+
   /** Distance qui laisse autour du globe la place des anneaux d'altitude. */
-  fit() { return 1 / Math.sin(Math.atan(((0.62 * this.placed.room * 2) / this.placed.h) * HALF_VIEW)); }
+  fit() { return 1 / Math.sin(Math.atan(((this.fill * this.placed.room * 2) / this.placed.h) * HALF_VIEW)); }
 
   /** Globe à l'écran, en pixels depuis le coin du canvas : centre, rayon et demi-place libre ; null avant le premier affichage. */
   disc() {

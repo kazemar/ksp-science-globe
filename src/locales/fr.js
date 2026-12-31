@@ -139,6 +139,7 @@ export default {
   layerEvery: 'Tout',
   hideBodies: 'Masquer les astres',
   north: 'Réorienter la vue vers le nord',
+  enlargeMap: 'Agrandir la carte',
   sampleData: 'Échantillon',
   onGround: 'au sol',
   keySaved: 'Dans la sauvegarde',
