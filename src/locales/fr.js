@@ -18,7 +18,7 @@ export default {
   safeData: "Aucune donnée n'est stockée en ligne : pas de compte, pas d'envoi, pas de mesure d'audience. Ta partie est lue sur ton appareil, et ce que la page retient reste dans ce navigateur.",
   safeShare: "Seul ce que tu partages toi-même circule : un lien de partage peut contenir ta progression si tu coches la case. Ce partage ne sera alors pas dynamique, les infos étant stockées dans l'URL.",
   ideasTitle: 'Évolution',
-  ideasText: "N'hésitez pas à reporter des erreurs ou des suggestions d'évolution dans",
+  ideasText: "N'hésite pas à reporter des erreurs ou des suggestions d'évolution dans",
   ideasLink: 'la page concernée',
   authorJob: "Géomaticien de passion et de métier, je vis non loin du Centre Spatial de Toulouse Matabiau. C'était donc évident que j'allais m'amuser avec KSP.",
   authorStory: "Me remettant à une ancienne partie, j'avais du mal à savoir où j'en étais dans mes récoltes de Science. Et j'avais envie d'avoir une vue pratique et différente d'un de mes jeux préférés. Cette page est donc née...",
