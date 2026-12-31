@@ -37,7 +37,7 @@ export default {
   sitesAll: '全部显示',
   flags: '旗帜',
   waypoints: '导航标记',
-  marks: '标记',
+  artifacts: '地标',
   siteHidden: '需在游戏中发现',
   sitesVeiled: { other: '游戏中还有 {n} 个基地有待发现' },
   hiddenSites: '隐藏地点',

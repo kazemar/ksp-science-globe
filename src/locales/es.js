@@ -37,7 +37,7 @@ export default {
   sitesAll: 'Mostrar todo',
   flags: 'Banderas',
   waypoints: 'Marcadores de navegación',
-  marks: 'Marcadores',
+  artifacts: 'Artefactos',
   siteHidden: 'por descubrir en el juego',
   sitesVeiled: { one: '{n} base más por descubrir en el juego', other: '{n} bases más por descubrir en el juego' },
   hiddenSites: 'Sitios ocultos',

@@ -306,27 +306,33 @@ function showSites() {
   $('sites').replaceChildren(...shownSites().map((s) => el('div', { className: `site ${s.kind ?? ''}`, data: { lon: s.lon, lat: s.lat } }, el('span', { textContent: siteName(s) }))));
   globe.dirty = true;
 }
-/** Liste à cocher de l'astre affiché : tout, puis un par un. */
+/** Menu « Artefacts » de l'astre affiché : bases ou sites cachés (en groupe, puis un par un), drapeaux, repères. */
 function renderSites() {
   const home = current === 'Kerbin', known = knownSites(current, store.spoilers, state.veiled), left = sitesOf(current).length - known.length;
   const marks = marksOf(store.save, current), kinds = ['flags', 'waypoints'].filter((id) => marks.some((m) => m.id === id));
-  const sites = [...kinds.map((id) => ({ id, key: id, count: marks.filter((m) => m.id === id).length })), ...known];
-  $('sites-title').textContent = t(home ? 'sites' : kinds.length ? 'marks' : 'hiddenSites');
-  const box = (text, note, change) => {
+  const boxes = [];
+  /** Case qui commande un ou plusieurs éléments ; à moitié cochée si certains seulement sont affichés. */
+  const box = (text, note, ids, look = '') => {
     const input = el('input', { type: 'checkbox' });
-    input.addEventListener('change', () => { change(input.checked); persist(); update(); showSites(); });
-    return { input, row: el('label', {}, input, el('span', {}, text, ...(note ? [' ', el('span', { className: 'auto', textContent: note })] : []))) };
+    input.addEventListener('change', () => { store.sites = { ...store.sites, ...Object.fromEntries(ids.map((id) => [id, input.checked])) }; persist(); update(); showSites(); });
+    boxes.push({ input, ids });
+    return el('label', { className: look }, input, el('span', {}, text, ...(note ? [' ', el('span', { className: 'auto', textContent: note })] : [])));
   };
-  const all = box(t('sitesAll'), '', (on) => { store.sites = { ...store.sites, ...Object.fromEntries(sites.map((s) => [s.id, on])) }; });
-  const each = sites.map((s) => box(siteName(s), s.count ? `(${s.count})` : s.dlc ?? (home && s.hidden ? t('siteHidden') : ''), (on) => { store.sites = { ...store.sites, [s.id]: on }; }));
   function update() {
-    const on = sites.map((s) => isShown(s, store.sites));
-    each.forEach(({ input }, i) => { input.checked = on[i]; });
-    all.input.checked = on.every(Boolean);
-    all.input.indeterminate = !all.input.checked && on.some(Boolean);
+    for (const { input, ids } of boxes) {
+      const on = ids.map((id) => isShown({ id }, store.sites));
+      input.checked = on.every(Boolean);
+      input.indeterminate = !input.checked && on.some(Boolean);
+    }
   }
+  const ids = known.map((s) => s.id);
+  $('sites-list').replaceChildren(
+    ...(ids.length + kinds.length ? [box(t('sitesAll'), '', [...ids, ...kinds], 'all')] : []),
+    ...(ids.length ? [box(t(home ? 'sites' : 'hiddenSites'), `(${ids.length})`, ids, 'group')] : []),
+    ...known.map((s) => box(siteName(s), s.dlc ?? (home && s.hidden ? t('siteHidden') : ''), [s.id], 'one')),
+    ...(left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : []),
+    ...kinds.map((id) => box(t(id), `(${marks.filter((m) => m.id === id).length})`, [id], 'group')));
   update();
-  $('sites-list').replaceChildren(...(sites.length ? [all.row] : []), ...each.map((x) => x.row), ...(left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : []));
 }
 
 async function readImage(url) {

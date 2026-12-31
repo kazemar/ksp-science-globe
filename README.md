@@ -29,15 +29,13 @@ Le plugin du dossier `plugin/` (facultatif, non testé) écrit un export dans `D
 L'interface s'ouvre en anglais. Le menu « Options » permet de choisir français, allemand, espagnol ou chinois simplifié ; le choix est conservé dans le navigateur.
 Les noms d'astres et de biomes restent ceux du jeu en anglais. Pour corriger une traduction, modifier `src/locales/<langue>.js`.
 
-## Bases et sites cachés
+## Artefacts : bases, sites cachés, drapeaux et repères
 
-Sur Kerbin, le menu « Bases » affiche ou masque l'emplacement de chaque base, sur le globe et dans l'export PDF. Les bases à découvrir dans le jeu n'y figurent que si les spoilers sont dévoilés. Dessert et Woomerang demandent l'extension Making History.
+Sur Kerbin, le menu « Artefacts » affiche ou masque l'emplacement de chaque base, sur le globe et dans l'export PDF. Les bases à découvrir dans le jeu n'y figurent que si les spoilers sont dévoilés. Dessert et Woomerang demandent l'extension Making History.
 
-Sur onze autres astres, le menu « Sites cachés » fait de même pour les easter eggs du jeu (arches, monolithes, épaves...), une fois les spoilers dévoilés. Les monolithes verts n'y sont pas : leur position change d'une partie à l'autre.
+Sur onze autres astres, ce menu fait de même pour les easter eggs du jeu (arches, monolithes, épaves...), une fois les spoilers dévoilés. Les monolithes verts n'y sont pas : leur position change d'une partie à l'autre.
 
-## Drapeaux et repères
-
-Les drapeaux plantés et les repères de navigation de la partie sont lus dans la sauvegarde et placés sur le globe (drapeau orange, losange violet) et dans l'export PDF (points des mêmes couleurs). Le même menu permet de les masquer. Ils ne figurent jamais dans un lien de partage, mais le fichier de configuration les contient, avec leur nom.
+Les drapeaux plantés et les repères de navigation de la partie sont lus dans la sauvegarde et placés sur le globe (drapeau orange, losange violet) et dans l'export PDF (points des mêmes couleurs). Le menu « Artefacts » permet de les masquer. Ils ne figurent jamais dans un lien de partage, mais le fichier de configuration les contient, avec leur nom.
 
 ## Spoilers
 

@@ -37,7 +37,7 @@ export default {
   sitesAll: 'Tout afficher',
   flags: 'Drapeaux',
   waypoints: 'Repères de navigation',
-  marks: 'Repères',
+  artifacts: 'Artefacts',
   siteHidden: 'à découvrir dans le jeu',
   sitesVeiled: { one: '{n} autre base à découvrir dans le jeu', other: '{n} autres bases à découvrir dans le jeu' },
   hiddenSites: 'Sites cachés',
