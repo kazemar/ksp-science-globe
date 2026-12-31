@@ -1,6 +1,6 @@
 // Contenu du classeur Excel : une feuille par astre, sur le modèle des listes papier « KSP Science Checklists ». Aucune dépendance au DOM.
 import { KSC, SITUATIONS } from './experiments.js';
-import { experimentName, kscName, num, t, tallyParams } from './i18n.js';
+import { biomeName, experimentName, kscName, num, t, tallyParams } from './i18n.js';
 import { OTHER_MODS, gathered, tally } from './model.js';
 import { ref } from './xlsx.js';
 
@@ -83,7 +83,7 @@ export function bodySheet(b, state, { save, date, version, mods }) {
   push([{ v: `KSP ${version} · ${mods.length ? t('modsUsed', { mods: mods.join(t('sep')) }) : t('noMods')}`, s: STYLES.note }]);
   push([{ v: `${t('bodySum', tallyParams(sum))} ${t('gathered', { sci: num(science.sci), cap: num(science.cap) })}`, s: { bold: true } }]);
 
-  byPlace(t('biomes'), b.biomes.filter((x) => !x.unreachable).map((x) => ({ label: x.display, list: all.filter((s) => s.biome === x.name && !s.ksc) })));
+  byPlace(t('biomes'), b.biomes.filter((x) => !x.unreachable).map((x) => ({ label: biomeName(x), list: all.filter((s) => s.biome === x.name && !s.ksc) })));
   if (b.name === 'Kerbin') byPlace(t('spaceCenter'), KSC.map((k) => ({ label: kscName(state, k.name), list: all.filter((s) => s.ksc && s.biome === k.name) })));
   const global = all.filter((s) => !s.biome && !s.exp.recovery);
   byExperiment(t(b.biomes.length ? 'wholeBody' : 'possible'), global.filter((s) => !s.exp.mod));

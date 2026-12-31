@@ -4,6 +4,7 @@ import fr from './locales/fr.js';
 import de from './locales/de.js';
 import es from './locales/es.js';
 import zh from './locales/zh.js';
+import biomes from './locales/biomes.js';
 
 export const DEFAULT_LANGUAGE = 'en';
 // `locale` règle nombres, heures et pluriels.
@@ -29,6 +30,8 @@ export function setLanguage(id) {
 setLanguage(DEFAULT_LANGUAGE);
 
 export const language = () => current;
+/** Nom d'un biome dans la langue courante ; l'anglais si le jeu ne le traduit pas. */
+export const biomeName = (biome) => biomes[biome.display]?.[current.id] ?? biome.display;
 export const num = (n) => numbers.format(n);
 /** Pourcentage déjà sur 100. */
 export const pct = (n) => percents.format(n / 100);

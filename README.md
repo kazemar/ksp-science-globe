@@ -27,7 +27,7 @@ Le plugin du dossier `plugin/` (facultatif, non testé) écrit un export dans `D
 ## Langues
 
 L'interface s'ouvre dans la langue du navigateur : anglais, français, allemand, espagnol ou chinois simplifié, et en anglais pour toute autre langue. Le menu « Options » permet d'en choisir une autre ; ce choix est conservé dans le navigateur.
-Les noms d'astres et de biomes restent ceux du jeu en anglais. Pour corriger une traduction, modifier `src/locales/<langue>.js`.
+Les biomes portent leur nom officiel dans chaque langue (`src/locales/biomes.js`) ; les noms d'astres restent en anglais. Pour corriger une traduction, modifier `src/locales/<langue>.js`.
 
 ## Artefacts : bases, sites cachés, drapeaux et repères
 

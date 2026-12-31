@@ -2,7 +2,8 @@ import test from 'node:test';
 import { LAYERS } from '../src/scansat.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DEFAULT_LANGUAGE, LANGUAGES, experimentName, language, pct, preferredLanguage, setLanguage, stamp, t, tallyParams } from '../src/i18n.js';
+import { DEFAULT_LANGUAGE, LANGUAGES, biomeName, experimentName, language, pct, preferredLanguage, setLanguage, stamp, t, tallyParams } from '../src/i18n.js';
+import biomes from '../src/locales/biomes.js';
 import { DEFAULT_EXPERIMENTS, KSC, RECOVERY, SITUATIONS } from '../src/experiments.js';
 import { PALETTES } from '../src/palettes.js';
 
@@ -41,6 +42,15 @@ test('chaque identifiant du catalogue et de la page a un nom', () => {
     ...[...html.matchAll(/data-i18n(?:-label|-title)?="([^"]+)"/g)].map((m) => m[1]),
   ];
   for (const key of keys) assert.ok(key in en, key);
+});
+
+test('biomes : un nom dans chaque langue, anglais pour un biome inconnu du jeu', () => {
+  const all = JSON.parse(readFileSync(new URL('../public/data/bodies.json', import.meta.url))).flatMap((b) => b.biomes);
+  for (const x of all) assert.deepEqual(Object.keys(biomes[x.display] ?? {}), ['fr', 'de', 'es', 'zh'], x.display);
+  setLanguage('fr');
+  assert.deepEqual([biomeName({ display: 'Grasslands' }), biomeName({ display: 'Moddé' })], ['Prairies', 'Moddé']);
+  setLanguage('en');
+  assert.equal(biomeName({ display: 'Grasslands' }), 'Grasslands');
 });
 
 test('langue du navigateur : première langue traduite, sinon anglais', () => {

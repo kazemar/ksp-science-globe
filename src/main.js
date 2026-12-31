@@ -1,6 +1,6 @@
 import { Globe, drawThumb } from './globe.js';
 import { bodySheet } from './checklist.js';
-import { LANGUAGES, experimentName, kscName, language, longDate, num, pct, pointsParams, preferredLanguage, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
+import { LANGUAGES, biomeName, experimentName, kscName, language, longDate, num, pct, pointsParams, preferredLanguage, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
 import { KSC, RECOVERY, SITUATIONS, altitudeBand } from './experiments.js';
 import { OTHER_MODS, buildState, coverageOf, gathered, mergeDefinitions, tally } from './model.js';
 import { drawMapSheet } from './mapsheet.js';
@@ -224,7 +224,7 @@ const globe = new Globe($('globe'), {
     const b = body(), x = b.biomes[hit.index];
     const sum = tally(inLayer(x ? ofBiome(b.name, x.name) : state.subjects.get(b.name)));
     const site = siteNear(e), hidden = isHidden(b, hit), relief = picture() === 'height' && surfaceOf(b.name, 'height'), meters = relief && altitudeAt(relief, hit.lon, hit.lat);
-    tip.replaceChildren(...(site ? [el('b', { textContent: siteName(site) })] : []), el(site ? 'span' : 'b', { textContent: (!hidden && x?.display) || b.display }), ...(site ? [el('br')] : []),
+    tip.replaceChildren(...(site ? [el('b', { textContent: siteName(site) })] : []), el(site ? 'span' : 'b', { textContent: !hidden && x ? biomeName(x) : b.display }), ...(site ? [el('br')] : []),
       hidden ? t('notMapped')
         : relief ? (meters === null ? t('sea') : t('altitude', { n: num(Math.round(meters / 10) * 10) })) : picture() === 'ore' && x ? t('oreHere') : t('doneOf', tallyParams(sum)), el('br'),
       join([t(hit.lat < 0 ? 'latSouth' : 'latNorth', { n: Math.abs(hit.lat) }), t(hit.lon < 0 ? 'lonWest' : 'lonEast', { n: Math.abs(hit.lon) })]));
@@ -430,7 +430,7 @@ function renderBiomeLegend() {
       const x = i % map.width, y = Math.floor(i / map.width);
       if (!covered || covered(((x + 0.5) / map.width) * 360 - 180, 90 - ((y + 0.5) / map.height) * 180)) seen.add(map.data[i]);
     }
-    $('biome-list').replaceChildren(...b.biomes.filter((_, i) => seen.has(i)).map((x) => swatchStep(x.display, x.color)));
+    $('biome-list').replaceChildren(...b.biomes.filter((_, i) => seen.has(i)).map((x) => swatchStep(biomeName(x), x.color)));
   }
   $('biome-legend').hidden = !$('biome-list').children.length;
 }
@@ -595,7 +595,7 @@ function progressRows(items) {
 /** Biomes à une altitude : un segment par relevé, rempli selon la science récoltée. */
 function segmentRows(b, list) {
   return el('ul', { className: 'segments' }, ...b.biomes.filter((x) => !x.unreachable).map((x) => ({ x, of: list.filter((s) => s.biome === x.name && !s.ksc) })).filter(({ of }) => of.length).map(({ x, of }) => {
-    const button = el('button', {}, el('span', { textContent: x.display }), el('span', { className: 'n', textContent: `${of.filter((s) => s.done).length} / ${of.length}` }),
+    const button = el('button', {}, el('span', { textContent: biomeName(x) }), el('span', { className: 'n', textContent: `${of.filter((s) => s.done).length} / ${of.length}` }),
       el('span', { className: 'parts' }, ...of.map((s) => {
         const part = el('i', { title: describe(s) });
         part.style.setProperty('--fill', `${s.done ? 100 : s.ratio * 100}%`);
@@ -629,7 +629,7 @@ function renderDetail() {
     const list = biome.ksc ? ofKsc(biome.biome) : ofBiome(current, biome.biome);
     const back = el('button', { className: 'back', textContent: t('back', { body: b.display }) });
     back.addEventListener('click', () => select(null));
-    box.replaceChildren(back, el('h2', { textContent: info.display ?? kscName(state, info.name) }), summary(list));
+    box.replaceChildren(back, el('h2', { textContent: info.display ? biomeName(info) : kscName(state, info.name) }), summary(list));
     if (biome.ksc && state.veiled.has(info.name)) box.append(veil());
     if (list.length) box.append(grid(list), key());
     if (info.unreachable) box.append(el('p', { className: 'note', textContent: t('unreachable') }));
@@ -650,7 +650,7 @@ function renderDetail() {
   box.replaceChildren(el('h2', { textContent: t('collectedOn', { body: b.display }) }), ...(b.biomes.length ? [el('p', { className: 'meta scope', textContent: t('wholeBody') })] : []), summary(global), grid(global), key());
   if (b.biomes.length) {
     box.append(section('biomes', t('biomes'), all.filter((s) => s.biome && !s.ksc), progressRows(b.biomes.filter((x) => !x.unreachable).map((x) => ({
-      label: x.display, color: x.color, list: ofBiome(current, x.name), target: { biome: x.name },
+      label: biomeName(x), color: x.color, list: ofBiome(current, x.name), target: { biome: x.name },
     })))));
   }
   if (current === 'Kerbin') box.append(spaceCenter());
@@ -949,7 +949,7 @@ async function mapPage(b, view, projection) {
   const points = (list) => { const g = gathered(list); return `${num(g.sci)} / ${num(g.cap)}`; };
   const exps = new Map();
   for (const s of all) exps.set(s.exp.id, [...(exps.get(s.exp.id) ?? []), s]);
-  const biomes = b.biomes.flatMap((x, i) => (x.unreachable ? [] : [{ label: x.display, color: plain ? null : colors[i], level: levels?.[i], value: count(inLayer(ofBiome(b.name, x.name), view)) }]));
+  const biomes = b.biomes.flatMap((x, i) => (x.unreachable ? [] : [{ label: biomeName(x), color: plain ? null : colors[i], level: levels?.[i], value: count(inLayer(ofBiome(b.name, x.name), view)) }]));
   if (all.some((s) => s.ksc)) biomes.push({ label: t('spaceCenter'), value: count(all.filter((s) => s.ksc)) });
   biomes.push({ label: t(b.biomes.length ? 'wholeShort' : 'possible'), value: count(all.filter((s) => !s.biome)) });
   const rows = [...exps.values()].map((list) => ({ label: experimentName(list[0].exp), value: points(list), list }));

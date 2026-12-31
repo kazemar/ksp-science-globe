@@ -60,7 +60,7 @@ La fenêtre « Infos » affiche `version` et `released` de `package.json` : chan
 - Les liens déjà envoyés doivent rester lisibles : changer le format demande un nouveau numéro `share=`.
 - Le jeu et ses fichiers sont en lecture seule.
 - Aucun texte affiché en dur : clé dans les cinq fichiers de `src/locales/`, puis `t()` ou `data-i18n`. Une erreur montrée porte une `key`.
-- Les noms d'astres et de biomes restent ceux du jeu en anglais, dans toutes les langues.
+- Les noms d'astres restent ceux du jeu en anglais, dans toutes les langues. Un biome s'affiche avec `biomeName` (noms officiels dans `src/locales/biomes.js`) ; `name` et `display`, en anglais, servent d'identifiants.
 - Termes du jeu (situations, expériences, bâtiments, points de navigation) : reprendre ceux des dictionnaires officiels de KSP dans chaque langue (`GameData/Squad/Localization/dictionary.cfg`, une seule langue par installation ; toutes sur github.com/Apofoo/KSP-Localization), pas une traduction libre.
 - Texte issu d'une sauvegarde : `textContent`, jamais `innerHTML`.
 - Avant d'utiliser une API de bibliothèque ou de changer de version, vérifier la documentation à jour (Context7).
