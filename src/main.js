@@ -334,13 +334,25 @@ function renderSites() {
     });
     return button;
   };
-  const ids = known.map((s) => s.id), present = kinds.filter((k) => k.of.length).map((k) => k.id);
+  /** Groupe replié au départ : la case commande tout le groupe, la flèche montre ou cache son contenu. */
+  const group = (id, name, ids, count, content) => {
+    const head = box(name, `(${count})`, ids);
+    if (!content.length) return el('div', { className: 'group' }, head);
+    const list = el('div', { id: `fold-${id}`, hidden: !unfolded.has(`menu.${id}`) }), arrow = el('button', { className: 'fold', ariaLabel: name, ariaExpanded: String(!list.hidden) });
+    list.append(...content);
+    arrow.setAttribute('aria-controls', list.id);
+    arrow.addEventListener('click', () => {
+      list.hidden = !list.hidden;
+      arrow.ariaExpanded = String(!list.hidden);
+      if (list.hidden) unfolded.delete(`menu.${id}`); else unfolded.add(`menu.${id}`);
+    });
+    return el('div', {}, el('div', { className: 'group' }, head, arrow), list);
+  };
+  const ids = known.map((s) => s.id), veiled = left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : [], present = kinds.filter((k) => k.of.length).map((k) => k.id);
   $('sites-list').replaceChildren(
     ...(ids.length + present.length ? [box(t('sitesAll'), '', [...ids, ...present], 'all')] : []),
-    ...(ids.length ? [box(t(home ? 'sites' : 'hiddenSites'), `(${ids.length})`, ids, 'group')] : []),
-    ...known.map((s) => box(siteName(s), s.dlc ?? (home && s.hidden ? t('siteHidden') : ''), [s.id], 'one')),
-    ...(left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : []),
-    ...kinds.flatMap(({ id, of }) => [box(t(id), `(${of.length})`, of.length ? [id] : [], 'group'), ...of.map(goTo)]));
+    ...(ids.length ? [group('sites', t(home ? 'sites' : 'hiddenSites'), ids, ids.length, [...known.map((s) => box(siteName(s), s.dlc ?? (home && s.hidden ? t('siteHidden') : ''), [s.id], 'one')), ...veiled])] : veiled),
+    ...kinds.map(({ id, of }) => group(id, t(id), of.length ? [id] : [], of.length, of.map(goTo))));
   update();
 }
 
