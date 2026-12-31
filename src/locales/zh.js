@@ -112,7 +112,6 @@ export default {
   vessel: '未命名飞船',
   experiment: '实验',
   layerTitle: '按高度显示（进度视图）',
-  layerAll: '全部高度',
   layerEvery: '全部',
   hideBodies: '隐藏天体',
   north: '视图重新朝北',

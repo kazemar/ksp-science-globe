@@ -211,8 +211,8 @@ h3 { font: 600 21px/1.2 var(--title); margin: 28px 0 8px; }
 .grid th { font-weight: 400; text-align: start; font-size: 15px; line-height: 1.2; padding-block: 4px; padding-inline: 0 6px; }
 .grid thead th { font-size: 13px; color: var(--soft); text-align: center; vertical-align: bottom; width: 47px; padding: 0 2px 6px; line-height: 1.1; }
 .grid thead th[data-sit] { border-bottom: 3px solid var(--hue); }
-.chosen { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-.chosen .back { flex: none; margin: 0; white-space: nowrap; padding-block: 5px; font-size: 14px; }
+.chosen { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; margin-bottom: 6px; }
+.chosen span { font-size: 18px; white-space: nowrap; }
 .altitude { display: flex; align-items: center; gap: 10px; margin: 0; padding-left: 2px; }
 .altitude::before { content: ''; width: 14px; height: 14px; border-radius: 50%; background: var(--hue); box-shadow: 0 0 0 2px #fff; }
 .band { display: block; margin-top: 3px; font-size: 12px; color: var(--ink); }

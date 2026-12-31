@@ -596,10 +596,9 @@ function renderDetail() {
   }
   const spaceCenter = () => section('ksc', t('spaceCenter'), all.filter((s) => s.ksc), progressRows(KSC.map((x) => ({ label: kscName(state, x.name), list: ofKsc(x.name), target: { biome: x.name, ksc: true } }))), ...(state.veiled.size ? [veil()] : []));
   if (mode === 'progress' && situation) {
-    const here = inLayer(all), whole = here.filter((s) => !s.biome), every = el('button', { className: 'back', textContent: t('layerAll') });
-    every.addEventListener('click', () => chooseAltitude(situation));
+    const here = inLayer(all), whole = here.filter((s) => !s.biome);
     const title = el('h2', { className: 'altitude', textContent: t(`sit.${situation}`), data: { sit: situation } });
-    box.replaceChildren(el('div', { className: 'chosen' }, title, every), summary(here),
+    box.replaceChildren(el('div', { className: 'chosen' }, title, el('span', { textContent: bandText(b, situation) || t('onGround') })), summary(here),
       el('ul', { className: 'list whole' }, ...whole.map((s) => el('li', {}, el('span', { className: 'what', textContent: experimentName(s.exp) }), cell(s)))), segmentRows(b, here));
     if (here.some((s) => s.ksc)) box.append(spaceCenter());
     box.append(key());

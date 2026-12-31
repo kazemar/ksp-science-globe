@@ -112,7 +112,6 @@ export default {
   vessel: 'vaisseau sans nom',
   experiment: 'Expérience',
   layerTitle: "Affichage en fonction de l'altitude (vue Avancement)",
-  layerAll: 'Toutes les altitudes',
   layerEvery: 'Tout',
   hideBodies: 'Masquer les astres',
   north: 'Réorienter la vue vers le nord',

@@ -112,7 +112,6 @@ export default {
   vessel: 'unbenanntes Schiff',
   experiment: 'Experiment',
   layerTitle: 'Anzeige nach Höhe (Ansicht „Fortschritt“)',
-  layerAll: 'Alle Höhen',
   layerEvery: 'Alle',
   hideBodies: 'Himmelskörper ausblenden',
   north: 'Ansicht nach Norden ausrichten',

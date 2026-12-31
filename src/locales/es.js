@@ -112,7 +112,6 @@ export default {
   vessel: 'nave sin nombre',
   experiment: 'Experimento',
   layerTitle: 'Visualización según la altitud (vista Progreso)',
-  layerAll: 'Todas las altitudes',
   layerEvery: 'Todo',
   hideBodies: 'Ocultar los astros',
   north: 'Reorientar la vista al norte',

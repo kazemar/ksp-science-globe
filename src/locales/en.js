@@ -114,7 +114,6 @@ export default {
   vessel: 'unnamed vessel',
   experiment: 'Experiment',
   layerTitle: 'Display by altitude (Progress view)',
-  layerAll: 'All altitudes',
   layerEvery: 'All',
   hideBodies: 'Hide celestial bodies',
   north: 'Face north again',
