@@ -75,10 +75,12 @@ export async function drawMapSheet(data) {
   ctx.scale(MM, MM);
 
   const width = (s) => ctx.measureText(s).width;
-  const text = (s, x, y, { size = 3.4, weight = 400, family = BODY, color = INK, align = 'left', max = Infinity } = {}) => {
+  const text = (s, x, y, { size = 3.4, weight = 400, family = BODY, color = INK, align = 'left', max = Infinity, min = size } = {}) => {
     ctx.font = `${weight} ${size}px ${family}`;
     ctx.textAlign = align;
     ctx.fillStyle = color;
+    // Trop long : écrit plus petit, jusqu'à `min`, puis coupé.
+    if (width(s) > max && min < size) ctx.font = `${weight} ${Math.max(min, (size * max) / width(s) * 0.99)}px ${family}`;
     let shown = s;
     while (width(shown) > max && shown.length > 1) shown = `${shown.replace(/…$/, '').slice(0, -1)}…`;
     ctx.fillText(shown, x, y);
@@ -164,7 +166,7 @@ export async function drawMapSheet(data) {
       if (r.color) swatch(cx, cy - 2.7, r, 3.6, 2.8);
       const value = text(r.value, cx + colWidth, cy, { size: 3.1, align: 'right', color: SOFT });
       const indent = data.swatches && items === data.biomes ? 5 : 0;
-      text(r.label, cx + indent, cy, { size: 3.1, max: colWidth - value - indent - 2 });
+      text(r.label, cx + indent, cy, { size: 3.1, min: 1.6, max: colWidth - value - indent - 2 });
     });
   };
   table(data.biomeTitle, data.biomes, 10, 2, 47);
