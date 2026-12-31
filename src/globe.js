@@ -78,7 +78,8 @@ export class Globe {
     this.look(...START);
 
     let down = null;
-    canvas.addEventListener('pointerdown', (e) => { down = [e.clientX, e.clientY]; });
+    canvas.addEventListener('wheel', () => { this.flight = null; }, { passive: true });
+    canvas.addEventListener('pointerdown', (e) => { this.flight = null; down = [e.clientX, e.clientY]; });
     canvas.addEventListener('pointermove', (e) => onHover(e.buttons ? null : this.hit(e), e));
     canvas.addEventListener('pointerleave', (e) => onHover(null, e));
     canvas.addEventListener('pointerup', (e) => {
@@ -95,6 +96,7 @@ export class Globe {
     new ResizeObserver(() => this.resize()).observe(canvas);
     this.controls.addEventListener('change', () => { this.dirty = true; });
     this.renderer.setAnimationLoop(() => {
+      if (this.flight) this.fly();
       this.controls.update();
       if (!this.dirty) return;
       this.dirty = false;
@@ -134,7 +136,22 @@ export class Globe {
     return { x, y, room, r: ((h / 2) * Math.tan(Math.asin(1 / this.camera.position.length()))) / HALF_VIEW };
   }
 
+  /** Tourne vers un point sans à-coup : de 0,9 à 2 secondes selon la distance. Toucher le globe interrompt le mouvement. */
+  turnTo(lon, lat) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return this.look(lon, lat);
+    const [lon0, lat0] = toLonLat(this.camera.position.clone().normalize());
+    const east = ((((lon - lon0 + 180) % 360) + 360) % 360) - 180, north = Math.max(-89, Math.min(89, lat)) - lat0; // par le côté le plus court
+    this.flight = { lon0, lat0, east, north, start: performance.now(), time: 900 + 1100 * Math.min(1, Math.hypot(east, north) / 180) };
+  }
+  fly() {
+    const { lon0, lat0, east, north, start, time } = this.flight, flight = this.flight;
+    const x = Math.min(1, Math.max(0, (performance.now() - start) / time)), eased = x * x * (3 - 2 * x);
+    this.look(lon0 + east * eased, lat0 + north * eased);
+    if (x < 1) this.flight = flight;
+  }
+
   look(lon, lat) {
+    this.flight = null;
     this.camera.position.copy(toVector(lon, lat, this.camera.position.length() || 6));
     this.controls.update();
     this.dirty = true;
@@ -161,6 +178,7 @@ export class Globe {
   }
 
   setMap(map) {
+    this.flight = null;
     if (this.material.uniforms.index.value !== this.blank) this.material.uniforms.index.value.dispose();
     this.material.uniforms.index.value = map ? this.indexTexture(map) : this.blank;
     this.map = map;

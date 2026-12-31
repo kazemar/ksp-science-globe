@@ -115,7 +115,8 @@ h1 { font: 700 clamp(44px, 4.4vw, 66px)/1 var(--title); margin: 0; }
 #sites-list .group .auto { font-weight: 400; }
 #sites-list .one, #sites-list p { margin-inline-start: 26px; }
 #sites-list label:has(:disabled) { opacity: .5; }
-#sites-list .one:is(button) { display: block; width: calc(100% - 26px); min-height: 32px; padding: 3px 4px; border: 0; background: none; color: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+#sites-list .one { display: flex; align-items: center; gap: 4px; min-height: 32px; }
+#sites-list .go { min-height: 32px; padding: 3px 4px; border: 0; background: none; color: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 #sites-list button:hover { background: #17292f14; }
 #sites-list .fold { flex: none; display: grid; place-items: center; width: 36px; height: 32px; margin-inline-end: -8px; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; }
 #sites-list .fold::before { content: ''; width: 8px; height: 8px; border: solid; border-width: 0 2px 2px 0; transform: translateX(-2px) rotate(-45deg); }

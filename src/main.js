@@ -316,12 +316,13 @@ function renderSites() {
   const marks = marksOf(store.save, current), kinds = ['flags', 'waypoints'].map((id) => ({ id, of: marks.filter((m) => m.id === id) }));
   const boxes = [];
   /** Case qui commande un ou plusieurs éléments ; à moitié cochée si certains seulement sont affichés. */
-  const box = (text, note, ids, look = '') => {
-    const input = el('input', { type: 'checkbox', disabled: !ids.length }); // rien sur cet astre : case grisée, vide
+  const check = (ids, name = '') => {
+    const input = el('input', { type: 'checkbox', disabled: !ids.length, ariaLabel: name || null }); // rien sur cet astre : case grisée, vide
     input.addEventListener('change', () => { store.sites = { ...store.sites, ...Object.fromEntries(ids.map((id) => [id, input.checked])) }; persist(); update(); showSites(); });
     boxes.push({ input, ids });
-    return el('label', { className: look }, input, el('span', {}, text, ...(note ? [' ', el('span', { className: 'auto', textContent: note })] : [])));
+    return input;
   };
+  const box = (text, note, ids, look = '') => el('label', { className: look }, check(ids), el('span', {}, text, ...(note ? [' ', el('span', { className: 'auto', textContent: note })] : [])));
   function update() {
     for (const { input, ids } of boxes) {
       const on = ids.map((id) => isShown({ id }, store.sites));
@@ -329,12 +330,12 @@ function renderSites() {
       input.indeterminate = !input.checked && on.some(Boolean);
     }
   }
-  /** Drapeau ou repère : un clic l'amène face à l'écran, et l'affiche s'il était masqué. */
+  /** Base, drapeau ou repère : un clic l'amène face à l'écran, et l'affiche s'il était masqué. */
   const goTo = (m) => {
-    const button = el('button', { className: 'one', textContent: siteName(m), title: t('turnTo', { name: siteName(m) }) });
+    const button = el('button', { className: 'go', textContent: siteName(m), title: t('turnTo', { name: siteName(m) }) });
     button.addEventListener('click', () => {
       if (!isShown(m, store.sites)) { store.sites = { ...store.sites, [m.id]: true }; persist(); update(); showSites(); }
-      globe.look(m.lon, m.lat);
+      globe.turnTo(m.lon, m.lat);
       if (!wide.matches) $('sites-panel').open = false; // sur téléphone, la liste cache le globe
     });
     return button;
@@ -356,8 +357,8 @@ function renderSites() {
   const ids = known.map((s) => s.id), veiled = left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : [], present = kinds.filter((k) => k.of.length).map((k) => k.id);
   $('sites-list').replaceChildren(
     ...(ids.length + present.length ? [box(t('sitesAll'), '', [...ids, ...present], 'all')] : []),
-    ...(ids.length ? [group('sites', t(home ? 'sites' : 'hiddenSites'), ids, ids.length, [...known.map((s) => box(siteName(s), s.dlc ?? (home && s.hidden ? t('siteHidden') : ''), [s.id], 'one')), ...veiled])] : veiled),
-    ...kinds.map(({ id, of }) => group(id, t(id), of.length ? [id] : [], of.length, of.map(goTo))));
+    ...(ids.length ? [group('sites', t(home ? 'sites' : 'hiddenSites'), ids, ids.length, [...known.map((s) => el('div', { className: 'one' }, check([s.id], siteName(s)), goTo(s), el('span', { className: 'auto', textContent: s.dlc ?? (home && s.hidden ? t('siteHidden') : '') }))), ...veiled])] : veiled),
+    ...kinds.map(({ id, of }) => group(id, t(id), of.length ? [id] : [], of.length, of.map((m) => el('div', { className: 'one' }, goTo(m))))));
   update();
 }
 
