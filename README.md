@@ -169,6 +169,11 @@ Cette liste figure aussi dans la fenêtre « Sources » de l'application (`index
 - Code généré par Claude (à partir des idées de l'auteur !).
 - Projet de fan, sans lien avec les éditeurs de Kerbal Space Program.
 
+## Visites
+
+Le site principal compte ses visites de façon anonyme avec [GoatCounter](https://www.goatcounter.com/) (open source, serveurs en Finlande et en Allemagne) : page d'origine, pays, langue, navigateur, système et largeur d'écran, sans cookie ni adresse IP enregistrée.
+Rien de la partie, des réglages ou d'un lien partagé n'est transmis (`src/visits.js`). La bêta, la version locale, Docker et les copies du site ne comptent pas.
+
 ## Licence
 
 [Beerware](LICENSE) : fais ce que tu veux du code en gardant la mention, et offre une bière à l'auteur si l'occasion se présente.

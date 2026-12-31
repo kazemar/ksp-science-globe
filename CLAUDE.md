@@ -55,7 +55,8 @@ La fenêtre « Infos » affiche `version` et `released` de `package.json` : chan
 
 ## Règles
 
-- La sauvegarde ne quitte jamais l'appareil : aucun envoi, aucune mesure d'audience. Seule exception : ce que le joueur partage lui-même (lien après le `#`, fichier). La progression n'entre dans le lien que si la case est cochée, sans nom de vaisseau.
+- La sauvegarde ne quitte jamais l'appareil : aucun envoi. Seule exception : ce que le joueur partage lui-même (lien après le `#`, fichier). La progression n'entre dans le lien que si la case est cochée, sans nom de vaisseau.
+- Visites : comptage anonyme par GoatCounter dans `src/visits.js`, sans script extérieur, sur le site principal seulement. N'y ajouter ni donnée de la partie, ni réglage, ni rien de ce qui suit le `#` ; tout changement se dit dans `safeVisits` (fenêtre « Infos »).
 - Vue partagée (`guest` dans `main.js`) : `persist()` n'enregistre que `guest.own`, les données du visiteur. Un nouveau réglage de `store` va dans `SETTINGS` ou `DATA`.
 - Les liens déjà envoyés doivent rester lisibles : changer le format demande un nouveau numéro `share=`.
 - Le jeu et ses fichiers sont en lecture seule.

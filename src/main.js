@@ -15,6 +15,7 @@ import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize 
 import { parseAny } from './sfs.js';
 import { isShown, knownSites, marksOf, placeLabels, sitesOf } from './sites.js';
 import * as sources from './sources.js';
+import { countVisit } from './visits.js';
 import { released, version } from '../package.json';
 
 const $ = (id) => document.getElementById(id);
@@ -1122,6 +1123,8 @@ async function startFile() {
 }
 if (!readOnly()) await startSources();
 if (opened.error) fail(opened.error); // après l'exemple, dont le message le remplacerait
+
+countVisit();
 
 // Vignettes : chargées après le premier globe pour l'afficher au plus vite.
 for (const b of bodies) if (b.biomes.length && !maps[b.name]) { await loadMap(b.name); thumb(b); }
