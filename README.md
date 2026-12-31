@@ -156,10 +156,16 @@ python tools/build_maps.py kittopia-dumps
 
 ## Sources
 
+Cette liste figure aussi dans la fenêtre « Sources » de l'application (`index.html`) : garder les deux à jour.
+
+- Expériences, plafonds de science, situations et format des sauvegardes : fichiers de [Kerbal Space Program](https://www.kerbalspaceprogram.com/) 1.12.5 et de Breaking Ground 1.7.1.
 - Cartes d'altitude, cartes visuelles, cartes et légendes de biomes : [Kopernicus/kittopia-dumps](https://github.com/Kopernicus/kittopia-dumps), publié sous WTFPL. Les images d'origine viennent du jeu.
 - Altitudes des sommets : [wiki de KSP](https://wiki.kerbalspaceprogram.com/) et [forum KSP](https://forum.kerbalspaceprogram.com/topic/173446-lowest-highest-points-of-celestial-bodies/).
+- Positions des bases de Kerbin et des sites cachés : wiki de KSP, et [MechJeb](https://github.com/MuMech/MechJeb2) pour Cove.
+- Biomes d'Eve impossibles à atteindre : [suivi des bugs de KSP](https://bugs.kerbalspaceprogram.com/issues/27145).
 - Mini-biomes du KSC : [Amorymeltzer/ksp](https://github.com/Amorymeltzer/ksp).
-- Format de couverture : [KSPModStewards/SCANsat](https://github.com/KSPModStewards/SCANsat).
+- Format de couverture, couches et seuils de science : [KSPModStewards/SCANsat](https://github.com/KSPModStewards/SCANsat).
+- Termes officiels du jeu dans chaque langue : [KSP-Localization](https://github.com/Apofoo/KSP-Localization).
 - Projet de fan, sans lien avec les éditeurs de Kerbal Space Program.
 
 ## Licence
