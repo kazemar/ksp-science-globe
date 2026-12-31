@@ -44,18 +44,20 @@ export function placeRings(svg, { x, y, r }, room, atmosphere, labels) {
   group.setAttribute('transform', `translate(${x} ${y}) scale(${r})`);
   // Globe agrandi : les anneaux sortiraient de l'écran, ils s'effacent.
   svg.style.opacity = Math.max(0, Math.min(1, (1.6 - (r * OUTER) / room) / 0.5));
-  const outer = Math.min(r * OUTER, room * 0.95), step = Math.max(66, outer * 0.22);
+  const outer = Math.min(r * OUTER, room * 0.95), step = Math.max(66, outer * 0.22, ...[...labels].map((label) => label.offsetHeight + 2)); // un nom long prend deux lignes
+  const top = Math.min(-0.78 * outer, (-step * (labels.length - 1)) / 2); // liste serrée : centrée sur le globe
   leaders.style.display = labels.length ? '' : 'none';
   // Du plus haut (anneau extérieur) au sol.
   [...labels].reverse().forEach((label, i) => {
-    const id = label.dataset.sit, dy = -0.78 * outer + i * step, ring = radii(atmosphere)[id] * r;
-    const from = x + Math.sqrt(Math.max(0, ring * ring - dy * dy)), to = x + outer + 22;
+    const id = label.dataset.sit, dy = top + i * step, ring = radii(atmosphere)[id] * r;
+    // Le point reste sur son anneau : trait oblique si l'étiquette est plus haute ou plus basse que lui.
+    const at = Math.max(-0.95 * ring, Math.min(0.95 * ring, dy)), from = x + Math.sqrt(Math.max(0, ring * ring - at * at)), to = x + outer + 22;
     label.style.transform = `translate(${to}px, ${y + dy}px) translateY(-50%)`;
     if (!ring) return; // « Tout », sans anneau
-    leaders.querySelector(`path[data-sit=${id}]`).setAttribute('d', `M${from} ${y + dy}H${to}`);
+    leaders.querySelector(`path[data-sit=${id}]`).setAttribute('d', `M${from} ${y + at}L${to} ${y + dy}`);
     const dot = leaders.querySelector(`circle[data-sit=${id}]`);
     dot.setAttribute('cx', from);
-    dot.setAttribute('cy', y + dy);
+    dot.setAttribute('cy', y + at);
   });
 }
 

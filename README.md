@@ -35,7 +35,7 @@ Sur Kerbin, le menu « Artefacts » affiche ou masque l'emplacement de chaque ba
 
 Sur onze autres astres, ce menu fait de même pour les easter eggs du jeu (arches, monolithes, épaves...), une fois les spoilers dévoilés. Les monolithes verts n'y sont pas : leur position change d'une partie à l'autre.
 
-Les drapeaux plantés et les repères de navigation de la partie sont lus dans la sauvegarde et placés sur le globe (drapeau orange, losange violet) et dans l'export PDF (points des mêmes couleurs). Le menu « Artefacts » permet de les masquer, et liste leurs noms : un clic tourne le globe vers l'endroit choisi. Ils ne figurent jamais dans un lien de partage, mais le fichier de configuration les contient, avec leur nom.
+Les drapeaux plantés et les points de navigation de la partie sont lus dans la sauvegarde et placés sur le globe (drapeau orange, losange violet) et dans l'export PDF (points des mêmes couleurs). Le menu « Artefacts » permet de les masquer, et liste leurs noms : un clic tourne le globe vers l'endroit choisi. Ils ne figurent jamais dans un lien de partage, mais le fichier de configuration les contient, avec leur nom.
 
 ## Spoilers
 

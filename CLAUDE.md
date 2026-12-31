@@ -57,6 +57,7 @@ Une branche par sujet, fusionnée dans `beta` pour l'essai en ligne (`/beta/`), 
 - Le jeu et ses fichiers sont en lecture seule.
 - Aucun texte affiché en dur : clé dans les cinq fichiers de `src/locales/`, puis `t()` ou `data-i18n`. Une erreur montrée porte une `key`.
 - Les noms d'astres et de biomes restent ceux du jeu en anglais, dans toutes les langues.
+- Termes du jeu (situations, expériences, bâtiments, points de navigation) : reprendre ceux des dictionnaires officiels de KSP dans chaque langue (`GameData/Squad/Localization/dictionary.cfg`, une seule langue par installation ; toutes sur github.com/Apofoo/KSP-Localization), pas une traduction libre.
 - Texte issu d'une sauvegarde : `textContent`, jamais `innerHTML`.
 - Avant d'utiliser une API de bibliothèque ou de changer de version, vérifier la documentation à jour (Context7).
 

@@ -5,9 +5,9 @@
 // Absents, car placés au hasard dans chaque partie : les monolithes verts.
 // L'ordre est celui des étiquettes : en cas de chevauchement, la première l'emporte.
 const KERBIN = [
-  { id: 'KSC', name: 'KSC', lon: -74.575, lat: -0.1025 },
+  { id: 'KSC', key: 'site.ksc', lon: -74.575, lat: -0.1025 },
   { id: 'IslandAirfield', key: 'ksc.IslandAirfield', lon: -71.91, lat: -1.541 },
-  { id: 'Baikerbanur', name: 'Baikerbanur', lon: -146.467, lat: 20.667 },
+  { id: 'Baikerbanur', key: 'ksc.Baikerbanur', lon: -146.467, lat: 20.667 },
   { id: 'Dessert', name: 'Dessert', lon: -143.95, lat: -6.56, dlc: 'Making History' }, // pas de tir et aérodrome, à 1 km l'un de l'autre
   { id: 'Woomerang', name: 'Woomerang', lon: 136.11, lat: 45.29, dlc: 'Making History' },
   { id: 'Cove', name: 'Cove', lon: -72.2, lat: 3.7, hidden: true },

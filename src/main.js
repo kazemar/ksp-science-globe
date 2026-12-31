@@ -256,6 +256,11 @@ function chooseAltitude(id) {
   render();
   if (focus) $('altitudes').querySelector(`[data-sit=${id ?? 'all'}]`)?.focus();
 }
+// Coupures permises dans les noms de situation et d'expérience, pour les colonnes et boutons étroits.
+const SYLLABLES = ['Ge-landet', 'ge-landet', 'Welt-raum', 'flie-gend', 'Aterri-zado', 'Ameri-zado', 'Volan-do', 'espa-cio',
+  'Material-untersuchung', 'Beschleunigungs-messer', 'Atmosphären-analyse'].map((w) => [w.replace('-', ''), w.replace('-', '\u00ad')]);
+const soften = (text) => SYLLABLES.reduce((name, [word, cut]) => name.replace(word, cut), text);
+const sitName = (id) => soften(t(`sit.${id}`));
 /** Anneaux et boutons : vue Avancement seulement, les autres vues n'en dépendent pas. */
 function renderAltitudes() {
   const b = body(), on = mode === 'progress', all = state.subjects.get(current);
@@ -270,7 +275,7 @@ function renderAltitudes() {
     return button;
   };
   $('altitudes').replaceChildren(choice(null, tally(all), el('b', { textContent: t('layerEvery') })),
-    ...sums.map((s) => choice(s.id, s, el('b', { textContent: t(`sit.${s.id}`) }), el('span', { textContent: bandText(b, s.id) || t('onGround') }))));
+    ...sums.map((s) => choice(s.id, s, el('b', { textContent: sitName(s.id) }), el('span', { textContent: bandText(b, s.id) || t('onGround') }))));
   globe.dirty = true;
 }
 function placeAltitudes() {
@@ -551,8 +556,8 @@ function grid(list) {
   const rows = [...new Map(list.map((s) => [s.exp.id, s.exp])).values()];
   const lit = (x) => (mode === 'progress' && x.id === situation ? 'lit' : ''); // colonne de l'altitude choisie
   return el('table', { className: 'grid' },
-    el('thead', {}, el('tr', {}, el('th', { textContent: t('experiment'), scope: 'col' }), ...sits.map((x) => el('th', { className: lit(x), scope: 'col', data: { sit: x.id } }, t(`sit.${x.id}`), ...(bandText(body(), x.id) ? [el('span', { className: 'band', textContent: bandText(body(), x.id) })] : []))))),
-    el('tbody', {}, ...rows.map((e) => el('tr', {}, el('th', { textContent: experimentName(e), scope: 'row' }),
+    el('thead', {}, el('tr', {}, el('th', { textContent: t('experiment'), scope: 'col' }), ...sits.map((x) => el('th', { className: lit(x), scope: 'col', data: { sit: x.id } }, sitName(x.id), ...(bandText(body(), x.id) ? [el('span', { className: 'band', textContent: bandText(body(), x.id) })] : []))))),
+    el('tbody', {}, ...rows.map((e) => el('tr', {}, el('th', { textContent: soften(experimentName(e)), scope: 'row' }),
       ...sits.map((x) => {
         const s = list.find((y) => y.exp.id === e.id && y.sit === x.id);
         return el('td', { className: lit(x) }, ...(s ? [cell(s)] : []));

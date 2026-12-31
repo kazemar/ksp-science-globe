@@ -57,7 +57,7 @@ export function bodySheet(b, state, { save, date, version, mods }) {
     const y = rows.length;
     const cell = (v, s) => ({ v, s });
     push([cell(t('colBiome'), STYLES.head), ...cols.map((c, i) => cell(cols[i - 1]?.e === c.e ? undefined : experimentName(c.e), STYLES.head)), ...TOTALS.map((k) => cell(t(k), STYLES.head))], 48);
-    push([cell(undefined, STYLES.head), ...cols.map((c) => cell(t(`sit.${c.sit}`), STYLES.sub)), ...TOTALS.map(() => cell(undefined, STYLES.head))], 28);
+    push([cell(undefined, STYLES.head), ...cols.map((c) => cell(t(`sit.${c.sit}`), STYLES.sub)), ...TOTALS.map(() => cell(undefined, STYLES.head))], 40);
     for (const x of [0, ...TOTALS.map((_, i) => cols.length + 1 + i)]) merges.push(`${ref(x, y)}:${ref(x, y + 1)}`);
     for (const e of exps) {
       const from = cols.findIndex((c) => c.e === e), n = cols.filter((c) => c.e === e).length;
@@ -71,7 +71,7 @@ export function bodySheet(b, state, { save, date, version, mods }) {
     push();
     push([{ v: title, s: STYLES.section }], 22);
     const sits = SITUATIONS.filter((x) => items.some((s) => s.sit === x.id));
-    push([t('experiment'), ...sits.map((x) => t(`sit.${x.id}`)), ...TOTALS.map((k) => t(k))].map((v) => ({ v, s: STYLES.head })), 32);
+    push([t('experiment'), ...sits.map((x) => t(`sit.${x.id}`)), ...TOTALS.map((k) => t(k))].map((v) => ({ v, s: STYLES.head })), 46);
     [...new Map(items.map((s) => [s.exp.id, s.exp])).values()].forEach((e, i) => {
       const list = items.filter((s) => s.exp.id === e.id);
       line(experimentName(e), sits.map((x) => list.find((s) => s.sit === x.id)), list, i);
