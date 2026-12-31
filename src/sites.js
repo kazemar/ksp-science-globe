@@ -42,6 +42,8 @@ export const SITES = [...KERBIN.map((s) => ({ body: 'Kerbin', ...s })), ...HIDDE
 export const sitesOf = (body) => SITES.filter((s) => s.body === body);
 /** Sites d'un astre qui ne dévoilent rien. Baikerbanur est un spoiler tant qu'aucun relevé n'y est commencé (`veiled`, voir model.js). */
 export const knownSites = (body, spoilers, veiled) => sitesOf(body).filter((s) => spoilers || (!s.hidden && !veiled.has(s.id)));
+/** Drapeaux plantés et repères de navigation de la partie. `id` : une seule case à cocher par sorte. */
+export const marksOf = (save, body) => (save?.marks ?? []).filter((m) => m.body === body).map((m) => ({ ...m, id: m.kind }));
 /** `choices` : { id: vrai ou faux } pour les sites que le joueur a cochés ou décochés. */
 export const isShown = (site, choices) => choices?.[site.id] ?? true;
 

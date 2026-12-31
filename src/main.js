@@ -13,7 +13,7 @@ import { BIOME_BIT, ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pic
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
 import { parseAny } from './sfs.js';
-import { isShown, knownSites, placeLabels, sitesOf } from './sites.js';
+import { isShown, knownSites, marksOf, placeLabels, sitesOf } from './sites.js';
 import * as sources from './sources.js';
 
 const $ = (id) => document.getElementById(id);
@@ -281,9 +281,10 @@ function placeAltitudes() {
 /** Zone masquée par le choix de ne pas dévoiler les biomes. */
 const isHidden = (b, { lon, lat }) => visible(b)?.(lon, lat) === false;
 
-// ---- Bases de Kerbin et sites cachés ----
-const siteName = (s) => (s.key ? t(s.key) : s.name) + (s.n ? ` ${s.n}` : '');
-const shownSites = () => knownSites(current, store.spoilers, state.veiled).filter((s) => isShown(s, store.sites));
+// ---- Bases de Kerbin, sites cachés, drapeaux et repères de la partie ----
+const siteName = (s) => (s.key ? t(s.key) : s.name || t(s.id)) + (s.n ? ` ${s.n}` : '');
+const MARK_COLORS = { flags: '#c2570c', waypoints: '#6b3fc4' }; // comme dans style.css
+const shownSites = () => [...marksOf(store.save, current), ...knownSites(current, store.spoilers, state.veiled)].filter((s) => isShown(s, store.sites));
 /** Points et étiquettes posés sur le globe, recalculés à chaque image dessinée. */
 function placeSites() {
   const marks = [...$('sites').children].map((node) => ({ node, at: globe.project(Number(node.dataset.lon), Number(node.dataset.lat)) }));
@@ -301,21 +302,23 @@ function siteNear(e) {
   return near?.d < 11 ? near.s : null;
 }
 function showSites() {
-  $('sites-panel').hidden = !sitesOf(current).length;
-  $('sites').replaceChildren(...shownSites().map((s) => el('div', { className: 'site', data: { lon: s.lon, lat: s.lat } }, el('span', { textContent: siteName(s) }))));
+  $('sites-panel').hidden = !sitesOf(current).length && !marksOf(store.save, current).length;
+  $('sites').replaceChildren(...shownSites().map((s) => el('div', { className: `site ${s.kind ?? ''}`, data: { lon: s.lon, lat: s.lat } }, el('span', { textContent: siteName(s) }))));
   globe.dirty = true;
 }
 /** Liste à cocher de l'astre affiché : tout, puis un par un. */
 function renderSites() {
-  const home = current === 'Kerbin', sites = knownSites(current, store.spoilers, state.veiled), left = sitesOf(current).length - sites.length;
-  $('sites-title').textContent = t(home ? 'sites' : 'hiddenSites');
+  const home = current === 'Kerbin', known = knownSites(current, store.spoilers, state.veiled), left = sitesOf(current).length - known.length;
+  const marks = marksOf(store.save, current), kinds = ['flags', 'waypoints'].filter((id) => marks.some((m) => m.id === id));
+  const sites = [...kinds.map((id) => ({ id, key: id, count: marks.filter((m) => m.id === id).length })), ...known];
+  $('sites-title').textContent = t(home ? 'sites' : kinds.length ? 'marks' : 'hiddenSites');
   const box = (text, note, change) => {
     const input = el('input', { type: 'checkbox' });
     input.addEventListener('change', () => { change(input.checked); persist(); update(); showSites(); });
     return { input, row: el('label', {}, input, el('span', {}, text, ...(note ? [' ', el('span', { className: 'auto', textContent: note })] : []))) };
   };
   const all = box(t('sitesAll'), '', (on) => { store.sites = { ...store.sites, ...Object.fromEntries(sites.map((s) => [s.id, on])) }; });
-  const each = sites.map((s) => box(siteName(s), s.dlc ?? (home && s.hidden ? t('siteHidden') : ''), (on) => { store.sites = { ...store.sites, [s.id]: on }; }));
+  const each = sites.map((s) => box(siteName(s), s.count ? `(${s.count})` : s.dlc ?? (home && s.hidden ? t('siteHidden') : ''), (on) => { store.sites = { ...store.sites, [s.id]: on }; }));
   function update() {
     const on = sites.map((s) => isShown(s, store.sites));
     each.forEach(({ input }, i) => { input.checked = on[i]; });
@@ -686,7 +689,7 @@ function accept(text, { example = false, note = null, modified = 0, file = '' } 
     }
   }
   if (result.kind === 'state') {
-    store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, version: result.version, installed: result.installed, modified, file };
+    store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, marks: result.marks, version: result.version, installed: result.installed, modified, file };
     store.example = example;
   }
   persist();
@@ -917,7 +920,7 @@ async function mapPage(b, view, projection) {
     view: `${view === 'progress' && situation ? `${t(view)} · ${sitLabel(b, situation)}` : viewName(view)} · ${t(`projection.${projection.id}`)}`,
     mods: modsUsed(), modsLabel: t('modsLabel'), noMods: t('noMods'), sep: t('sep'),
     lines: [t('bodySum', tallyParams(sum)), t('gathered', { sci: num(science.sci), cap: num(science.cap) })],
-    projection, sites: shownSites().map((s) => ({ label: siteName(s), at: projection.forward(s.lon, s.lat) })), map: maps[b.name], colors, levels, covered, surface,
+    projection, sites: shownSites().map((s) => ({ label: siteName(s), color: MARK_COLORS[s.kind], at: projection.forward(s.lon, s.lat) })), map: maps[b.name], colors, levels, covered, surface,
     ramp: view === 'progress' ? rampSteps().map(({ label: text, index }) => ({ label: text, color: classColor(p, index), level: p.patterns ? index : null }))
       : [...(image?.scale ? heightLegend(image) : ore ? oreLegend() : []), ...(covered ? [{ label: `${t('notMapped')} (${unmapped})`, color: [214, 219, 219] }] : [])],
     biomeTitle: t('progressByBiome'), biomes, swatches: b.biomes.length > 0 && !plain,

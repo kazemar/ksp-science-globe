@@ -39,20 +39,29 @@ const failure = (key, message) => Object.assign(new Error(message), { key });
 
 const num = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0);
 
+// Numéro d'un astre (REF) dans les sauvegardes qui n'écrivent pas encore son nom (IDENT).
+const BODY_NUMBERS = ['Sun', 'Kerbin', 'Mun', 'Minmus', 'Moho', 'Eve', 'Duna', 'Ike', 'Jool', 'Laythe', 'Vall', 'Bop', 'Tylo', 'Gilly', 'Pol', 'Dres', 'Eeloo'];
+/** Drapeau ou repère de navigation ; null si la position est illisible. Longitude ramenée entre -180 et 180. */
+function markAt(kind, body, name, lat, lon) {
+  const [y, x] = [parseFloat(lat), parseFloat(lon)];
+  return body && Number.isFinite(x) && Math.abs(y) <= 90 ? { kind, body, name: name || '', lat: y, lon: ((((x + 180) % 360) + 360) % 360) - 180 } : null;
+}
+
 /** Sauvegarde .sfs vers { title, subjects: Map(id vers {sci, cap, mult}), aboard: Map(id vers [vaisseaux]),
- *  coverage: Map(astre vers carte SCANsat encodée), version, installed: contenu détecté (voir detect) } */
+ *  coverage: Map(astre vers carte SCANsat encodée), marks: [{ kind: 'flags' ou 'waypoints', body, name, lat, lon }], version, installed: contenu détecté (voir detect) } */
 export function parseSave(text) {
   const subjects = new Map();
   const aboard = new Map();
   let title = '';
   const coverage = new Map();
+  const marks = [];
   let scanScenario = false;
   let deployed = false; // scénario DeployedScience présent : KSP 1.7.1 ou plus
   let seismic = false;
   let loaded = null;
   let version = '';
   let isSave = false;
-  scan(text, new Set(['GAME', 'Science', 'ScienceData', 'SCENARIO', 'Body', 'ENTRY', 'LoaderInfo']), (name, v, stack) => {
+  scan(text, new Set(['GAME', 'Science', 'ScienceData', 'SCENARIO', 'Body', 'ENTRY', 'LoaderInfo', 'ORBIT', 'WAYPOINT']), (name, v, stack) => {
     if (name === 'GAME') {
       isSave = true;
       version = v.version || '';
@@ -66,6 +75,11 @@ export function parseSave(text) {
       // Le jeu écrit toujours DeployedScience, mais ne le remplit que si le fichier de réglages de
       // Breaking Ground (Serenity/Resources/DeployedScience.cfg) est installé, même sur une partie neuve.
       if (v.BodyName && stack.at(-1)?.name === 'SEISMICENERGY') seismic = true;
+    } else if (name === 'ORBIT') {
+      const vessel = stack.at(-1); // un drapeau planté est un « vaisseau », et seule son orbite nomme l'astre
+      if (vessel?.name === 'VESSEL' && vessel.values.type === 'Flag') marks.push(markAt('flags', v.IDENT?.split('/').at(-1) || BODY_NUMBERS[v.REF], vessel.values.name, vessel.values.lat, vessel.values.lon));
+    } else if (name === 'WAYPOINT') {
+      if (stack.at(-1)?.values.name === 'ScenarioCustomWaypoints') marks.push(markAt('waypoints', v.celestialName, v.name, v.latitude, v.longitude));
     } else if (name === 'LoaderInfo') {
       loaded = v; // dossiers et DLL vus par le jeu : True = chargé au dernier lancement
     } else if (name === 'Body') {
@@ -77,7 +91,7 @@ export function parseSave(text) {
     }
   });
   if (!isSave) throw failure('errNotSave', "Ce fichier n'est pas une sauvegarde KSP (nœud GAME absent).");
-  return { title, subjects, aboard: new Map([...aboard].map(([k, s]) => [k, [...s]])), coverage, version, installed: detect() };
+  return { title, subjects, aboard: new Map([...aboard].map(([k, s]) => [k, [...s]])), coverage, marks: marks.filter(Boolean), version, installed: detect() };
 
   /** true = présent, false = absent, clé manquante = la sauvegarde ne permet pas de savoir. */
   function detect() {

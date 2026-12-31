@@ -29,6 +29,7 @@ const cleanSave = (s) => (s && typeof s === 'object' ? {
   subjects: new Map(list(s.subjects).filter((e) => typeof e?.[0] === 'string').map(([id, x]) => [id, { sci: number(x?.sci), cap: number(x?.cap), mult: number(x?.mult) }])),
   aboard: new Map(list(s.aboard).filter((e) => typeof e?.[0] === 'string').map(([id, v]) => [id, list(v).map((x) => text(x))])),
   coverage: new Map(list(s.coverage).filter((e) => typeof e?.[0] === 'string' && typeof e[1] === 'string')),
+  marks: list(s.marks).filter((m) => ['flags', 'waypoints'].includes(m?.kind)).map((m) => ({ kind: m.kind, body: text(m.body), name: text(m.name), lat: number(m.lat), lon: number(m.lon) })),
   installed: Object.fromEntries(entries(s.installed).flatMap(([k, v]) => (typeof v === 'boolean' ? [[k, v]] : k === 'plugins' ? [[k, list(v).map((x) => text(x))]] : []))),
 } : null);
 

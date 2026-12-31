@@ -196,3 +196,17 @@ test('spoilers : seule la base secrète est cachée, tant que rien n\'y est comm
   assert.equal(buildState(bodies, { spoilers: false, manual: { 'crewReport@KerbinSrfLandedBaikerbanur': 1 } }).veiled.size, 0);
   assert.equal(buildState(bodies, { spoilers: true }).veiled.size, 0);
 });
+
+test('lit les drapeaux et les repères de navigation, sans les autres vaisseaux ni les contrats', () => {
+  const vessel = (name, type, lat, lon, orbit) => `\tVESSEL\n\t{\n\t\tname = ${name}\n\t\ttype = ${type}\n\t\tlat = ${lat}\n\t\tlon = ${lon}\n\t\tORBIT\n\t\t{\n\t\t\t${orbit}\n\t\t}\n\t}`;
+  const waypoint = (name, lat, lon) => `\t\tWAYPOINT\n\t\t{\n\t\t\tname = ${name}\n\t\t\tcelestialName = Mun\n\t\t\tlatitude = ${lat}\n\t\t\tlongitude = ${lon}\n\t\t}`;
+  const { marks } = parseSave(save('', [
+    vessel('Pôle', 'Flag', 83.5, 172, 'REF = 1\n\t\t\tIDENT = Squad/Kerbin'), vessel('Ancien', 'Flag', -2, 270, 'REF = 6'),
+    vessel('Sonde', 'Probe', 1, 1, 'REF = 2\n\t\t\tIDENT = Squad/Mun'), vessel('Cassé', 'Flag', 'NaN', 3, 'REF = 2'),
+    `\tSCENARIO\n\t{\n\t\tname = ScenarioCustomWaypoints\n${waypoint('Secteur', 0.5, 81.25)}\n\t}`, `\tSCENARIO\n\t{\n\t\tname = Autre\n${waypoint('Non', 1, 1)}\n\t}`,
+  ].join('\n')));
+  assert.deepEqual(marks, [
+    { kind: 'flags', body: 'Kerbin', name: 'Pôle', lat: 83.5, lon: 172 }, { kind: 'flags', body: 'Duna', name: 'Ancien', lat: -2, lon: -90 },
+    { kind: 'waypoints', body: 'Mun', name: 'Secteur', lat: 0.5, lon: 81.25 },
+  ]);
+});

@@ -48,10 +48,10 @@ function drawMap(ctx, { map, colors, levels, covered, surface, projection, sites
   ctx.setLineDash([]);
   ctx.font = `600 2.6px ${BODY}`;
   ctx.textAlign = 'left';
-  const points = sites.map(({ label, at: [x, y] }) => ({ label, x: (left + ((x + 1) / 2) * w) / MM, y: (top + ((1 - y) / 2) * h) / MM, width: ctx.measureText(label).width + 1.4 }));
+  const points = sites.map(({ label, color, at: [x, y] }) => ({ label, color, x: (left + ((x + 1) / 2) * w) / MM, y: (top + ((1 - y) / 2) * h) / MM, width: ctx.measureText(label).width + 1.4 }));
   const sides = placeLabels(points, { gap: 1.9, height: 3, right: (left + w) / MM });
-  points.forEach(({ label, x, y, width }, i) => {
-    for (const [r, color] of [[1.35, '#fff'], [1.05, INK], [0.65, '#fff']]) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = color; ctx.fill(); }
+  points.forEach(({ label, color: hue = INK, x, y, width }, i) => {
+    for (const [r, color] of [[1.35, '#fff'], [1.05, hue], [0.65, '#fff']]) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fillStyle = color; ctx.fill(); }
     if (!sides[i]) return;
     const x0 = sides[i] > 0 ? x + 1.9 : x - 1.9 - width;
     ctx.fillStyle = '#fff';
@@ -63,7 +63,7 @@ function drawMap(ctx, { map, colors, levels, covered, surface, projection, sites
   return { left: left / MM, right: (left + w) / MM };
 }
 
-/** data : { name, radius (km), num, scaleNotes: { equator, pole }, view, save, date, version, mods, noMods, modsLabel, lines, projection, sites: [{ label, at }], map, colors, levels, covered, surface (lon, lat vers couleur, ou null),
+/** data : { name, radius (km), num, scaleNotes: { equator, pole }, view, save, date, version, mods, noMods, modsLabel, lines, projection, sites: [{ label, color, at }], map, colors, levels, covered, surface (lon, lat vers couleur, ou null),
  *  ramp: [{ label, color, level }], biomeTitle, biomes: [{ label, color, level, value }], expTitle, exps: [{ label, value }], others } */
 export async function drawMapSheet(data) {
   await Promise.all(["400 12px Barlow", "600 12px Barlow", "700 12px 'Barlow Semi Condensed'"].map((f) => document.fonts.load(f)));

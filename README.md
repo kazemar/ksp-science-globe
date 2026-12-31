@@ -35,6 +35,10 @@ Sur Kerbin, le menu « Bases » affiche ou masque l'emplacement de chaque base, 
 
 Sur onze autres astres, le menu « Sites cachés » fait de même pour les easter eggs du jeu (arches, monolithes, épaves...), une fois les spoilers dévoilés. Les monolithes verts n'y sont pas : leur position change d'une partie à l'autre.
 
+## Drapeaux et repères
+
+Les drapeaux plantés et les repères de navigation de la partie sont lus dans la sauvegarde et placés sur le globe (drapeau orange, losange violet) et dans l'export PDF (points des mêmes couleurs). Le même menu permet de les masquer. Ils ne figurent jamais dans un lien de partage, mais le fichier de configuration les contient, avec leur nom.
+
 ## Spoilers
 
 Dans « Options », trois cases, décochées par défaut :

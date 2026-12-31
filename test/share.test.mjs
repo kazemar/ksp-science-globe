@@ -83,3 +83,13 @@ test('lien : la couche du menu SCANsat est transmise, dans cette vue seulement',
   assert.equal(await layerOf('scan'), 64);
   assert.equal(await layerOf('biomes'), 0);
 });
+
+test('drapeaux et repères : gardés dans le fichier de configuration, jamais dans un lien', async () => {
+  const marks = [{ kind: 'flags', body: 'Mun', name: 'Mon drapeau', lat: 1, lon: 2 }], save = { ...full, marks };
+  const config = (list) => parseConfig(makeConfig({ save: { ...save, marks: list } })).save.marks;
+  assert.deepEqual(config(marks), marks);
+  assert.deepEqual(config([{ kind: 'x' }, null]), []);
+  const experiments = mergeDefinitions(), state = buildState(bodies, { save, experiments });
+  const got = await decodeShare(`#Mun${await encodeShare(view, { bodies, state, experiments, title: 'x', version: '', example: false })}`, bodies);
+  assert.equal(got.data.save.marks, undefined);
+});
