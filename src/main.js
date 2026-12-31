@@ -421,7 +421,7 @@ function renderBiomeLegend() {
   const b = body(), map = maps[b.name];
   $('biome-legend').hidden = picture() !== 'biomes' || !b.biomes.length || !map;
   if ($('biome-legend').hidden) return;
-  const now = [b.name, veilBit(b), store.save];
+  const now = [b.name, veilBit(b), store.save, language().id];
   if (!listed?.every((x, i) => x === now[i])) {
     listed = now;
     const seen = new Set(), covered = visible(b);
