@@ -40,6 +40,7 @@ export default {
   flags: 'Flags',
   waypoints: 'Navigation markers',
   artifacts: 'Artifacts',
+  turnTo: 'Turn the globe to {name}',
   siteHidden: 'to be discovered in the game',
   sitesVeiled: { one: '{n} more base to discover in the game', other: '{n} more bases to discover in the game' },
   hiddenSites: 'Hidden sites',

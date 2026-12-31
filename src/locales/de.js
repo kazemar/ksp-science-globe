@@ -38,6 +38,7 @@ export default {
   flags: 'Flaggen',
   waypoints: 'Navigationsmarkierungen',
   artifacts: 'Artefakte',
+  turnTo: 'Globus zu {name} drehen',
   siteHidden: 'im Spiel zu entdecken',
   sitesVeiled: { one: '{n} weitere Basis im Spiel zu entdecken', other: '{n} weitere Basen im Spiel zu entdecken' },
   hiddenSites: 'Verborgene Orte',

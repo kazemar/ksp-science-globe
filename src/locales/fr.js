@@ -38,6 +38,7 @@ export default {
   flags: 'Drapeaux',
   waypoints: 'Repères de navigation',
   artifacts: 'Artefacts',
+  turnTo: 'Tourner le globe vers {name}',
   siteHidden: 'à découvrir dans le jeu',
   sitesVeiled: { one: '{n} autre base à découvrir dans le jeu', other: '{n} autres bases à découvrir dans le jeu' },
   hiddenSites: 'Sites cachés',

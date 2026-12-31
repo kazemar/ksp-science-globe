@@ -112,6 +112,9 @@ h1 { font: 700 clamp(44px, 4.4vw, 66px)/1 var(--title); margin: 0; }
 #sites-list .all, #sites-list .group { font-weight: 600; }
 #sites-list .group .auto { font-weight: 400; }
 #sites-list .one, #sites-list p { margin-inline-start: 26px; }
+#sites-list label:has(:disabled) { opacity: .5; }
+#sites-list button { display: block; width: calc(100% - 26px); min-height: 32px; padding: 3px 4px; border: 0; background: none; color: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+#sites-list button:hover { background: #17292f14; }
 #sites-list p { margin-block: 6px 2px; color: var(--soft); }
 #sites-list input { flex: none; width: 18px; height: 18px; accent-color: var(--ink); }
 #biome-legend { position: absolute; grid-area: 1 / 1 / 2 / 2; right: 20px; top: 130px; max-height: calc(100% - 200px); overflow-y: auto; padding: 6px 12px; border-radius: 9px; background: #0b2029d9; color: var(--mist); font-size: 13px; line-height: 1.3; scrollbar-color: var(--mist) transparent; }

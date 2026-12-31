@@ -38,6 +38,7 @@ export default {
   flags: 'Banderas',
   waypoints: 'Marcadores de navegación',
   artifacts: 'Artefactos',
+  turnTo: 'Girar el globo hacia {name}',
   siteHidden: 'por descubrir en el juego',
   sitesVeiled: { one: '{n} base más por descubrir en el juego', other: '{n} bases más por descubrir en el juego' },
   hiddenSites: 'Sitios ocultos',

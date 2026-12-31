@@ -38,6 +38,7 @@ export default {
   flags: '旗帜',
   waypoints: '导航标记',
   artifacts: '地标',
+  turnTo: '将星球转到 {name}',
   siteHidden: '需在游戏中发现',
   sitesVeiled: { other: '游戏中还有 {n} 个基地有待发现' },
   hiddenSites: '隐藏地点',
