@@ -1,6 +1,6 @@
 export default {
   title: 'Relevés de science KSP',
-  tagline: 'Suivi dynamique de votre exploration du système Kerbol (Kerbal Space Program).',
+  tagline: 'Suivi dynamique de ton exploration du système Kerbol (Kerbal Space Program).',
   about: 'Infos',
   author: 'Auteur',
   close: 'Fermer',
