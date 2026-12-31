@@ -51,6 +51,9 @@ export function t(key, params = {}) {
   return text.replace(/\{(\w+)\}/g, (_, k) => (typeof params[k] === 'number' ? num(params[k]) : params[k]));
 }
 
+/** Certains textes sont facultatifs, comme la pièce d'une expérience de mod. */
+export const hasText = (key) => key in en;
+
 /** Nom d'une expérience : le nôtre si elle est connue, sinon celui fourni par le mod. */
 export function experimentName(exp) {
   const key = exp.feature ? `roc.${exp.feature}` : `exp.${exp.id}`;

@@ -55,6 +55,8 @@ Dans la vue « Avancement », des anneaux entourent le globe, un par altitude : 
 
 Le bouton « Astres » ouvre la frise des planètes et des lunes, masquée au départ.
 
+Choisir une altitude ouvre aussi « Que faire à cette altitude » dans la fiche : toutes les expériences possibles à cet endroit, groupées selon ce qu'il faut (équipage, sortie en AEV, instruments, science déployée, bras d'analyse, satellite SCANsat), avec la pièce à emporter ou le geste à faire et les points qui restent.
+
 Sur téléphone, la ligne à chevron, sous le nom de l'astre, agrandit la carte : un appui ou un glissement vers le bas masque les menus et la fiche, un second appui ou un glissement vers le haut les ramène.
 
 ## Légende des biomes

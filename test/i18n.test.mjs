@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_LANGUAGE, LANGUAGES, biomeName, experimentName, language, pct, preferredLanguage, setLanguage, stamp, t, tallyParams } from '../src/i18n.js';
 import biomes from '../src/locales/biomes.js';
-import { DEFAULT_EXPERIMENTS, KSC, RECOVERY, SITUATIONS } from '../src/experiments.js';
+import { DEFAULT_EXPERIMENTS, KITS, KSC, RECOVERY, SITUATIONS } from '../src/experiments.js';
 import { PALETTES } from '../src/palettes.js';
 
 const en = LANGUAGES.find((l) => l.id === 'en').texts;
@@ -37,6 +37,7 @@ test('chaque identifiant du catalogue et de la page a un nom', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const keys = [
     ...DEFAULT_EXPERIMENTS.map((e) => (e.feature ? `roc.${e.feature}` : `exp.${e.id}`)), ...KSC.map((k) => `ksc.${k.name}`),
+    ...KITS.map((k) => `kit.${k}`), ...DEFAULT_EXPERIMENTS.filter((x) => !x.roc).map((x) => `need.${x.id}`),
     ...SITUATIONS.map((s) => `sit.${s.id}`), ...RECOVERY.map((r) => `recovery.${r.id}`),
     ...LAYERS.map((l) => `layer.${l.bit}`), ...PALETTES.map((p) => `palette.${p.id}`),
     ...[...html.matchAll(/data-i18n(?:-label|-title)?="([^"]+)"/g)].map((m) => m[1]),

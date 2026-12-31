@@ -92,6 +92,12 @@ export const RECOVERY = [
 
 export const DEFAULT_EXPERIMENTS = [...STOCK, ...DEPLOYED, ...SURFACE_FEATURES, ...SCAN_EXPERIMENTS];
 
+// Ce qu'il faut pour chaque expérience, par groupe : textes `kit.<groupe>`, `kitNote.<groupe>` et `need.<expérience>` dans src/locales/.
+// Pièces relevées dans les fichiers de KSP 1.12.5, de Breaking Ground 1.7.1 et de SCANsat.
+export const KITS = ['crew', 'eva', 'instrument', 'deploy', 'arm', 'satellite', 'other'];
+const HANDS = { crewReport: 'crew', evaReport: 'eva', surfaceSample: 'eva', evaScience: 'eva' };
+export const kitOf = (exp) => HANDS[exp.id] ?? (exp.roc ? 'arm' : exp.id.startsWith('deployed') ? 'deploy' : exp.mod === SCANSAT ? 'satellite' : STOCK.some((x) => x.id === exp.id) ? 'instrument' : 'other');
+
 // Mini-biomes du centre spatial (relevés « Posé » uniquement).
 export const KSC = [
   'KSC', 'Administration', 'AstronautComplex', 'Crawlerway', 'FlagPole', 'LaunchPad', 'MissionControl',

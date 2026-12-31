@@ -1,8 +1,8 @@
 import { Globe, drawThumb } from './globe.js';
 import { bodySheet } from './checklist.js';
-import { LANGUAGES, biomeName, experimentName, kscName, language, longDate, num, pct, pointsParams, preferredLanguage, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
+import { LANGUAGES, biomeName, experimentName, hasText, kscName, language, longDate, num, pct, pointsParams, preferredLanguage, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
 import { KSC, RECOVERY, SITUATIONS, altitudeBand } from './experiments.js';
-import { OTHER_MODS, buildState, coverageOf, gathered, mergeDefinitions, tally } from './model.js';
+import { OTHER_MODS, buildState, coverageOf, gathered, mergeDefinitions, planOf, tally } from './model.js';
 import { drawMapSheet } from './mapsheet.js';
 import { makePdf } from './pdf.js';
 import { PROJECTIONS } from './projections.js';
@@ -635,14 +635,29 @@ function segmentRows(b, list) {
   }));
 }
 
-/** Catégorie repliée au départ. L'état survit au réaffichage, qui a lieu à chaque case cochée et à chaque sauvegarde suivie. */
-const unfolded = new Set();
+/** Catégorie repliée au départ, sauf « Que faire à cette altitude ». L'état survit au réaffichage, qui a lieu à chaque case cochée et à chaque sauvegarde suivie. */
+const unfolded = new Set(['plan']);
 function section(id, title, items, ...content) {
   const sum = tally(items), count = `${num(sum.done)} / ${num(sum.total)}`;
   const node = el('details', { className: 'section', open: unfolded.has(id) },
     el('summary', {}, el('h3', { textContent: title }), el('span', { className: 'n', textContent: sum.ready >= 0.05 ? `${t('pointsReady', pointsParams(sum.ready))} · ${count}` : count })), ...content);
   node.addEventListener('toggle', () => { if (node.open) unfolded.add(id); else unfolded.delete(id); });
   return node;
+}
+
+/** Que faire à l'altitude choisie : expériences groupées selon ce qu'il faut emporter, avec la pièce ou le geste. */
+function planSection(list) {
+  return section('plan', t('plan'), list, ...planOf(list).flatMap(({ kit, rows }) => [
+    el('h4', { textContent: t(`kit.${kit}`) }),
+    ...(hasText(`kitNote.${kit}`) ? [el('p', { className: 'note', textContent: t(`kitNote.${kit}`) })] : []),
+    el('ul', { className: 'list plan' }, ...rows.map((r) => {
+      const over = r.done === r.total, need = `need.${r.exp.id}`;
+      return el('li', { className: over ? 'over' : '' },
+        el('span', { className: 'what' }, el('b', { textContent: experimentName(r.exp) }), ...(hasText(need) ? [el('span', { textContent: t(need) })] : [])),
+        el('span', { className: 'points' }, ...(r.byBiome ? [el('span', { textContent: t('perBiome', { done: r.done, total: r.total }) })] : []), ...(!over && r.left >= 0.05 ? [el('span', { textContent: t('pointsLeft', pointsParams(r.left)) })] : [])),
+        ...(r.byBiome ? [] : r.list.map(cell)));
+    })),
+  ]));
 }
 
 const veil = () => el('p', { className: 'note', textContent: t('veiled') });
@@ -667,10 +682,10 @@ function renderDetail() {
   }
   const spaceCenter = () => section('ksc', t('spaceCenter'), all.filter((s) => s.ksc), progressRows(KSC.map((x) => ({ label: kscName(state, x.name), list: ofKsc(x.name), target: { biome: x.name, ksc: true } }))), ...(state.veiled.size ? [veil()] : []));
   if (mode === 'progress' && situation) {
-    const here = inLayer(all), whole = here.filter((s) => !s.biome);
+    const here = inLayer(all);
     const title = el('h2', { className: 'altitude', textContent: t(`sit.${situation}`), data: { sit: situation } });
-    box.replaceChildren(el('div', { className: 'chosen' }, title, el('span', { textContent: bandText(b, situation) || t('onGround') })), summary(here),
-      el('ul', { className: 'list whole' }, ...whole.map((s) => el('li', {}, el('span', { className: 'what', textContent: experimentName(s.exp) }), cell(s)))), segmentRows(b, here));
+    box.replaceChildren(el('div', { className: 'chosen' }, title, el('span', { textContent: bandText(b, situation) || t('onGround') })), summary(here), planSection(here));
+    if (here.some((s) => s.biome && !s.ksc)) box.append(el('h3', { className: 'by', textContent: t('progressByBiome') }), segmentRows(b, here));
     if (here.some((s) => s.ksc)) box.append(spaceCenter());
     box.append(key());
     return;

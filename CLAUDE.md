@@ -12,6 +12,7 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 ## Repères
 
 - `src/experiments.js` : catalogue des expériences, masques, mini-biomes du KSC
+- « Que faire à cette altitude » : groupes de matériel dans `experiments.js` (`KITS`, `kitOf`), lignes dans `model.js` (`planOf`), textes `kit.`, `kitNote.` et `need.` (noms officiels des pièces)
 - `src/sfs.js` : lecture de `persistent.sfs`, `ScienceDefs.cfg` et de l'export du plugin
 - `src/scansat.js` : décodage de la couverture SCANsat, seuils de science
 - `src/relief.js` : altimétrie (couleurs, ombrage, légende) et image et voile de chaque couche du menu SCANsat (`pictureOf`, `maskOf`) ; dans `main.js`, `visible()` décide de ce qui est voilé, pour le globe, les vignettes, les limites et le PDF

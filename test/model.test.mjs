@@ -5,7 +5,7 @@ import { parseAny, parseNames, parseSave, parseScienceDefs } from '../src/sfs.js
 import { decodeCoverage, isCovered, coveragePercent, readyPoints } from '../src/scansat.js';
 import { CLASSES, PALETTES, classColor, classOf, paletteById } from '../src/palettes.js';
 import { encodeCoverage } from '../tools/scansat_encode.mjs';
-import { bodySubjects, buildState, mergeDefinitions, tally } from '../src/model.js';
+import { bodySubjects, buildState, mergeDefinitions, planOf, tally } from '../src/model.js';
 
 const bodies = JSON.parse(readFileSync(new URL('../public/data/bodies.json', import.meta.url)));
 const body = (n) => bodies.find((b) => b.name === n);
@@ -209,4 +209,23 @@ test('lit les drapeaux et les repères de navigation, sans les autres vaisseaux 
     { kind: 'flags', body: 'Kerbin', name: 'Pôle', lat: 83.5, lon: 172 }, { kind: 'flags', body: 'Duna', name: 'Ancien', lat: -2, lon: -90 },
     { kind: 'waypoints', body: 'Mun', name: 'Secteur', lat: 0.5, lon: 81.25 },
   ]);
+});
+
+test('que faire : une ligne par expérience, groupée selon le matériel, les finies en dernier', () => {
+  const st = buildState(bodies, { save: parseSave(save(sci('crewReport@MunInSpaceHigh', 15, 15, 3) + '\n' + sci('mysteryGoo@MunInSpaceHigh', 39, 39, 3))) });
+  const at = (sit) => planOf(st.subjects.get('Mun').filter((s) => s.sit === sit));
+  const high = at('InSpaceHigh');
+  assert.deepEqual(high.map((g) => g.kit), ['crew', 'eva', 'instrument']);
+  assert.deepEqual(high[1].rows.map((r) => [r.exp.id, r.byBiome]), [['evaReport', false], ['evaScience', false]]);
+  assert.equal(high[2].rows.at(-1).exp.id, 'mysteryGoo');
+  const landed = at('SrfLanded').flatMap((g) => g.rows), sample = landed.find((r) => r.exp.id === 'surfaceSample');
+  assert.ok(sample.byBiome && sample.total > 10 && sample.left === sample.total * 160);
+  assert.ok(!landed.some((r) => ['atmosphereAnalysis', 'magnetometer'].includes(r.exp.id)));
+});
+
+test('que faire : DLC, SCANsat et mods ont leur groupe', () => {
+  const st = buildState(bodies, { choices: { 'Breaking Ground': true, SCANsat: true } });
+  const kits = (name) => planOf(st.subjects.get(name)).map((g) => g.kit);
+  assert.deepEqual(kits('Mun'), ['crew', 'eva', 'instrument', 'deploy', 'arm', 'satellite']);
+  assert.deepEqual(planOf([{ exp: { id: 'dmThing', mod: 'Autres mods' }, biome: null, sci: 0, ratio: 0 }]).map((g) => g.kit), ['other']);
 });

@@ -260,8 +260,15 @@ h3 { font: 600 21px/1.2 var(--title); margin: 28px 0 8px; }
 .segments .n { font-weight: 400; color: var(--soft); font-variant-numeric: tabular-nums; }
 .parts { grid-column: 1 / -1; display: flex; gap: 3px; }
 .parts i { flex: 1; height: 8px; border-radius: 2px; background: linear-gradient(90deg, var(--part) var(--fill), #ffffff26 var(--fill)); }
-.list.whole .cell { width: 28px; height: 28px; }
-.list.whole .cell.done::before { width: 7px; height: 13px; }
+.plan li { padding: 7px 0; }
+.plan .what > *, .plan .points > * { display: block; }
+.plan .what span { font-size: 14px; color: var(--soft); }
+.plan .cell { flex: none; width: 28px; height: 28px; }
+.plan .over .what { opacity: .6; }
+.section h4 { margin: 16px 0 2px; }
+.section h4 + .note { margin: 0 0 4px; }
+h3.by { margin: 20px 0 0; }
+.plan .cell.done::before { width: 7px; height: 13px; }
 .rows .bar { height: 8px; background: #ffffff26; }
 .rows .bar b { display: block; height: 100%; background: var(--part); }
 .rows .n { text-align: end; font-variant-numeric: tabular-nums; font-size: 14px; }

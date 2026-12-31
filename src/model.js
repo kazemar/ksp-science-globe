@@ -1,5 +1,5 @@
 // Catalogue des relevés possibles et calcul de l'avancement. Aucune dépendance au DOM.
-import { BREAKING_GROUND, DEFAULT_EXPERIMENTS, KSC, RECOVERY, SCANSAT, SITUATIONS, rocBody } from './experiments.js';
+import { BREAKING_GROUND, DEFAULT_EXPERIMENTS, KITS, KSC, RECOVERY, SCANSAT, SITUATIONS, kitOf, rocBody } from './experiments.js';
 import { LAYERS, coveragePercent, decodeCoverage, readyPoints } from './scansat.js';
 
 // Identifiant conservé dans les choix enregistrés ; le nom affiché vient de src/locales/.
@@ -214,6 +214,16 @@ export function tally(list) {
   }
   t.ratio = t.total ? t.done / t.total : 0;
   return t;
+}
+
+/** Ce qu'on peut faire avec ces relevés : une ligne par expérience, groupées selon le matériel ; celles qui sont finies en dernier. */
+export function planOf(list) {
+  const rows = [...new Map(list.filter((s) => !s.exp.recovery).map((s) => [s.exp.id, s.exp])).values()].map((exp) => {
+    const of = list.filter((s) => s.exp.id === exp.id);
+    return { exp, kit: kitOf(exp), list: of, byBiome: of.some((s) => s.biome), ...tally(of) };
+  });
+  const over = (r) => r.done === r.total;
+  return KITS.map((kit) => ({ kit, rows: rows.filter((r) => r.kit === kit).sort((a, b) => over(a) - over(b)) })).filter((g) => g.rows.length);
 }
 
 /** Points obtenus et plafond d'une liste. Un relevé coché à la main n'a pas de valeur connue : il compte pour son plafond. */
