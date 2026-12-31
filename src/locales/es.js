@@ -74,7 +74,7 @@ export default {
   'layer.4': 'Visual, baja resolución',
   'layer.128': 'Recursos, baja resolución',
   'layer.16': 'Anomalías',
-  sea: 'Mar',
+  sea: 'Agua',
   meters: '{n} m',
   metersMore: '{n} m o más',
   altitude: 'unos {n} m de altitud',
