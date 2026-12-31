@@ -113,7 +113,7 @@ export default {
   notMapped: 'Noch nicht kartiert',
   ore: 'Erz (gescanntes Gebiet)',
   oreHere: 'Erz: gescanntes Gebiet',
-  oreNote: 'Gehalt (1 bis 15 %) nicht angezeigt: Das Spiel berechnet ihn, im Spielstand steht er nicht.',
+  oreNote: 'In Violett: das nach Erz gescannte Gebiet. Der Gehalt (1 bis 15 %) wird nicht angezeigt: Das Spiel berechnet ihn, im Spielstand steht er nicht.',
   latNorth: '{n}° N', latSouth: '{n}° S', lonEast: '{n}° O', lonWest: '{n}° W',
   readings: { one: '{n} Bericht', other: '{n} Berichten' },
   points: { one: '{n} Punkt', other: '{n} Punkte' },

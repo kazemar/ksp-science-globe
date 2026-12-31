@@ -485,12 +485,13 @@ function renderCoverage(b, cover) {
   const bits = b.biomes.length && layerBit(), veiled = !!veilBit(b), known = scanned();
   $('layer').hidden = mode !== 'scan';
   for (const option of $('layer').options) option.textContent = t(`layer.${option.value}`) + (known ? ` · ${pct(cover?.percent[option.value] ?? 0)}` : '');
+  const percent = bits && cover ? coveragePercent(cover.cells, bits) : 0;
+  $('ore-note').hidden = !percent || picture() !== 'ore';
   $('veil-hint').hidden = !bits || !(veiled || known);
   if ($('veil-hint').hidden) return;
-  const percent = cover ? coveragePercent(cover.cells, bits) : 0;
   const bare = isBare(b), text = bare ? `${t('nothingMapped', { body: b.display })} ${t('visualShown')}` : !known ? t('mapsVeiled') : percent ? t('surfaceMapped', { percent: pct(percent) }) : t('nothingMapped', { body: b.display });
   // Ressources et anomalies : rien à dévoiler. Visuel non scanné : déjà montré en entier.
-  $('veil-hint').replaceChildren(text, ...(picture() === 'ore' && percent ? [el('br'), t('oreNote')] : []), ...(veiled && !maskOf(bits, true) && !(bare && mode === 'scan' && pictureOf(layer) === 'visual') ? [el('br'), t('mapsHint', { box: t(mode === 'scan' ? 'scansat' : 'biomes') })] : []));
+  $('veil-hint').replaceChildren(text, ...(veiled && !maskOf(bits, true) && !(bare && mode === 'scan' && pictureOf(layer) === 'visual') ? [el('br'), t('mapsHint', { box: t(mode === 'scan' ? 'scansat' : 'biomes') })] : []));
 }
 function render() {
   const b = body();

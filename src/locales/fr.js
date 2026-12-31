@@ -113,7 +113,7 @@ export default {
   notMapped: 'Pas encore cartographié',
   ore: 'Minerai (zone scannée)',
   oreHere: 'Minerai : zone scannée',
-  oreNote: 'Teneur (1 à 15 %) non affichée : le jeu la calcule et la sauvegarde ne la contient pas.',
+  oreNote: 'En violet : la zone où le minerai a été scanné. Sa teneur (1 à 15 %) n’est pas affichée : le jeu la calcule et la sauvegarde ne la contient pas.',
   latNorth: '{n}° N', latSouth: '{n}° S', lonEast: '{n}° E', lonWest: '{n}° O',
   readings: { one: '{n} relevé', other: '{n} relevés' },
   points: { one: '{n} point', other: '{n} points' },

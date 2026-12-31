@@ -113,7 +113,7 @@ export default {
   notMapped: 'Aún sin cartografiar',
   ore: 'Mineral (zona escaneada)',
   oreHere: 'Mineral: zona escaneada',
-  oreNote: 'Concentración (1 a 15 %) no mostrada: la calcula el juego y la partida no la contiene.',
+  oreNote: 'En violeta: la zona escaneada en busca de mineral. La concentración (1 a 15 %) no se muestra: la calcula el juego y la partida no la contiene.',
   latNorth: '{n}° N', latSouth: '{n}° S', lonEast: '{n}° E', lonWest: '{n}° O',
   readings: { one: '{n} informe', other: '{n} informes' },
   points: { one: '{n} punto', other: '{n} puntos' },

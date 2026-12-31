@@ -115,7 +115,7 @@ export default {
   notMapped: 'Not mapped yet',
   ore: 'Ore (scanned area)',
   oreHere: 'Ore area scanned',
-  oreNote: 'Concentration (1 to 15%) not shown: the game works it out and the save does not hold it.',
+  oreNote: 'In purple: the area scanned for ore. The concentration (1 to 15%) is not shown: the game works it out and the save does not hold it.',
   latNorth: '{n}° N', latSouth: '{n}° S', lonEast: '{n}° E', lonWest: '{n}° W',
   readings: { one: '{n} report', other: '{n} reports' },
   points: { one: '{n} point', other: '{n} points' },

@@ -113,7 +113,7 @@ export default {
   notMapped: '尚未测绘',
   ore: '矿石（已扫描区域）',
   oreHere: '矿石：已扫描区域',
-  oreNote: '未显示含量（1% 至 15%）：含量由游戏计算，存档中没有记录。',
+  oreNote: '紫色：已扫描矿石的区域。未显示含量（1% 至 15%）：含量由游戏计算，存档中没有记录。',
   latNorth: '北纬 {n}°', latSouth: '南纬 {n}°', lonEast: '东经 {n}°', lonWest: '西经 {n}°',
   readings: '{n} 份报告',
   points: '{n} 点',
