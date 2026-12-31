@@ -2,7 +2,7 @@ import test from 'node:test';
 import { LAYERS } from '../src/scansat.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DEFAULT_LANGUAGE, LANGUAGES, experimentName, language, pct, setLanguage, stamp, t, tallyParams } from '../src/i18n.js';
+import { DEFAULT_LANGUAGE, LANGUAGES, experimentName, language, pct, preferredLanguage, setLanguage, stamp, t, tallyParams } from '../src/i18n.js';
 import { DEFAULT_EXPERIMENTS, KSC, RECOVERY, SITUATIONS } from '../src/experiments.js';
 import { PALETTES } from '../src/palettes.js';
 
@@ -41,6 +41,13 @@ test('chaque identifiant du catalogue et de la page a un nom', () => {
     ...[...html.matchAll(/data-i18n(?:-label|-title)?="([^"]+)"/g)].map((m) => m[1]),
   ];
   for (const key of keys) assert.ok(key in en, key);
+});
+
+test('langue du navigateur : première langue traduite, sinon anglais', () => {
+  assert.equal(preferredLanguage(['fr-CA', 'en']), 'fr');
+  assert.equal(preferredLanguage(['it-IT', 'de', 'en']), 'de');
+  assert.equal(preferredLanguage(['zh-Hans-CN']), 'zh');
+  for (const none of [['it', 'pt-BR'], [], undefined]) assert.equal(preferredLanguage(none), 'en');
 });
 
 test('pluriels, nombres et synthèse selon la langue', () => {

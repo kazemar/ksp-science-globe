@@ -1,6 +1,6 @@
 import { Globe, drawThumb } from './globe.js';
 import { bodySheet } from './checklist.js';
-import { LANGUAGES, experimentName, kscName, language, longDate, num, pct, pointsParams, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
+import { LANGUAGES, experimentName, kscName, language, longDate, num, pct, pointsParams, preferredLanguage, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
 import { KSC, RECOVERY, SITUATIONS, altitudeBand } from './experiments.js';
 import { OTHER_MODS, buildState, coverageOf, gathered, mergeDefinitions, tally } from './model.js';
 import { drawMapSheet } from './mapsheet.js';
@@ -36,7 +36,7 @@ const PLAIN = { Sun: [244, 196, 72], Jool: [112, 158, 58] };
 
 // ---- État ----
 const KEY = `ksp-globe-v1${sources.CHANNEL}`;
-const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, sites: {}, spoilers: false, mapSpoilers: false, scanSpoilers: null, lang: 'en', view: {}, save: null, example: false };
+const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, sites: {}, spoilers: false, mapSpoilers: false, scanSpoilers: null, lang: null, view: {}, save: null, example: false };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   if (saved) Object.assign(store, saved, { save: saved.save && { ...saved.save, subjects: new Map(saved.save.subjects), aboard: new Map(saved.save.aboard), coverage: new Map(saved.save.coverage) } });
@@ -71,7 +71,9 @@ if (opened.view) {
   enterGuest(opened.data ? 'link' : 'view', { ...opened.view, ...opened.data });
   suffix = opened.suffix;
 }
-setLanguage(store.lang);
+/** Langue choisie dans les options ; sans choix, celle du navigateur. */
+const useLanguage = () => setLanguage(store.lang || preferredLanguage(navigator.languages));
+useLanguage();
 translatePage();
 const maps = {}, shapes = {};
 let current = 'Kerbin', biome = null, mode, layer, state;
@@ -151,7 +153,7 @@ function translatePage() {
   $('version').textContent = `v ${version.replace(/\.0$/, '')} · ${longDate(`${released}T12:00`)}`;
 }
 function applyLanguage() {
-  setLanguage(store.lang);
+  useLanguage();
   translatePage();
   renderPalettes();
   applyPalette();
@@ -1018,7 +1020,7 @@ function leaveGuest(restart = true) {
 /** Réaffiche tout d'après `store`, après un changement complet. */
 function showStore() {
   restoreView();
-  $('language').value = setLanguage(store.lang).id;
+  $('language').value = useLanguage().id;
   $('reversed').checked = store.reversed;
   $('spoilers').checked = store.spoilers;
   $('map-spoilers').checked = store.mapSpoilers;

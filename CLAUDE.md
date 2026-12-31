@@ -1,6 +1,6 @@
 # Relevés de science KSP
 
-Application web statique (Vite, Three.js, JavaScript sans framework) qui montre l'avancement de la science de KSP 1.12.5 sur des globes. Interface en cinq langues : anglais (par défaut), français, allemand, espagnol, chinois simplifié.
+Application web statique (Vite, Three.js, JavaScript sans framework) qui montre l'avancement de la science de KSP 1.12.5 sur des globes. Interface en cinq langues : anglais (référence et repli), français, allemand, espagnol, chinois simplifié ; sans choix du joueur (`store.lang` nul), celle du navigateur.
 
 ## Commandes
 

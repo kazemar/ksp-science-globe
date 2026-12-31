@@ -15,6 +15,9 @@ export const LANGUAGES = [
   { id: 'zh', name: '中文（简体）', locale: 'zh-CN', texts: zh },
 ];
 
+/** Première langue traduite parmi celles du navigateur (« fr-CA » vaut « fr »), sinon l'anglais. */
+export const preferredLanguage = (wanted) => (wanted ?? []).map((x) => String(x).toLowerCase().split('-')[0]).find((id) => LANGUAGES.some((l) => l.id === id)) ?? DEFAULT_LANGUAGE;
+
 let current, numbers, percents, plurals;
 export function setLanguage(id) {
   current = LANGUAGES.find((l) => l.id === id) ?? LANGUAGES.find((l) => l.id === DEFAULT_LANGUAGE);
