@@ -15,6 +15,7 @@ import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize 
 import { parseAny } from './sfs.js';
 import { isShown, knownSites, marksOf, placeLabels, sitesOf } from './sites.js';
 import * as sources from './sources.js';
+import { released, version } from '../package.json';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...children) => {
@@ -146,6 +147,8 @@ function translatePage() {
   for (const node of document.querySelectorAll('[data-i18n]')) node.replaceChildren(...rich(t(node.dataset.i18n)));
   for (const node of document.querySelectorAll('[data-i18n-label]')) node.setAttribute('aria-label', t(node.dataset.i18nLabel));
   for (const node of document.querySelectorAll('[data-i18n-title]')) node.title = t(node.dataset.i18nTitle);
+  // Midi : sans heure, la date serait lue en temps universel et reculerait d'un jour en Amérique.
+  $('version').textContent = `v ${version.replace(/\.0$/, '')} · ${longDate(`${released}T12:00`)}`;
 }
 function applyLanguage() {
   setLanguage(store.lang);

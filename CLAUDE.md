@@ -49,6 +49,10 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 
 Une branche par sujet, fusionnée dans `beta` pour l'essai en ligne (`/beta/`), puis `beta` dans `main` une fois validée. Ne pas envoyer sur `main` sans accord.
 
+## Version
+
+La fenêtre « Infos » affiche `version` et `released` de `package.json` : changer les deux (et `package-lock.json`) à chaque version publiée.
+
 ## Règles
 
 - La sauvegarde ne quitte jamais l'appareil : aucun envoi, aucune mesure d'audience. Seule exception : ce que le joueur partage lui-même (lien après le `#`, fichier). La progression n'entre dans le lien que si la case est cochée, sans nom de vaisseau.
