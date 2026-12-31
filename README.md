@@ -166,6 +166,7 @@ Cette liste figure aussi dans la fenêtre « Sources » de l'application (`index
 - Mini-biomes du KSC : [Amorymeltzer/ksp](https://github.com/Amorymeltzer/ksp).
 - Format de couverture, couches et seuils de science : [KSPModStewards/SCANsat](https://github.com/KSPModStewards/SCANsat).
 - Termes officiels du jeu dans chaque langue : [KSP-Localization](https://github.com/Apofoo/KSP-Localization).
+- Code généré par Claude (à partir des idées de l'auteur !).
 - Projet de fan, sans lien avec les éditeurs de Kerbal Space Program.
 
 ## Licence

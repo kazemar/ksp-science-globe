@@ -41,6 +41,7 @@ export default {
   srcBrewer: '：可自行添加的配色方案的格式。',
   srcBarlow: '：字体。',
   srcLogo: '：Beerware 标志。',
+  srcClaude: '代码由 Claude 生成（创意来自作者！）',
   srcFan: '爱好者项目，与 Kerbal Space Program 的发行商无关。',
 
   language: '语言',

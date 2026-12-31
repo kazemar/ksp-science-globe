@@ -41,6 +41,7 @@ export default {
   srcBrewer: ': formato de las paletas de colores que puedes añadir.',
   srcBarlow: ': tipografía.',
   srcLogo: ': logotipo de Beerware.',
+  srcClaude: 'Código generado por Claude (¡a partir de las ideas del autor!)',
   srcFan: 'Proyecto de fans, sin relación con los editores de Kerbal Space Program.',
 
   language: 'Idioma',
