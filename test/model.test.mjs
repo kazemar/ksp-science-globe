@@ -71,7 +71,7 @@ test("export du plugin", () => {
 });
 
 test("sauvegardes d'exemple entièrement reconnues", () => {
-  for (const [file, mods] of [['example', []], ['example-full', ['Breaking Ground', 'SCANsat']]]) {
+  for (const [file, mods] of [['example', []], ['example-dlc', ['Breaking Ground']], ['example-scansat', ['SCANsat']], ['example-full', ['Breaking Ground', 'SCANsat']]]) {
   const ex = parseSave(readFileSync(new URL(`../public/data/${file}.txt`, import.meta.url), 'utf8'));
   const st = buildState(bodies, { save: ex });
   assert.equal(st.extra.length, 0);
@@ -233,7 +233,7 @@ test('que faire : DLC, SCANsat et mods ont leur groupe', () => {
 });
 
 test("données d'exemple : aucun site secret, drapeaux au sec, là où un échantillon a été pris au sol", () => {
-  for (const file of ['example', 'example-full']) {
+  for (const file of ['example', 'example-dlc', 'example-scansat', 'example-full']) {
     const s = parseSave(readFileSync(new URL(`../public/data/${file}.txt`, import.meta.url), 'utf8')), st = buildState(bodies, { save: s, spoilers: false });
     assert.ok(st.veiled.has('Baikerbanur'), file);
     assert.deepEqual(bodies.flatMap((b) => knownSites(b.name, false, st.veiled)).filter((x) => x.hidden || x.id === 'Baikerbanur'), []);

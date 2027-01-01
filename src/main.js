@@ -9,7 +9,7 @@ import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
 import { drawRings, placeRings, ringAt } from './rings.js';
-import { ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
+import { BIOME_BIT, ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
 import { parseAny } from './sfs.js';
@@ -166,8 +166,8 @@ function applyLanguage() {
 const scanned = () => !!store.save?.coverage?.size && state.mods.includes('SCANsat');
 const BLANK = new Uint16Array(360 * 180);
 /** Couche SCANsat qui limite la vue, ou 0 si tout est visible. Un astre sans sol n'a rien à voiler. */
-const layerBit = (m = mode) => (m === 'scan' ? layer : 0);
-const veilBit = (b, m = mode) => (b.biomes.length ? maskOf(layerBit(m), store.scanSpoilers) : 0);
+const layerBit = (m = mode) => (m === 'scan' ? layer : m === 'biomes' ? BIOME_BIT : 0);
+const veilBit = (b, m = mode) => (b.biomes.length ? maskOf(layerBit(m), m === 'scan' ? store.scanSpoilers : store.mapSpoilers) : 0);
 /** Rien de scanné pour cette vue : le visuel remplace le globe vide. */
 const isBare = (b, m = mode) => { const veil = veilBit(b, m); return !!veil && !coverageOf(store.save, b.name)?.percent[veil]; };
 /** Filtre (lon, lat) des zones visibles, ou null si tout l'est. */
@@ -532,11 +532,12 @@ function renderCoverage(b, cover) {
   if ($('veil-hint').hidden) return;
   const bare = isBare(b), text = bare ? `${t('nothingMapped', { body: b.display })} ${t('visualShown')}` : !known ? t('mapsVeiled') : percent ? t('surfaceMapped', { percent: pct(percent) }) : t('nothingMapped', { body: b.display });
   // Ressources et anomalies : rien à dévoiler. Visuel non scanné : déjà montré en entier.
-  $('veil-hint').replaceChildren(text, ...(veiled && !maskOf(bits, true) && !(bare && pictureOf(layer) === 'visual') ? [el('br'), t('mapsHint', { box: t('scansat') })] : []));
+  $('veil-hint').replaceChildren(text, ...(veiled && !maskOf(bits, true) && !(bare && mode === 'scan' && pictureOf(layer) === 'visual') ? [el('br'), t('mapsHint', { box: t(mode === 'scan' ? 'scansat' : 'biomes') })] : []));
 }
-/** Vues indisponibles : SCANsat sans le mod, Biomes tant que le joueur ne les a pas dévoilés. Retour à l'avancement si l'une d'elles était affichée. */
+/** Vues indisponibles : SCANsat sans le mod, et Biomes si en plus le joueur ne les a pas dévoilés. Retour à l'avancement si l'une d'elles était affichée. */
 function limitModes() {
-  for (const [m, on, why] of [['scan', state.mods.includes('SCANsat'), 'scanOff'], ['biomes', store.mapSpoilers, 'biomesOff']]) {
+  const scan = state.mods.includes('SCANsat');
+  for (const [m, on, why] of [['scan', scan, 'scanOff'], ['biomes', scan || store.mapSpoilers, 'biomesOff']]) {
     if (!on && mode === m) mode = 'progress';
     $(`mode-${m}`).disabled = !on;
     $(`mode-${m}`).title = on ? '' : t(why);
@@ -794,6 +795,7 @@ function accept(text, { example = false, note = null, modified = 0, file = '' } 
     }
   }
   if (result.kind === 'state') {
+    if (example) delete store.choices[result.title]; // les cases suivent le contenu de l'exemple, pas un choix fait sur un autre
     store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, marks: result.marks, version: result.version, installed: result.installed, modified, file };
     store.example = example;
   }
@@ -874,7 +876,7 @@ for (const [id, panel] of Object.entries(PANELS)) $(id).addEventListener('click'
 $('add-defs').addEventListener('click', () => $('file').click());
 $('add-palette').addEventListener('click', () => $('palette-file').click());
 const loadExample = async (name = 'example') => accept(await (await fetch(`data/${name}.txt`)).text(), { example: true });
-for (const name of ['example', 'example-full']) $(name).addEventListener('click', () => { sources.stopWatching(); loadExample(name).catch(fail); });
+for (const name of ['example', 'example-dlc', 'example-scansat', 'example-full']) $(name).addEventListener('click', () => { sources.stopWatching(); loadExample(name).catch(fail); });
 let armed = 0;
 $('reset').addEventListener('click', () => {
   if (Date.now() - armed > 4000) { armed = Date.now(); $('reset').textContent = t('resetConfirm'); setTimeout(() => { $('reset').textContent = t('reset'); }, 4000); return; }

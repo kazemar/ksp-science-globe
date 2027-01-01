@@ -38,7 +38,7 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - `ScienceDefs.cfg` : un masque de situation nul veut dire que le mod gère lui-même. SCANsat utilise toujours `InSpaceHigh` sans biome (`SCAN_EXPERIMENTS`). Un autre mod de ce type demande une règle dans `experiments.js`, sinon seuls ses relevés déjà faits s'affichent.
 - Carte SCANsat : base64 (`/` devient `-`, `=` devient `_`), LZF, puis tableau .NET BinaryFormatter ; 360 x 180, longitude d'abord, sud en premier, 2 octets par case (4 avant la version 19).
 - Cartes d'altitude : gris 0 = 0 m (ou la mer), échelle linéaire dans `scales.json`. Minmus et Laythe sont écrêtées : pleine échelle de 5 000 m estimée, à confirmer en jeu.
-- Trois réglages de spoilers : `spoilers` (sites cachés), `mapSpoilers` (active la vue Biomes, grisée sinon : `limitModes`) et `scanSpoilers` (vue SCANsat). Rien de scanné : `isBare()`, le visuel remplace le globe vide.
+- Trois réglages de spoilers : `spoilers` (sites cachés), `mapSpoilers` (vue Biomes, grisée sans lui ni SCANsat : `limitModes`) et `scanSpoilers` (vue SCANsat). Rien de scanné : `isBare()`, le visuel remplace le globe vide.
 - Science SCANsat : rien sous 30 % de couverture, plafond entier au-dessus de 97,5 %, proportionnelle entre les deux.
 - `recovery@<astre><étape>` : pour Kerbin, les valeurs de Orbited et SubOrbited sont inversées par rapport aux autres astres.
 - `applyScienceScale = false` (Breaking Ground) : le plafond reste multiplié par le coefficient de l'astre d'après les commentaires du fichier ; à confirmer sur un premier relevé réel.

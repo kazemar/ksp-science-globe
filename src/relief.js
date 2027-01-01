@@ -1,6 +1,8 @@
 // Cartes d'altitude et cartes visuelles, à la manière de SCANsat. Aucune dépendance au DOM.
 // Données : public/data/maps/, produites par tools/build_maps.py.
 
+/** Couche SCANsat des biomes, qui dévoile aussi la vue Biomes. */
+export const BIOME_BIT = 8;
 const ORE = 128 | 256;
 /** Couches sans carte à dévoiler (ressources, anomalies) : seule leur couverture est montrée. */
 const COVERAGE_ONLY = ORE | 16;

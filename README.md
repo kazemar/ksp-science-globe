@@ -42,7 +42,7 @@ Les drapeaux plantés et les points de navigation de la partie sont lus dans la 
 Dans « Options », trois cases, décochées par défaut :
 
 - « Sites cachés » : sans elle, les bases et les sites à découvrir dans le jeu ne sont pas montrés, et « ??? » remplace le nom de Baikerbanur tant que la partie n'y a aucun relevé. Les totaux restent justes.
-- « Biomes » : sans elle, la vue « Biomes » est grisée. Les biomes déjà scannés restent visibles dans la vue « SCANsat ». La vue « Avancement » et les listes ne changent pas.
+- « Biomes » : sans elle, la vue « Biomes » ne montre que les zones déjà scannées avec SCANsat ; si SCANsat n'est pas actif, elle est grisée. La vue « Avancement » et les listes ne changent pas.
 - « SCANsat » : de même pour l'altimétrie, le visuel et les biomes du menu SCANsat. Les ressources et les anomalies restent limitées à la couverture de la sauvegarde.
 
 Si rien n'est scanné sur l'astre pour la vue choisie, la carte montre son visuel haute résolution.
@@ -144,7 +144,7 @@ Les valeurs du jeu de base, de Breaking Ground et de SCANsat sont intégrées. P
 
 Sans ces fichiers, les relevés de mods déjà faits apparaissent quand même sous « Autres mods », mais pas ceux qui restent à faire.
 
-**SCANsat** : la couverture est lue dans la sauvegarde. La vue « SCANsat » en donne la part scannée et voile le reste, sauf si l'on choisit de tout montrer,
+**SCANsat** : la couverture est lue dans la sauvegarde. Les vues « Biomes » et « SCANsat » en donnent la part scannée et voilent le reste, sauf si l'on choisit de tout montrer,
 et la section SCANsat indique les points à prendre avec « Analyze Data ».
 
 Non pris en charge : les planètes ajoutées par des mods, et les échantillons d'astéroïdes et de comètes.

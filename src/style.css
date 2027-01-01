@@ -174,10 +174,9 @@ dialog .buttons button { background: #fff; }
 #open { padding: 4px 10px; background: #b3261e; border-color: #b3261e; color: #fff; }
 #open.on { background: #1b7338; border-color: #1b7338; }
 .samples { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 10px; }
-.samples div { display: flex; border: 1px solid #8b9c9b; border-radius: 8px; overflow: hidden; }
-.samples button { border: 0; background: #ffffff14; padding: 4px 11px; min-height: 36px; font-size: 14px; white-space: nowrap; }
-.samples button + button { border-inline-start: 1px solid #8b9c9b; }
-.samples button:hover { background: #ffffff2e; }
+.samples div { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, auto); gap: 1px; background: #8b9c9b; border: 1px solid #8b9c9b; border-radius: 8px; overflow: hidden; }
+.samples button { border: 0; background: #26353b; padding: 4px 11px; min-height: 36px; font-size: 14px; white-space: nowrap; }
+.samples button:hover { background: #3c4c53; }
 .samples button:focus-visible { outline-offset: -3px; }
 #source-block { transition: background .4s, box-shadow .4s; }
 #source-block.lit { background: #f08c2e1f; box-shadow: 0 0 0 2px #f08c2e99; border-radius: 6px; }
