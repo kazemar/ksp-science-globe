@@ -174,9 +174,10 @@ dialog .buttons button { background: #fff; }
 #open { padding: 4px 10px; background: #b3261e; border-color: #b3261e; color: #fff; }
 #open.on { background: #1b7338; border-color: #1b7338; }
 .samples { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 10px; }
-.samples div { flex: 1 0 auto; display: grid; grid-template-columns: repeat(2, auto); gap: 1px; background: #8b9c9b; border: 1px solid #8b9c9b; border-radius: 8px; overflow: hidden; }
-.samples button { border: 0; background: #26353b; padding: 4px 11px; min-height: 36px; font-size: 14px; white-space: nowrap; }
+.samples div { flex: 1 1 260px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: #8b9c9b; border: 1px solid #8b9c9b; border-radius: 8px; overflow: hidden; }
+.samples button { border: 0; background: #26353b; padding: 4px 6px; min-height: 36px; font-size: 14px; }
 .samples button:hover { background: #3c4c53; }
+#options button.ask { background: #a8550f; border-color: #a8550f; color: #fff; font-weight: 600; } /* attend un second clic */
 .samples button:focus-visible { outline-offset: -3px; }
 #source-block { transition: background .4s, box-shadow .4s; }
 #source-block.lit { background: #f08c2e1f; box-shadow: 0 0 0 2px #f08c2e99; border-radius: 6px; }

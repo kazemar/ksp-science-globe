@@ -754,14 +754,36 @@ function info(message, error = false) {
   $('save-info').classList.toggle('error', error);
   showStatus();
 }
+/** Bouton qui attend un second clic, dans les 4 secondes, tant que `needed` est vrai. Son texte est la clé `data-i18n`. */
+let armed = null;
+function disarm() {
+  if (!armed) return;
+  clearTimeout(armed.timer);
+  armed.button.textContent = t(armed.button.dataset.i18n);
+  armed.button.classList.remove('ask');
+  armed = null;
+}
+function onConfirm(button, message, needed, action) {
+  button.addEventListener('click', () => {
+    const sure = armed?.button === button || !needed();
+    disarm();
+    if (sure) return action();
+    armed = { button, timer: setTimeout(disarm, 4000) };
+    button.textContent = t(message);
+    button.classList.add('ask');
+  });
+}
+const hasGame = () => !!store.save; // partie du joueur, partagée ou d'exemple : en charger une autre la remplace
 function showStatus() {
+  disarm();
   $('save-title').textContent = store.example ? t('exampleGame') : store.save?.title || t('noSave');
   $('save-info').textContent = status();
   // Prise branchée seulement pour la partie du joueur, ni l'exemple ni une partie partagée.
   const loaded = !!store.save && !store.example && !readOnly();
   $('open').classList.toggle('on', loaded);
   $('open').title = $('open').ariaLabel = t(loaded ? 'openLoaded' : 'sourceTitle');
-  $('open-save').textContent = t(loaded ? 'openOther' : 'open');
+  $('open-save').dataset.i18n = loaded ? 'openOther' : 'open';
+  $('open-save').textContent = t($('open-save').dataset.i18n);
   $('open-save').classList.toggle('main', !loaded);
   $('loaded-file').hidden = !loaded;
   if (loaded) {
@@ -831,7 +853,7 @@ $('open').addEventListener('click', () => {
   $('source-block').classList.add('lit');
   $('source-block').scrollIntoView({ block: 'nearest' });
 });
-$('open-save').addEventListener('click', () => pickSave());
+onConfirm($('open-save'), 'replaceConfirm', hasGame, () => pickSave());
 async function pickSave() {
   if (!sources.canWatch) return $('file').click();
   try {
@@ -876,11 +898,8 @@ for (const [id, panel] of Object.entries(PANELS)) $(id).addEventListener('click'
 $('add-defs').addEventListener('click', () => $('file').click());
 $('add-palette').addEventListener('click', () => $('palette-file').click());
 const loadExample = async (name = 'example') => accept(await (await fetch(`data/${name}.txt`)).text(), { example: true });
-for (const name of ['example', 'example-dlc', 'example-scansat', 'example-full']) $(name).addEventListener('click', () => { sources.stopWatching(); loadExample(name).catch(fail); });
-let armed = 0;
-$('reset').addEventListener('click', () => {
-  if (Date.now() - armed > 4000) { armed = Date.now(); $('reset').textContent = t('resetConfirm'); setTimeout(() => { $('reset').textContent = t('reset'); }, 4000); return; }
-  armed = 0;
+for (const name of ['example', 'example-dlc', 'example-scansat', 'example-full']) onConfirm($(name), 'replaceConfirm', hasGame, () => { sources.stopWatching(); loadExample(name).catch(fail); });
+onConfirm($('reset'), 'resetConfirm', () => true, () => {
   if (readOnly()) leaveGuest(false);
   sources.stopWatching();
   sources.forgetHandle();
@@ -889,7 +908,6 @@ $('reset').addEventListener('click', () => {
   refresh();
   render();
   showSource();
-  $('reset').textContent = t('reset');
 });
 for (const m of MODES) $(`mode-${m}`).addEventListener('click', () => {
   // Une couche vide ne montre qu'un globe voilé : à l'ouverture, préférer la première qui a des données ici.
