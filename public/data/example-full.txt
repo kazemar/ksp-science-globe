@@ -7954,8 +7954,8 @@ GAME
 		{
 			name = Beta
 			celestialName = Minmus
-			latitude = -0.576
-			longitude = -74.936
+			latitude = 47.621
+			longitude = 147.556
 		}
 		WAYPOINT
 		{
@@ -7972,8 +7972,8 @@ GAME
 			name = Kerbin 1
 			type = Flag
 			sit = LANDED
-			lat = -55
-			lon = -95
+			lat = 43.013
+			lon = -51.932
 			ORBIT
 			{
 				IDENT = Squad/Kerbin
@@ -7984,8 +7984,8 @@ GAME
 			name = Mun 1
 			type = Flag
 			sit = LANDED
-			lat = 47.621
-			lon = 147.556
+			lat = -55
+			lon = -95
 			ORBIT
 			{
 				IDENT = Squad/Mun

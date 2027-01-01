@@ -34,11 +34,11 @@ for (const body of bodies) {
     const mult = body.multipliers[s.sit] ?? 1;
     const got = rnd() < 0.8 ? s.cap : s.cap * (0.3 + rnd() * 0.5);
     if (SECRET.test(s.biome)) continue;
-    if (s.exp.id === 'surfaceSample' && s.sit === 'SrfLanded' && !s.ksc) sampled.push({ body: body.name, biome: s.biome });
+    if (s.exp.id === 'surfaceSample' && s.sit === 'SrfLanded' && !s.ksc && !body.biomes.find((x) => x.name === s.biome).wet) sampled.push({ body: body.name, biome: s.biome });
     nodes.push(`\t\tScience\n\t\t{\n\t\t\tid = ${s.id}\n\t\t\ttitle = ${s.exp.id}\n\t\t\tdsc = 1\n\t\t\tscv = ${round(1 - got / s.cap)}\n\t\t\tsbv = ${round(mult)}\n\t\t\tsci = ${round(got)}\n\t\t\tcap = ${round(s.cap)}\n\t\t}`);
   }
 }
-// Drapeaux : seulement là où un kerbal a prélevé un échantillon au sol. Repères : destinations à venir.
+// Drapeaux : seulement là où un kerbal a prélevé un échantillon au sol, jamais dans un biome marin (`wet`). Repères : destinations à venir.
 const flags = [], waypoints = [];
 for (const [name, count] of Object.entries({ Kerbin: 1, Mun: 3, Minmus: 2, Duna: 1, Ike: 1 })) {
   for (const { body, biome } of sampled.filter((s) => s.body === name)) {

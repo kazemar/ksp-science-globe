@@ -7603,8 +7603,8 @@ GAME
 			name = Kerbin 1
 			type = Flag
 			sit = LANDED
-			lat = -55
-			lon = -95
+			lat = 20.409
+			lon = -42.476
 			ORBIT
 			{
 				IDENT = Squad/Kerbin
@@ -7615,8 +7615,8 @@ GAME
 			name = Mun 1
 			type = Flag
 			sit = LANDED
-			lat = 47.621
-			lon = 147.556
+			lat = -55
+			lon = -95
 			ORBIT
 			{
 				IDENT = Squad/Mun

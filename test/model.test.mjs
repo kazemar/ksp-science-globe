@@ -232,7 +232,7 @@ test('que faire : DLC, SCANsat et mods ont leur groupe', () => {
   assert.deepEqual(planOf([{ exp: { id: 'dmThing', mod: 'Autres mods' }, biome: null, sci: 0, ratio: 0 }]).map((g) => g.kit), ['other']);
 });
 
-test("données d'exemple : aucun site secret, drapeaux là où un échantillon a été pris au sol", () => {
+test("données d'exemple : aucun site secret, drapeaux au sec, là où un échantillon a été pris au sol", () => {
   for (const file of ['example', 'example-full']) {
     const s = parseSave(readFileSync(new URL(`../public/data/${file}.txt`, import.meta.url), 'utf8')), st = buildState(bodies, { save: s, spoilers: false });
     assert.ok(st.veiled.has('Baikerbanur'), file);
@@ -241,6 +241,7 @@ test("données d'exemple : aucun site secret, drapeaux là où un échantillon a
     assert.ok(flags.length >= 5 && s.marks.some((m) => m.kind === 'waypoints'));
     for (const f of flags) {
       const biome = biomeFinder(f.body)(f.lon, f.lat);
+      assert.ok(!body(f.body).biomes.find((x) => x.name === biome).wet, `${f.name} : ${biome}`);
       assert.ok(st.subjects.get(f.body).some((x) => x.exp.id === 'surfaceSample' && x.sit === 'SrfLanded' && x.biome === biome && x.sci > 0), `${f.name} : ${biome}`);
     }
   }
