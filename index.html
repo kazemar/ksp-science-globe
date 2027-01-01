@@ -31,6 +31,7 @@
     <div id="altitudes" role="group" data-i18n-label="layerTitle"></div>
     <div class="views">
       <div class="modes" role="group" data-i18n-label="globeColors">
+        <button id="mode-visual" aria-pressed="false" data-i18n="visual">Visual</button>
         <button id="mode-progress" aria-pressed="true" data-i18n="progress">Progress</button>
         <button id="mode-biomes" aria-pressed="false" data-i18n="biomes">Biomes</button>
         <button id="mode-scan" aria-pressed="false" data-i18n="scansat">SCANsat</button>
@@ -110,22 +111,22 @@
           <p id="mods-hint" hidden data-i18n="modsHint"></p>
           <div class="buttons"><button id="add-defs" data-i18n="addDefs">Add mod data</button></div>
         </fieldset>
-        <fieldset id="palettes" class="block">
-          <legend data-i18n="paletteTitle">Colors</legend>
+        <details id="palettes" class="block">
+          <summary data-i18n="paletteTitle">Colors</summary>
           <div id="palette-list"></div>
           <label><input type="checkbox" id="reversed"> <span data-i18n="paletteReverse">Reverse colors</span></label>
           <p><span data-i18n="paletteHelp"></span> <a href="https://colorbrewer2.org/#type=sequential&amp;scheme=BuGn&amp;n=6" target="_blank" rel="noopener noreferrer" data-i18n="paletteLink">Open ColorBrewer</a></p>
           <div class="buttons"><button id="add-palette" data-i18n="addPalette">Add a palette (.gpl)</button></div>
-        </fieldset>
-        <fieldset class="block">
-          <legend data-i18n="spoilerTitle">Spoilers</legend>
+        </details>
+        <details class="block">
+          <summary data-i18n="spoilerTitle">Spoilers</summary>
           <label><input type="checkbox" id="spoilers"> <span data-i18n="spoilers">Hidden sites</span></label>
           <p data-i18n="spoilersHelp"></p>
           <label><input type="checkbox" id="map-spoilers"> <span data-i18n="biomes">Biomes</span></label>
           <p data-i18n="mapSpoilersHelp"></p>
           <label><input type="checkbox" id="scan-spoilers"> <span data-i18n="scansat">SCANsat</span></label>
           <p data-i18n="scanSpoilersHelp"></p>
-        </fieldset>
+        </details>
       </div>
       <input type="file" id="file" multiple hidden>
       <input type="file" id="palette-file" accept=".gpl" multiple hidden>

@@ -181,7 +181,7 @@ dialog .buttons button { background: #fff; }
 .samples button:focus-visible { outline-offset: -3px; }
 #source-block { transition: background .4s, box-shadow .4s; }
 #source-block.lit { background: #f08c2e1f; box-shadow: 0 0 0 2px #f08c2e99; border-radius: 6px; }
-#source-block .main { font-weight: 600; }
+#source-block .main { background: #1b7338; border-color: #1b7338; color: #fff; font-weight: 600; }
 #source-block .buttons { gap: 6px; }
 #source-block .buttons button { padding-inline: 10px; }
 #loaded-file { padding: 8px 10px; border-radius: 6px; background: #1b7338; color: #fff; overflow-wrap: anywhere; }
@@ -198,12 +198,16 @@ dialog .buttons button { background: #fff; }
 .panel input { width: 20px; height: 20px; accent-color: var(--ink); }
 #game { flex-basis: 100%; font-size: 14px; }
 .auto { color: var(--soft); font-size: 14px; }
-fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+fieldset, .block { border: 0; padding: 0; margin: 0 0 12px; }
 legend { padding: 0; font-weight: 600; margin-bottom: 4px; }
-.panel fieldset label { margin-bottom: 0; }
+.panel .block label { margin-bottom: 0; }
 .block { padding: 12px 14px; border-radius: 8px; background: #ffffff12; }
 .block legend { float: left; width: 100%; margin-bottom: 6px; font-size: 17px; font-weight: 700; } /* flottant : sinon le titre déborde du fond */
 .block legend + * { clear: both; }
+.block > summary { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: -12px -14px; padding: 0 14px; border-radius: 8px; font-size: 17px; font-weight: 700; cursor: pointer; list-style: none; }
+.block[open] > summary { margin-bottom: 0; }
+.block > summary::-webkit-details-marker { display: none; }
+.block > summary:hover { background: #ffffff12; }
 .panel .block > :last-child { margin-bottom: 0; }
 #mods { margin-bottom: 8px; }
 #exports label { margin-bottom: 8px; }
@@ -223,8 +227,8 @@ h3 { font: 600 21px/1.2 var(--title); margin: 28px 0 8px; }
 .section[open] { border: 0; margin-bottom: 20px; }
 .section > summary { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; list-style: none; }
 .section > summary::-webkit-details-marker { display: none; }
-.section > summary::before { content: ''; flex: none; width: 8px; height: 8px; margin: 0 4px 0 2px; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
-.section[open] > summary::before { transform: rotate(45deg); }
+:is(.section, .block) > summary::before { content: ''; flex: none; width: 8px; height: 8px; margin: 0 4px 0 2px; border: solid var(--soft); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+:is(.section, .block)[open] > summary::before { transform: rotate(45deg); }
 .section > summary:hover, .rows button:hover, .segments button:hover { background: #ffffff12; }
 .section h3 { margin: 0; flex: 1; }
 .section .n { font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
@@ -327,6 +331,7 @@ h3.by { margin: 20px 0 0; }
   #altitudes [data-sit=all][aria-pressed=false] { background: #ffffff1f; color: #fff; }
   #north { left: auto; right: 12px; top: 8px; bottom: auto; }
   .views { grid-area: 5 / 1; justify-items: stretch; }
+  .modes button { padding-inline: 5px; }
   #ore-note { grid-area: 4 / 1; max-width: none; margin: 0 16px; font-size: 14px; }
   .stage > .ramp { grid-area: 6 / 1; }
   .ramp .step { flex: 1; min-width: 0; font-size: 11px; }

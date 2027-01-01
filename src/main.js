@@ -9,7 +9,7 @@ import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
 import { drawRings, placeRings, ringAt } from './rings.js';
-import { BIOME_BIT, ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
+import { ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
 import { parseAny } from './sfs.js';
@@ -79,12 +79,11 @@ translatePage();
 const maps = {}, shapes = {};
 let current = 'Kerbin', biome = null, mode, layer, state;
 let situation = null; // couche d'altitude de la vue Avancement (identifiant de SITUATIONS), ou null pour tout
-const MODES = ['progress', 'biomes', 'scan'];
+const MODES = ['visual', 'progress', 'biomes', 'scan'];
 const MAP_SITUATIONS = SITUATIONS.map((x) => x.id).filter((id) => id !== 'SrfSplashed'); // Amerri ne concerne que quelques biomes
 function restoreView() {
-  // Vues Altimétrie et Visuel, un temps séparées : devenues des couches du menu SCANsat.
-  const old = { height: 1, visual: 64 }[store.view.mode];
-  if (old) store.view = { ...store.view, mode: 'scan', layer: old };
+  // Vue Altimétrie, un temps séparée : devenue une couche du menu SCANsat.
+  if (store.view.mode === 'height') store.view = { ...store.view, mode: 'scan', layer: 1 };
   layer = LAYERS.find((l) => l.bit === store.view.layer)?.bit ?? LAYERS[0].bit;
   mode = MODES.includes(store.view.mode) ? store.view.mode : 'progress';
   situation = MAP_SITUATIONS.includes(store.view.situation) ? store.view.situation : null;
@@ -167,8 +166,8 @@ function applyLanguage() {
 const scanned = () => !!store.save?.coverage?.size && state.mods.includes('SCANsat');
 const BLANK = new Uint16Array(360 * 180);
 /** Couche SCANsat qui limite la vue, ou 0 si tout est visible. Un astre sans sol n'a rien à voiler. */
-const layerBit = (m = mode) => (m === 'scan' ? layer : m === 'biomes' ? BIOME_BIT : 0);
-const veilBit = (b, m = mode) => (b.biomes.length ? maskOf(layerBit(m), m === 'scan' ? store.scanSpoilers : store.mapSpoilers) : 0);
+const layerBit = (m = mode) => (m === 'scan' ? layer : 0);
+const veilBit = (b, m = mode) => (b.biomes.length ? maskOf(layerBit(m), store.scanSpoilers) : 0);
 /** Rien de scanné pour cette vue : le visuel remplace le globe vide. */
 const isBare = (b, m = mode) => { const veil = veilBit(b, m); return !!veil && !coverageOf(store.save, b.name)?.percent[veil]; };
 /** Filtre (lon, lat) des zones visibles, ou null si tout l'est. */
@@ -178,7 +177,7 @@ function visible(b, m = mode) {
 }
 
 // ---- Altimétrie et visuel ----
-/** Image à montrer : 'progress', 'biomes', 'height' ou 'visual'. */
+/** Image à montrer : 'progress', 'biomes', 'height', 'ore' ou 'visual'. */
 const picture = (m = mode, b = body()) => (isBare(b, m) ? 'visual' : m === 'scan' ? pictureOf(layer) : m);
 const isSurface = (p) => p === 'height' || p === 'visual';
 const surfaces = new Map(); // dernières images préparées ; 8 Mo chacune, donc peu à la fois
@@ -476,11 +475,6 @@ function select(target) {
 // ---- Affichage ----
 function refresh() {
   state = buildState(bodies, { experiments: mergeDefinitions(store.definitions, store.names, language().id), save: store.save, manual: manual(), choices: choices(), spoilers: store.spoilers });
-  // Sans SCANsat dans la partie, sa vue n'a pas d'objet : retour à l'avancement si elle était affichée.
-  const scan = state.mods.includes('SCANsat');
-  if (!scan && mode === 'scan') mode = 'progress';
-  $('mode-scan').disabled = !scan;
-  $('mode-scan').title = scan ? '' : t('scanOff');
   renderSites();
   $('mods').replaceChildren(...state.content.map(({ name, detected, on }) => {
     const box = el('input', { type: 'checkbox', checked: on }), auto = t(detected ? 'detected' : 'notDetected');
@@ -501,8 +495,8 @@ function refresh() {
 }
 
 const ABSENT = [120, 138, 144]; // astre sans la couche choisie, un vol sans atmosphère par exemple
-/** Sans sauvegarde, rien à montrer de la partie : la vignette prend le visuel de l'astre, sauf relevés cochés à la main ou biomes dévoilés. */
-const showsVisual = (b) => !store.save && (mode === 'progress' ? !Object.keys(manual()).length : picture(mode, b) !== 'biomes');
+/** Vue Visuel, ou sans sauvegarde. Dans ce cas, rien à montrer de la partie : la vignette prend le visuel de l'astre, sauf relevés cochés à la main ou biomes dévoilés. */
+const showsVisual = (b) => mode === 'visual' || (!store.save && (mode === 'progress' ? !Object.keys(manual()).length : picture(mode, b) !== 'biomes'));
 const small = {}; // visuels réduits, chargés au besoin
 function thumb(b) {
   const canvas = document.querySelector(`[data-body=${b.name}] canvas`);
@@ -538,9 +532,18 @@ function renderCoverage(b, cover) {
   if ($('veil-hint').hidden) return;
   const bare = isBare(b), text = bare ? `${t('nothingMapped', { body: b.display })} ${t('visualShown')}` : !known ? t('mapsVeiled') : percent ? t('surfaceMapped', { percent: pct(percent) }) : t('nothingMapped', { body: b.display });
   // Ressources et anomalies : rien à dévoiler. Visuel non scanné : déjà montré en entier.
-  $('veil-hint').replaceChildren(text, ...(veiled && !maskOf(bits, true) && !(bare && mode === 'scan' && pictureOf(layer) === 'visual') ? [el('br'), t('mapsHint', { box: t(mode === 'scan' ? 'scansat' : 'biomes') })] : []));
+  $('veil-hint').replaceChildren(text, ...(veiled && !maskOf(bits, true) && !(bare && pictureOf(layer) === 'visual') ? [el('br'), t('mapsHint', { box: t('scansat') })] : []));
+}
+/** Vues indisponibles : SCANsat sans le mod, Biomes tant que le joueur ne les a pas dévoilés. Retour à l'avancement si l'une d'elles était affichée. */
+function limitModes() {
+  for (const [m, on, why] of [['scan', state.mods.includes('SCANsat'), 'scanOff'], ['biomes', store.mapSpoilers, 'biomesOff']]) {
+    if (!on && mode === m) mode = 'progress';
+    $(`mode-${m}`).disabled = !on;
+    $(`mode-${m}`).title = on ? '' : t(why);
+  }
 }
 function render() {
+  limitModes();
   const b = body();
   $('body-name').textContent = b.display;
   $('body-sum').textContent = t('bodySum', tallyParams(tally(state.subjects.get(current))));
