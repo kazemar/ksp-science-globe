@@ -2028,16 +2028,6 @@ GAME
 		}
 		Science
 		{
-			id = mysteryGoo@KerbinSrfLandedBaikerbanurLaunchpad
-			title = mysteryGoo
-			dsc = 1
-			scv = 0
-			sbv = 0.3
-			sci = 3.9
-			cap = 3.9
-		}
-		Science
-		{
 			id = mysteryGoo@KerbinSrfSplashedWater
 			title = mysteryGoo
 			dsc = 1
@@ -7950,8 +7940,117 @@ GAME
 			}
 		}
 	}
+	SCENARIO
+	{
+		name = ScenarioCustomWaypoints
+		WAYPOINT
+		{
+			name = Alpha
+			celestialName = Mun
+			latitude = 26.636
+			longitude = 115.096
+		}
+		WAYPOINT
+		{
+			name = Beta
+			celestialName = Minmus
+			latitude = -0.576
+			longitude = -74.936
+		}
+		WAYPOINT
+		{
+			name = Gamma
+			celestialName = Duna
+			latitude = -42.546
+			longitude = -139.856
+		}
+	}
 	FLIGHTSTATE
 	{
+		VESSEL
+		{
+			name = Kerbin 1
+			type = Flag
+			sit = LANDED
+			lat = -55
+			lon = -95
+			ORBIT
+			{
+				IDENT = Squad/Kerbin
+			}
+		}
+		VESSEL
+		{
+			name = Mun 1
+			type = Flag
+			sit = LANDED
+			lat = 47.621
+			lon = 147.556
+			ORBIT
+			{
+				IDENT = Squad/Mun
+			}
+		}
+		VESSEL
+		{
+			name = Mun 2
+			type = Flag
+			sit = LANDED
+			lat = 40.242
+			lon = 30.112
+			ORBIT
+			{
+				IDENT = Squad/Mun
+			}
+		}
+		VESSEL
+		{
+			name = Mun 3
+			type = Flag
+			sit = LANDED
+			lat = 21.374
+			lon = 25.264
+			ORBIT
+			{
+				IDENT = Squad/Mun
+			}
+		}
+		VESSEL
+		{
+			name = Minmus 1
+			type = Flag
+			sit = LANDED
+			lat = 9.854
+			lon = 66.544
+			ORBIT
+			{
+				IDENT = Squad/Minmus
+			}
+		}
+		VESSEL
+		{
+			name = Minmus 2
+			type = Flag
+			sit = LANDED
+			lat = -27.788
+			lon = 95.032
+			ORBIT
+			{
+				IDENT = Squad/Minmus
+			}
+		}
+		VESSEL
+		{
+			name = Duna 1
+			type = Flag
+			sit = LANDED
+			lat = 13.03
+			lon = -159.92
+			ORBIT
+			{
+				IDENT = Squad/Duna
+			}
+		}
 		VESSEL
 		{
 			name = Ike Probe 2

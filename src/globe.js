@@ -4,6 +4,7 @@ import {
   Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { BLANK, INK, hasInk } from './palettes.js';
+import { pixelAt } from './relief.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const RAD = Math.PI / 180;
@@ -266,7 +267,7 @@ export class Globe {
 }
 
 /** Vignette 2D d'un astre pour le sélecteur. */
-export function drawThumb(canvas, map, colors, { covered = null, levels = null } = {}, lon0 = -90) {
+export function drawThumb(canvas, map, colors, { covered = null, levels = null, image = null } = {}, lon0 = -90) {
   const s = canvas.width, ctx = canvas.getContext('2d'), img = ctx.createImageData(s, s);
   for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
     const px = ((x + 0.5) / s) * 2 - 1, py = 1 - ((y + 0.5) / s) * 2, d = px * px + py * py;
@@ -274,8 +275,8 @@ export function drawThumb(canvas, map, colors, { covered = null, levels = null }
     const pz = Math.sqrt(1 - d);
     const lon = ((lon0 + Math.atan2(px, pz) / RAD + 540) % 360) - 180;
     const lat = Math.asin(py) / RAD;
-    const i = biomeAt(map, lon, lat);
-    let c = colors[i] ?? colors[0];
+    const i = image ? 0 : biomeAt(map, lon, lat), at = image && pixelAt(image, lon, lat) * 4;
+    let c = image ? image.data.subarray(at, at + 3) : colors[i] ?? colors[0];
     if (covered && !covered(lon, lat)) c = [46, 82, 96];
     else if (levels) c = hasInk(levels[i] ?? levels[0], x / 10, y / 10) ? INK : BLANK;
     const shade = 0.62 + 0.38 * Math.sqrt(pz);

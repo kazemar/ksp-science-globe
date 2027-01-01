@@ -978,16 +978,6 @@ GAME
 		}
 		Science
 		{
-			id = crewReport@KerbinSrfLandedBaikerbanur
-			title = crewReport
-			dsc = 1
-			scv = 0
-			sbv = 0.3
-			sci = 1.5
-			cap = 1.5
-		}
-		Science
-		{
 			id = crewReport@KerbinSrfSplashedShores
 			title = crewReport
 			dsc = 1
@@ -1858,16 +1848,6 @@ GAME
 		}
 		Science
 		{
-			id = surfaceSample@KerbinSrfLandedBaikerbanur
-			title = surfaceSample
-			dsc = 1
-			scv = 0
-			sbv = 0.3
-			sci = 12
-			cap = 12
-		}
-		Science
-		{
 			id = surfaceSample@KerbinSrfSplashedWater
 			title = surfaceSample
 			dsc = 1
@@ -2169,16 +2149,6 @@ GAME
 		Science
 		{
 			id = mysteryGoo@KerbinSrfLandedIslandAirfield
-			title = mysteryGoo
-			dsc = 1
-			scv = 0
-			sbv = 0.3
-			sci = 3.9
-			cap = 3.9
-		}
-		Science
-		{
-			id = mysteryGoo@KerbinSrfLandedBaikerbanur
 			title = mysteryGoo
 			dsc = 1
 			scv = 0
@@ -2509,16 +2479,6 @@ GAME
 		Science
 		{
 			id = mobileMaterialsLab@KerbinSrfLandedVABSouthComplex
-			title = mobileMaterialsLab
-			dsc = 1
-			scv = 0
-			sbv = 0.3
-			sci = 9.6
-			cap = 9.6
-		}
-		Science
-		{
-			id = mobileMaterialsLab@KerbinSrfLandedBaikerbanur
 			title = mobileMaterialsLab
 			dsc = 1
 			scv = 0
@@ -2874,16 +2834,6 @@ GAME
 			scv = 0.368
 			sbv = 0.3
 			sci = 1.516
-			cap = 2.4
-		}
-		Science
-		{
-			id = temperatureScan@KerbinSrfLandedBaikerbanur
-			title = temperatureScan
-			dsc = 1
-			scv = 0.406
-			sbv = 0.3
-			sci = 1.425
 			cap = 2.4
 		}
 		Science
@@ -3268,16 +3218,6 @@ GAME
 		}
 		Science
 		{
-			id = barometerScan@KerbinSrfLandedBaikerbanur
-			title = barometerScan
-			dsc = 1
-			scv = 0.581
-			sbv = 0.3
-			sci = 1.509
-			cap = 3.6
-		}
-		Science
-		{
 			id = barometerScan@KerbinSrfSplashedWater
 			title = barometerScan
 			dsc = 1
@@ -3574,16 +3514,6 @@ GAME
 			scv = 0
 			sbv = 0.3
 			sci = 6.6
-			cap = 6.6
-		}
-		Science
-		{
-			id = gravityScan@KerbinSrfLandedBaikerbanur
-			title = gravityScan
-			dsc = 1
-			scv = 0.344
-			sbv = 0.3
-			sci = 4.328
 			cap = 6.6
 		}
 		Science
@@ -4028,16 +3958,6 @@ GAME
 		}
 		Science
 		{
-			id = seismicScan@KerbinSrfLandedBaikerbanur
-			title = seismicScan
-			dsc = 1
-			scv = 0.436
-			sbv = 0.3
-			sci = 3.72
-			cap = 6.6
-		}
-		Science
-		{
 			id = atmosphereAnalysis@KerbinSrfLandedWater
 			title = atmosphereAnalysis
 			dsc = 1
@@ -4279,16 +4199,6 @@ GAME
 		Science
 		{
 			id = atmosphereAnalysis@KerbinSrfLandedIslandAirfield
-			title = atmosphereAnalysis
-			dsc = 1
-			scv = 0
-			sbv = 0.3
-			sci = 7.2
-			cap = 7.2
-		}
-		Science
-		{
-			id = atmosphereAnalysis@KerbinSrfLandedBaikerbanur
 			title = atmosphereAnalysis
 			dsc = 1
 			scv = 0
@@ -7661,8 +7571,117 @@ GAME
 	{
 		name = DeployedScience
 	}
+	SCENARIO
+	{
+		name = ScenarioCustomWaypoints
+		WAYPOINT
+		{
+			name = Alpha
+			celestialName = Mun
+			latitude = -27.788
+			longitude = 95.032
+		}
+		WAYPOINT
+		{
+			name = Beta
+			celestialName = Minmus
+			latitude = -27.788
+			longitude = 95.032
+		}
+		WAYPOINT
+		{
+			name = Gamma
+			celestialName = Duna
+			latitude = 13.03
+			longitude = -159.92
+		}
+	}
 	FLIGHTSTATE
 	{
+		VESSEL
+		{
+			name = Kerbin 1
+			type = Flag
+			sit = LANDED
+			lat = -55
+			lon = -95
+			ORBIT
+			{
+				IDENT = Squad/Kerbin
+			}
+		}
+		VESSEL
+		{
+			name = Mun 1
+			type = Flag
+			sit = LANDED
+			lat = 47.621
+			lon = 147.556
+			ORBIT
+			{
+				IDENT = Squad/Mun
+			}
+		}
+		VESSEL
+		{
+			name = Mun 2
+			type = Flag
+			sit = LANDED
+			lat = 40.242
+			lon = 30.112
+			ORBIT
+			{
+				IDENT = Squad/Mun
+			}
+		}
+		VESSEL
+		{
+			name = Mun 3
+			type = Flag
+			sit = LANDED
+			lat = 21.374
+			lon = 25.264
+			ORBIT
+			{
+				IDENT = Squad/Mun
+			}
+		}
+		VESSEL
+		{
+			name = Minmus 1
+			type = Flag
+			sit = LANDED
+			lat = 9.854
+			lon = 66.544
+			ORBIT
+			{
+				IDENT = Squad/Minmus
+			}
+		}
+		VESSEL
+		{
+			name = Minmus 2
+			type = Flag
+			sit = LANDED
+			lat = 34.015
+			lon = -127.46
+			ORBIT
+			{
+				IDENT = Squad/Minmus
+			}
+		}
+		VESSEL
+		{
+			name = Ike 1
+			type = Flag
+			sit = LANDED
+			lat = -28.94
+			lon = 135.16
+			ORBIT
+			{
+				IDENT = Squad/Ike
+			}
+		}
 		VESSEL
 		{
 			name = Ike Probe 2

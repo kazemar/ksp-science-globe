@@ -2,16 +2,29 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { encodeCoverage } from './scansat_encode.mjs';
 import { bodySubjects, mergeDefinitions } from '../src/model.js';
+import { SITES } from '../src/sites.js';
+import { biomeFinder } from './shapes.mjs';
 
 const root = new URL('../public/data/', import.meta.url);
 const bodies = JSON.parse(readFileSync(new URL('bodies.json', root)));
 const experiments = mergeDefinitions();
+const SECRET = /^Baikerbanur/; // base à découvrir : aucun relevé fictif ne doit la dévoiler
+/** Point franchement à l'intérieur d'un biome, loin des sites à découvrir et des points déjà pris. */
+function spotIn(body, biome, taken) {
+  const at = biomeFinder(body), avoid = [...SITES.filter((s) => s.body === body), ...taken];
+  const far = (lon, lat) => avoid.every((s) => Math.hypot(((lon - s.lon + 540) % 360) - 180, lat - s.lat) > 15);
+  for (let i = 0; i < 2000; i++) {
+    const lon = ((i * 137.508 + 85) % 360) - 180, lat = ((i * 61.803) % 110) - 55;
+    if (far(lon, lat) && [[0, 0], [2, 0], [-2, 0], [0, 2], [0, -2]].every(([x, y]) => at(lon + x, lat + y) === biome)) return { body, lon, lat };
+  }
+  return null;
+}
 for (const full of [false, true]) {
 let seed = 42;
 const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const effort = { Kerbin: 0.75, Mun: 0.6, Minmus: 0.8, Duna: 0.25, Ike: 0.3, Sun: 0.6, Eve: 0.06, Gilly: 0.35 };
 const round = (x) => String(Math.round(x * 1000) / 1000);
-const nodes = [];
+const nodes = [], sampled = [];
 for (const body of bodies) {
   const chance = {};
   for (const s of bodySubjects(body, experiments)) {
@@ -20,9 +33,25 @@ for (const body of bodies) {
     if (rnd() > place) continue;
     const mult = body.multipliers[s.sit] ?? 1;
     const got = rnd() < 0.8 ? s.cap : s.cap * (0.3 + rnd() * 0.5);
+    if (SECRET.test(s.biome)) continue;
+    if (s.exp.id === 'surfaceSample' && s.sit === 'SrfLanded' && !s.ksc) sampled.push({ body: body.name, biome: s.biome });
     nodes.push(`\t\tScience\n\t\t{\n\t\t\tid = ${s.id}\n\t\t\ttitle = ${s.exp.id}\n\t\t\tdsc = 1\n\t\t\tscv = ${round(1 - got / s.cap)}\n\t\t\tsbv = ${round(mult)}\n\t\t\tsci = ${round(got)}\n\t\t\tcap = ${round(s.cap)}\n\t\t}`);
   }
 }
+// Drapeaux : seulement là où un kerbal a prélevé un échantillon au sol. Repères : destinations à venir.
+const flags = [], waypoints = [];
+for (const [name, count] of Object.entries({ Kerbin: 1, Mun: 3, Minmus: 2, Duna: 1, Ike: 1 })) {
+  for (const { body, biome } of sampled.filter((s) => s.body === name)) {
+    const spot = flags.filter((f) => f.body === name).length < count && spotIn(body, biome, flags);
+    if (spot) flags.push({ ...spot, name: `${name} ${flags.filter((f) => f.body === name).length + 1}` });
+  }
+}
+for (const [label, body, biome] of [['Alpha', 'Mun', 'Highlands'], ['Beta', 'Minmus', 'Lowlands'], ['Gamma', 'Duna', 'Midlands']]) {
+  const spot = spotIn(body, biome, flags);
+  if (spot) waypoints.push({ ...spot, name: label });
+}
+const flagNodes = flags.map((f) => `\t\tVESSEL\n\t\t{\n\t\t\tname = ${f.name}\n\t\t\ttype = Flag\n\t\t\tsit = LANDED\n\t\t\tlat = ${round(f.lat)}\n\t\t\tlon = ${round(f.lon)}\n\t\t\tORBIT\n\t\t\t{\n\t\t\t\tIDENT = Squad/${f.body}\n\t\t\t}\n\t\t}`).join('\n');
+const waypointNodes = `\tSCENARIO\n\t{\n\t\tname = ScenarioCustomWaypoints\n${waypoints.map((w) => `\t\tWAYPOINT\n\t\t{\n\t\t\tname = ${w.name}\n\t\t\tcelestialName = ${w.body}\n\t\t\tlatitude = ${round(w.lat)}\n\t\t\tlongitude = ${round(w.lon)}\n\t\t}`).join('\n')}\n\t}`;
 // Bandes balayées par un satellite fictif, pour montrer une cartographie incomplète.
 const strips = (bit, share, tilt) => Uint16Array.from({ length: 360 * 180 }, (_, i) => {
   const lon = Math.floor(i / 180), lat = i % 180;
@@ -44,8 +73,10 @@ writeFileSync(new URL(full ? 'example-full.txt' : 'example.txt', root), `GAME
 ${nodes.join('\n')}
 \t}
 ${full ? extras : `\tSCENARIO\n\t{\n\t\tname = DeployedScience\n\t}`}
+${waypointNodes}
 \tFLIGHTSTATE
 \t{
+${flagNodes}
 \t\tVESSEL
 \t\t{
 \t\t\tname = Ike Probe 2
@@ -61,5 +92,5 @@ ${['surfaceSample@IkeSrfLandedLowlands', 'evaReport@DunaSrfLandedNorthernBasin',
 \t}
 }
 `);
-console.log(full ? 'complet' : 'base', nodes.length, 'relevés');
+console.log(full ? 'complet' : 'base', nodes.length, 'relevés', flags.length, 'drapeaux', waypoints.length, 'repères');
 }

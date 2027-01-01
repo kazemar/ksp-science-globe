@@ -395,14 +395,16 @@ function renderSites() {
   update();
 }
 
-async function readImage(url) {
+/** Pixels d'une image, réduite à `width` si elle est donnée. */
+async function readImage(url, width) {
   const image = new Image();
   image.src = url;
   await image.decode();
-  const canvas = el('canvas', { width: image.width, height: image.height });
+  const canvas = el('canvas', { width: width ?? image.width, height: width ? width / 2 : image.height });
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(image, 0, 0);
-  return ctx.getImageData(0, 0, image.width, image.height);
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return ctx.getImageData(0, 0, canvas.width, canvas.height);
 }
 async function loadMap(name) {
   const { width, height, data: rgba } = await readImage(`data/biomes/${name}.png`);
@@ -494,9 +496,19 @@ function refresh() {
 }
 
 const ABSENT = [120, 138, 144]; // astre sans la couche choisie, un vol sans atmosphère par exemple
+/** Sans sauvegarde, rien à montrer de la partie : la vignette prend le visuel de l'astre, sauf relevés cochés à la main ou biomes dévoilés. */
+const showsVisual = (b) => !store.save && (mode === 'progress' ? !Object.keys(manual()).length : picture(mode, b) !== 'biomes');
+const small = {}; // visuels réduits, chargés au besoin
 function thumb(b) {
+  const canvas = document.querySelector(`[data-body=${b.name}] canvas`);
+  if (showsVisual(b)) {
+    if (!b.biomes.length) return drawThumb(canvas, null, colorsFor(b, 'biomes'));
+    if (small[b.name]?.data) return drawThumb(canvas, null, [], { image: small[b.name] });
+    small[b.name] ??= readImage(`data/maps/${b.name}_visual.webp`, 256).then((image) => { small[b.name] = image; thumb(b); }).catch(() => { delete small[b.name]; });
+    return;
+  }
   const none = !inLayer(state.subjects.get(b.name)).length;
-  drawThumb(document.querySelector(`[data-body=${b.name}] canvas`), maps[b.name], none ? [ABSENT] : colorsFor(b),
+  drawThumb(canvas, maps[b.name], none ? [ABSENT] : colorsFor(b),
     { covered: visible(b), levels: none ? null : levelsFor(b) });
 }
 
@@ -1162,10 +1174,10 @@ async function startFile() {
       follow(handle);
     });
     $('open').parentElement.after(resume);
-  } else if (!store.save && !Object.keys(manual()).length) await loadExample().catch(fail);
+  }
 }
 if (!readOnly()) await startSources();
-if (opened.error) fail(opened.error); // après l'exemple, dont le message le remplacerait
+if (opened.error) fail(opened.error); // en dernier : le message d'une source le remplacerait
 
 countVisit();
 

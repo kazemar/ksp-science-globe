@@ -6,7 +6,7 @@ export default {
   close: 'Schließen',
   aboutTitle: 'So funktioniert es',
   aboutIntro: 'Diese Seite zeigt, wie weit du beim Sammeln von Wissenschaft in KSP 1.12.5 bist. Jedes Biom ist nach dem Anteil seiner bereits erledigten Berichte eingefärbt.',
-  aboutOpen: 'Klicke auf den roten Stecker und wähle deinen Spielstand, `saves/<Spiel>/persistent.sfs` im KSP-Ordner. Der Stecker wird grün, sobald er geladen ist. Bis dahin zeigt die Seite ein erfundenes Spiel.',
+  aboutOpen: 'Klicke auf den roten Stecker und wähle deinen Spielstand, `saves/<Spiel>/persistent.sfs` im KSP-Ordner. Der Stecker wird grün, sobald er geladen ist. Zum Ausprobieren ohne Spielstand kannst du in den Optionen Beispieldaten laden.',
   aboutRead: 'Wähle einen Himmelskörper, dann ein Biom auf dem Globus oder in der Liste. Kästchen mit Häkchen: Bericht erledigt. Teilweise gefüllt: Es sind noch Punkte übrig. Orangefarbener Rand: Bericht an Bord eines Raumfahrzeugs, noch nach Hause zu bringen.',
   aboutLive: 'In Chrome oder Edge aktualisiert sich die Seite bei jedem Speichern des Spiels, solange sie geöffnet bleibt. In einem anderen Browser, oder wenn KSP unter `Program Files` liegt, ziehe die Datei erneut auf die Seite.',
   aboutMore: 'Die DLCs und SCANsat werden erkannt. In den Optionen kannst du Daten anderer Mods hinzufügen und Sprache oder Farben ändern. Geheime Basen und verborgene Orte werden nicht angezeigt, solange du Spoiler nicht anzeigen lässt. Die Höhen-, Ansichts- und Biomkarten zeigen nur, was SCANsat erfasst hat, außer du deckst sie in den Optionen auf; ist nichts erfasst, werden die Bilder in hoher Auflösung angezeigt.',

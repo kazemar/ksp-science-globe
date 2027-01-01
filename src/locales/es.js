@@ -6,7 +6,7 @@ export default {
   close: 'Cerrar',
   aboutTitle: 'Cómo funciona',
   aboutIntro: 'Esta página muestra cuánta ciencia has recogido en KSP 1.12.5. Cada bioma se colorea según la parte de sus informes ya hechos.',
-  aboutOpen: 'Haz clic en el enchufe rojo y elige tu partida, `saves/<partida>/persistent.sfs` en la carpeta de KSP. El enchufe se pone verde cuando está cargada. Mientras tanto, la página muestra una partida ficticia.',
+  aboutOpen: 'Haz clic en el enchufe rojo y elige tu partida, `saves/<partida>/persistent.sfs` en la carpeta de KSP. El enchufe se pone verde cuando está cargada. Para probar sin partida, carga datos de ejemplo en las opciones.',
   aboutRead: 'Elige un astro y luego un bioma en el globo o en la lista. Casilla marcada: informe hecho. Casilla rellena en parte: quedan puntos. Contorno naranja: informe a bordo de una nave, por traer de vuelta.',
   aboutLive: 'En Chrome o Edge, la página se actualiza cada vez que el juego guarda, mientras siga abierta. En otro navegador, o si KSP está en `Program Files`, vuelve a arrastrar el archivo a la página.',
   aboutMore: 'Los DLC y SCANsat se detectan. Las opciones permiten añadir datos de otros mods y cambiar el idioma o los colores. Las bases secretas y los sitios ocultos no se muestran, salvo que elijas mostrar los spoilers. Los mapas de altimetría, visual y de biomas solo muestran lo que SCANsat ha escaneado, salvo que los reveles en las opciones; si no hay nada escaneado, se muestra el mapa visual de alta resolución.',

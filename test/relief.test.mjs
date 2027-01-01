@@ -38,9 +38,9 @@ test('relief : couleurs aux bornes, terrain plat sans ombre, légende arrondie',
 });
 
 test('couches SCANsat : image de chacune, et ce qui reste voilé une fois les biomes dévoilés', () => {
-  assert.deepEqual(LAYERS.map((l) => pictureOf(l.bit)), ['height', 'height', 'biomes', 'visual', 'ore', 'visual', 'ore', 'biomes']);
+  assert.deepEqual(LAYERS.map((l) => pictureOf(l.bit)), ['visual', 'visual', 'biomes', 'height', 'height', 'ore', 'ore', 'biomes']);
   assert.ok(LAYERS.every((l) => maskOf(l.bit, false) === l.bit));
-  assert.deepEqual(LAYERS.filter((l) => maskOf(l.bit, true)).map((l) => l.bit), [256, 128, 16]);
+  assert.deepEqual(LAYERS.filter((l) => maskOf(l.bit, true)).map((l) => l.bit), [128, 256, 16]);
   assert.equal(maskOf(0, false), 0);
 });
 

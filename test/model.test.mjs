@@ -6,6 +6,8 @@ import { decodeCoverage, isCovered, coveragePercent, readyPoints } from '../src/
 import { CLASSES, PALETTES, classColor, classOf, paletteById } from '../src/palettes.js';
 import { encodeCoverage } from '../tools/scansat_encode.mjs';
 import { bodySubjects, buildState, mergeDefinitions, planOf, tally } from '../src/model.js';
+import { knownSites, marksOf } from '../src/sites.js';
+import { biomeFinder } from '../tools/shapes.mjs';
 
 const bodies = JSON.parse(readFileSync(new URL('../public/data/bodies.json', import.meta.url)));
 const body = (n) => bodies.find((b) => b.name === n);
@@ -228,4 +230,18 @@ test('que faire : DLC, SCANsat et mods ont leur groupe', () => {
   const kits = (name) => planOf(st.subjects.get(name)).map((g) => g.kit);
   assert.deepEqual(kits('Mun'), ['crew', 'eva', 'instrument', 'deploy', 'arm', 'satellite']);
   assert.deepEqual(planOf([{ exp: { id: 'dmThing', mod: 'Autres mods' }, biome: null, sci: 0, ratio: 0 }]).map((g) => g.kit), ['other']);
+});
+
+test("données d'exemple : aucun site secret, drapeaux là où un échantillon a été pris au sol", () => {
+  for (const file of ['example', 'example-full']) {
+    const s = parseSave(readFileSync(new URL(`../public/data/${file}.txt`, import.meta.url), 'utf8')), st = buildState(bodies, { save: s, spoilers: false });
+    assert.ok(st.veiled.has('Baikerbanur'), file);
+    assert.deepEqual(bodies.flatMap((b) => knownSites(b.name, false, st.veiled)).filter((x) => x.hidden || x.id === 'Baikerbanur'), []);
+    const flags = bodies.flatMap((b) => marksOf(s, b.name)).filter((m) => m.kind === 'flags');
+    assert.ok(flags.length >= 5 && s.marks.some((m) => m.kind === 'waypoints'));
+    for (const f of flags) {
+      const biome = biomeFinder(f.body)(f.lon, f.lat);
+      assert.ok(st.subjects.get(f.body).some((x) => x.exp.id === 'surfaceSample' && x.sit === 'SrfLanded' && x.biome === biome && x.sci > 0), `${f.name} : ${biome}`);
+    }
+  }
 });

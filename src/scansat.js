@@ -2,15 +2,15 @@
 // Format vérifié dans KSPModStewards/SCANsat (SCANdata.cs, SCAN_CLZF2, SCANexperiment.cs).
 // Grille 360 x 180, rangée par longitude (depuis -180) puis latitude (depuis le sud), un masque de bits par case.
 
-// Couches du menu SCANsat, et relevé correspondant s'il existe. Noms affichés : layer.<bit> dans src/locales/.
+// Couches du menu SCANsat, dans l'ordre du menu, et relevé correspondant s'il existe. Noms affichés : layer.<bit> dans src/locales/.
 export const LAYERS = [
+  { bit: 4 },
+  { bit: 64, exp: 'SCANsatVisual' },
+  { bit: 8, exp: 'SCANsatBiomeAnomaly' },
   { bit: 1, exp: 'SCANsatAltimetryLoRes' },
   { bit: 2, exp: 'SCANsatAltimetryHiRes' },
-  { bit: 8, exp: 'SCANsatBiomeAnomaly' },
-  { bit: 64, exp: 'SCANsatVisual' },
-  { bit: 256, exp: 'SCANsatResources' },
-  { bit: 4 },
   { bit: 128 },
+  { bit: 256, exp: 'SCANsatResources' },
   { bit: 16 },
 ];
 const CELLS = 360 * 180;
