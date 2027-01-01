@@ -756,8 +756,10 @@ function showStatus() {
   // Prise branchée seulement pour la partie du joueur, ni l'exemple ni une partie partagée.
   const loaded = !!store.save && !store.example && !readOnly();
   $('open').classList.toggle('on', loaded);
-  $('open').title = $('open').ariaLabel = t(loaded ? 'openLoaded' : 'open');
-  $('loaded-file').hidden = $('open-other').hidden = !loaded;
+  $('open').title = $('open').ariaLabel = t(loaded ? 'openLoaded' : 'sourceTitle');
+  $('open-save').textContent = t(loaded ? 'openOther' : 'open');
+  $('open-save').classList.toggle('main', !loaded);
+  $('loaded-file').hidden = !loaded;
   if (loaded) {
     const { file, title, modified } = store.save;
     $('loaded-file').replaceChildren(`${t('loadedFile')} `, el('strong', { textContent: file || 'persistent.sfs' }), el('br'), [title, stamp(modified)].filter(Boolean).join(' · '));
@@ -818,13 +820,13 @@ async function readFiles(files) {
   } catch (e) { fail(e); }
 }
 
-/** Prise verte : montre la source chargée ; prise rouge : ouvre une sauvegarde. */
+/** La prise, rouge ou verte, montre les options et met en évidence la source de données. */
 $('open').addEventListener('click', () => {
-  if (!$('open').classList.contains('on')) return pickSave();
   showPanel('more', true);
+  $('source-block').classList.add('lit');
   $('source-block').scrollIntoView({ block: 'nearest' });
 });
-$('open-other').addEventListener('click', () => pickSave());
+$('open-save').addEventListener('click', () => pickSave());
 async function pickSave() {
   if (!sources.canWatch) return $('file').click();
   try {
@@ -859,6 +861,7 @@ for (const dialog of document.querySelectorAll('dialog')) {
 const PANELS = { more: 'options', export: 'exports', share: 'sharing' };
 /** Un seul panneau ouvert à la fois. */
 function showPanel(id, open) {
+  $('source-block').classList.remove('lit');
   for (const [button, panel] of Object.entries(PANELS)) {
     $(panel).hidden = button !== id || !open;
     $(button).setAttribute('aria-expanded', String(!$(panel).hidden));

@@ -6,7 +6,7 @@ export default {
   close: 'Fermer',
   aboutTitle: 'Comment ça marche',
   aboutIntro: 'Cette page montre où tu en es dans la récolte de science de KSP 1.12.5. Chaque biome est coloré selon la part de ses relevés déjà faits.',
-  aboutOpen: 'Clique sur la prise rouge et choisis ta sauvegarde, `saves/<partie>/persistent.sfs` dans le dossier de KSP. La prise passe au vert une fois la partie chargée. Pour essayer sans partie, charge des données d\'exemple dans les options.',
+  aboutOpen: 'Clique sur la prise rouge, puis sur « Ouvrir ma sauvegarde », et choisis `saves/<partie>/persistent.sfs` dans le dossier de KSP. La prise passe au vert une fois la partie chargée. Pour essayer sans partie, charge des données d\'exemple dans les options.',
   aboutRead: "Choisis un astre, puis un biome sur le globe ou dans la liste. Case cochée : relevé fait. Case remplie en partie : il reste des points. Contour orange : relevé à bord d'un vaisseau, à rapporter.",
   aboutLive: "Avec Chrome ou Edge, la page se met à jour à chaque sauvegarde du jeu, tant qu'elle reste ouverte. Avec un autre navigateur, ou si KSP est dans `Program Files`, glisse de nouveau le fichier sur la page.",
   aboutMore: "Les DLC et SCANsat sont détectés. Les options permettent d'ajouter les données d'autres mods et de changer la langue ou les couleurs. Les bases secrètes et les sites cachés sont masqués, sauf si tu choisis de dévoiler les spoilers. Les cartes d'altimétrie, visuelle et des biomes ne montrent que ce que SCANsat a scanné, sauf si tu les dévoiles dans les options ; sans aucune zone scannée, le visuel haute résolution s'affiche.",

@@ -8,7 +8,7 @@ export default {
   close: 'Close',
   aboutTitle: 'How it works',
   aboutIntro: 'This page shows how far you have got in collecting science in KSP 1.12.5. Each biome is colored by the share of its reports already done.',
-  aboutOpen: 'Click the red plug and pick your save, `saves/<game>/persistent.sfs` in the KSP folder. The plug turns green once it is loaded. To try the page without a game, load sample data from the options.',
+  aboutOpen: 'Click the red plug, then “Open my save”, and pick `saves/<game>/persistent.sfs` in the KSP folder. The plug turns green once it is loaded. To try the page without a game, load sample data from the options.',
   aboutRead: 'Pick a celestial body, then a biome on the globe or in the list. Checked box: report done. Partly filled box: points are left. Orange outline: report aboard a vessel, to bring home.',
   aboutLive: 'In Chrome or Edge, the page updates each time the game saves, as long as it stays open. In another browser, or if KSP is in `Program Files`, drop the file on the page again.',
   aboutMore: 'The DLCs and SCANsat are detected. The options let you add data from other mods and change the language or the colors. Secret bases and hidden sites are not shown unless you choose to reveal spoilers. The altimetry, visual and biome maps only show what SCANsat has scanned, unless you reveal them in the options; with nothing scanned, the high-resolution visual map is shown.',

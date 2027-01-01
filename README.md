@@ -12,7 +12,7 @@ npm install
 npm run dev
 ```
 
-Puis cliquer sur la prise rouge et choisir `Kerbal Space Program/saves/<partie>/persistent.sfs`. Une fois la partie chargée, la prise se branche et passe au vert ; la date de la dernière version de la sauvegarde s'affiche dessous (« Échantillon » avec les données d'exemple, à charger depuis les options pour essayer sans partie). Un clic sur la prise verte ouvre les options, qui indiquent le fichier chargé et permettent d'en ouvrir un autre.
+Puis cliquer sur la prise rouge, qui ouvre les options, et sur « Ouvrir ma sauvegarde », et choisir `Kerbal Space Program/saves/<partie>/persistent.sfs`. Une fois la partie chargée, la prise se branche et passe au vert ; la date de la dernière version de la sauvegarde s'affiche dessous (« Échantillon » avec les données d'exemple, à charger depuis les options pour essayer sans partie). Les options indiquent alors le fichier chargé et permettent d'en ouvrir un autre.
 
 ## Trois façons de suivre une partie
 

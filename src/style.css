@@ -179,6 +179,9 @@ dialog .buttons button { background: #fff; }
 .samples button + button { border-inline-start: 1px solid #8b9c9b; }
 .samples button:hover { background: #ffffff2e; }
 .samples button:focus-visible { outline-offset: -3px; }
+#source-block { transition: background .4s, box-shadow .4s; }
+#source-block.lit { background: #f08c2e1f; box-shadow: 0 0 0 2px #f08c2e99; border-radius: 6px; }
+#source-block .main { font-weight: 600; }
 #source-block .buttons { gap: 6px; }
 #source-block .buttons button { padding-inline: 10px; }
 #loaded-file { padding: 8px 10px; border-radius: 6px; background: #1b7338; color: #fff; overflow-wrap: anywhere; }
