@@ -476,6 +476,11 @@ function select(target) {
 // ---- Affichage ----
 function refresh() {
   state = buildState(bodies, { experiments: mergeDefinitions(store.definitions, store.names, language().id), save: store.save, manual: manual(), choices: choices(), spoilers: store.spoilers });
+  // Sans SCANsat dans la partie, sa vue n'a pas d'objet : retour à l'avancement si elle était affichée.
+  const scan = state.mods.includes('SCANsat');
+  if (!scan && mode === 'scan') mode = 'progress';
+  $('mode-scan').disabled = !scan;
+  $('mode-scan').title = scan ? '' : t('scanOff');
   renderSites();
   $('mods').replaceChildren(...state.content.map(({ name, detected, on }) => {
     const box = el('input', { type: 'checkbox', checked: on }), auto = t(detected ? 'detected' : 'notDetected');

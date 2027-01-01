@@ -69,6 +69,7 @@ export default {
   spoilers: 'Hidden sites',
   spoilersHelp: 'Without this box, bases and sites to be discovered in the game are not shown on the maps, and “???” replaces the name of the secret base under “Space Center”.',
   scansat: 'SCANsat',
+  scanOff: 'SCANsat is not ticked. To enable this view, tick it under “DLC / Mods” in the options.',
   scanLayer: 'SCANsat layer',
   'layer.1': 'Radar altimetry (low resolution)',
   'layer.2': 'SAR altimetry (high resolution)',

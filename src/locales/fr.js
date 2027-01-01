@@ -67,6 +67,7 @@ export default {
   spoilers: 'Sites cachés',
   spoilersHelp: 'Sans cette case, les bases et les sites à découvrir dans le jeu ne sont pas montrés sur les cartes, et « ??? » remplace le nom de la base secrète dans « Centre spatial ».',
   scansat: 'SCANsat',
+  scanOff: 'SCANsat n’est pas coché. Pour activer cette vue, coche-le sous « DLC / Mods » dans les options.',
   scanLayer: 'Couche SCANsat',
   'layer.1': 'Altimétrie radar (basse résolution)',
   'layer.2': 'Altimétrie SAR (haute résolution)',

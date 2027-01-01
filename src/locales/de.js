@@ -67,6 +67,7 @@ export default {
   spoilers: 'Versteckte Orte',
   spoilersHelp: 'Ohne dieses Häkchen werden die im Spiel zu entdeckenden Basen und Orte nicht auf den Karten angezeigt, und „???“ ersetzt den Namen der geheimen Basis unter „Weltraumzentrum“.',
   scansat: 'SCANsat',
+  scanOff: 'SCANsat ist nicht angehakt. Hake es in den Optionen unter „DLC / Mods“ an, um diese Ansicht zu aktivieren.',
   scanLayer: 'SCANsat-Ebene',
   'layer.1': 'Radar-Altimetrie (niedrige Auflösung)',
   'layer.2': 'SAR-Altimetrie (hohe Auflösung)',

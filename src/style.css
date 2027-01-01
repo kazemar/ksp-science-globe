@@ -64,6 +64,7 @@ h1 { font: 700 clamp(44px, 4.4vw, 66px)/1 var(--title); margin: 0; }
 .views { position: absolute; right: 20px; top: 22px; display: grid; justify-items: end; gap: 10px; }
 .modes { display: flex; gap: 2px; padding: 4px; border-radius: 22px; background: #ffffff1a; }
 .modes button { flex: 1 0 auto; border: 0; border-radius: 18px; background: none; color: var(--mist); font-weight: 600; padding: 6px 17px; min-height: 38px; }
+.modes button:disabled { opacity: .4; cursor: not-allowed; }
 .modes button[aria-pressed=true] { background: #fff; color: #17292f; }
 #layer { max-width: 100%; min-height: 40px; color: #17292f; background: #fff; border: 0; border-radius: 8px; padding: 0 8px; font-size: 15px; }
 .tools { position: absolute; left: 24px; bottom: 18px; display: flex; gap: 10px; }

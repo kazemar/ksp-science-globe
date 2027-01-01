@@ -67,6 +67,7 @@ export default {
   spoilers: '隐藏地点',
   spoilersHelp: '未勾选时，有待在游戏中发现的基地和地点不会显示在地图上，“航天中心”中秘密基地的名称会显示为“???”。',
   scansat: 'SCANsat',
+  scanOff: '未勾选 SCANsat。要启用此视图，请在选项的“DLC / 模组”中勾选。',
   scanLayer: 'SCANsat 图层',
   'layer.1': '雷达测高（低分辨率）',
   'layer.2': 'SAR 测高（高分辨率）',
