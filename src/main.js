@@ -778,10 +778,11 @@ function showStatus() {
   disarm();
   $('save-title').textContent = store.example ? t('exampleGame') : store.save?.title || t('noSave');
   $('save-info').textContent = status();
-  // Prise branchée seulement pour la partie du joueur, ni l'exemple ni une partie partagée.
+  // Prise branchée en vert pour la partie du joueur, en orange pour un exemple ; débranchée pour une partie partagée.
   const loaded = !!store.save && !store.example && !readOnly();
   $('open').classList.toggle('on', loaded);
-  $('open').title = $('open').ariaLabel = t(loaded ? 'openLoaded' : 'sourceTitle');
+  $('open').classList.toggle('sample', store.example);
+  $('open').title = $('open').ariaLabel = t(loaded || store.example ? 'openLoaded' : 'sourceTitle');
   $('open-save').dataset.i18n = loaded ? 'openOther' : 'open';
   $('open-save').textContent = t($('open-save').dataset.i18n);
   $('open-save').classList.toggle('main', !loaded);
