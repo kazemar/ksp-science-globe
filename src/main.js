@@ -426,10 +426,13 @@ const nextStep = () => { const { r, room } = globe.disc(); return steps.find((s)
 for (const id of ['system', 'orbits']) $(id).addEventListener('wheel', (e) => { e.preventDefault(); $('globe').dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false });
 $('overview').addEventListener('click', () => globe.disc() && globe.zoom(nextStep()));
 /** Orbites autour du globe, dans toutes les vues. Une altitude choisie estompe les véhicules qui n'y passent pas. */
+let traces = []; // [{ v, group }] : orbites dessinées
 function showCrafts() {
   const b = body(), crafts = isShown({ id: 'orbiting' }, store.sites) ? orbitersHere() : [];
   const off = (v) => mode === 'progress' && !!situation && !situationsOf(v, b).includes(situation);
-  drawOrbits($('orbits'), crafts.map((v) => ({ sma: v.sma / 1000, ecc: v.ecc, icon: VESSEL_ICONS[v.type], off: off(v), works: gainsIn(v, b, state.subjects.get(current)) })), scaleOf(b)).forEach((group, i) => {
+  const groups = drawOrbits($('orbits'), crafts.map((v) => ({ sma: v.sma / 1000, ecc: v.ecc, icon: VESSEL_ICONS[v.type], off: off(v), works: gainsIn(v, b, state.subjects.get(current)) })), scaleOf(b));
+  traces = groups.map((group, i) => ({ v: crafts[i], group }));
+  groups.forEach((group, i) => {
     const v = crafts[i], badge = group.lastChild, tip = $('tip');
     badge.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
@@ -442,6 +445,19 @@ function showCrafts() {
   });
   globe.dirty = true;
 }
+/** Teinte d'un relevé encore possible : la même dans la bulle de l'instrument et sur la portion d'orbite. Sans situation (SCANsat), toute l'orbite. */
+const chanceTint = (sit) => (sit === 'InSpaceHigh' ? '#e8500a' : '#ff9a1f');
+/** Fait clignoter les portions d'orbite où ces relevés se font ; sans relevé, tout s'éteint. */
+function lightOrbit(v, lines = []) {
+  for (const leg of document.querySelectorAll('#orbits .lit')) { leg.classList.remove('lit'); leg.style.removeProperty('--orbit'); }
+  const trace = lines.length && traces.find((x) => x.v.name === v.name && x.v.sma === v.sma && x.v.ecc === v.ecc);
+  $('vessel').classList.toggle('lighting', !!trace); // le voile de la fiche ternirait la teinte
+  for (const leg of trace ? trace.group.querySelectorAll('[data-leg]') : []) {
+    const line = lines.find((l) => !l.sit || l.sit === leg.dataset.leg);
+    if (line) { leg.classList.add('lit'); leg.style.setProperty('--orbit', chanceTint(line.sit)); }
+  }
+}
+$('vessel').addEventListener('close', () => lightOrbit());
 function placeCrafts() {
   const disc = globe.disc();
   if (disc) placeOrbits($('orbits'), disc, disc.room, scaleOf(body()));
@@ -486,15 +502,16 @@ function showVessel(v, at) {
     button.setAttribute('aria-describedby', 'vessel-tip');
     const show = () => {
       const tip = $('vessel-tip'), names = (list) => join(list.map((id) => biomeName(b.biomes.find((x) => x.name === id) ?? { display: id })));
-      tip.replaceChildren(...chance.lines.map((l) => el('p', {}, el('b', { textContent: experimentName(l.exp) }),
+      tip.replaceChildren(...chance.lines.map((l) => el('p', v.kind === 'orbiting' ? { className: 'leg', style: `--tint: ${chanceTint(l.sit)}` } : {}, el('b', { textContent: experimentName(l.exp) }),
         el('span', { textContent: [...(l.sit ? [t(`sit.${l.sit}`)] : []), t('pointsLeft', pointsParams(l.left))].join(' · ') }), ...(l.biomes.length && !secret ? [names(l.biomes)] : []))));
       tip.hidden = false;
+      if (v.kind === 'orbiting') lightOrbit(v, chance.lines);
       const r = button.getBoundingClientRect(), box = $('vessel').getBoundingClientRect(), beside = [box.right + 8, box.left - tip.offsetWidth - 8].find((x) => x >= 8 && x + tip.offsetWidth <= innerWidth - 8);
       // À côté de la fiche s'il y a la place, sinon sous la ligne, ou au-dessus.
       const top = beside !== undefined ? r.top : r.bottom + 4 + tip.offsetHeight < innerHeight ? r.bottom + 4 : r.top - tip.offsetHeight - 4;
       Object.assign(tip.style, { left: `${beside ?? Math.max(8, (innerWidth - tip.offsetWidth) / 2)}px`, top: `${Math.max(8, Math.min(top, innerHeight - tip.offsetHeight - 8))}px` });
     };
-    const hide = () => { $('vessel-tip').hidden = true; };
+    const hide = () => { $('vessel-tip').hidden = true; lightOrbit(); };
     for (const type of ['pointerenter', 'focus', 'click']) button.addEventListener(type, show);
     for (const type of ['pointerleave', 'blur']) button.addEventListener(type, hide);
     return el('li', { className: 'can' }, button);

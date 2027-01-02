@@ -113,8 +113,8 @@ export function drawOrbits(svg, crafts, scale) {
       const steps = Math.ceil((to - from) / 3);
       const d = `M${Array.from({ length: steps + 1 }, (_, k) => at(near + from + ((to - from) * k) / steps).map((x) => x.toFixed(4)).join(' ')).join('L')}`;
       const works = craft.works.includes(sit);
-      if (works) node('path', { class: 'pad', d }, lines);
-      node('path', { class: works ? 'orbit works' : 'orbit', d }, lines);
+      if (works) node('path', { class: 'pad', 'data-leg': sit, d }, lines);
+      node('path', { class: works ? 'orbit works' : 'orbit', 'data-leg': sit, d }, lines);
     }
     const badge = node('g', { class: 'badge' }, group);
     node('path', { class: 'beyond', d: 'M14.5 -5L20.5 0L14.5 5' }, badge); // orbite hors du cadre : flèche vers elle
