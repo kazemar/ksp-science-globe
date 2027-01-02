@@ -57,3 +57,14 @@ test('vue 2D : point survolé, et trace coupée au bord de la carte', () => {
   assert.deepEqual(west, [[[-170, 10], [-180, 5]], [[180, 5], [170, 0]]]);
   assert.equal(trackRuns([[0, 0], [90, 5], [170, 0]]).length, 1);
 });
+
+test('les satellites naturels suivent leur orbite du jeu', () => {
+  const body = (name) => bodies.find((b) => b.name === name);
+  for (const b of bodies.filter((x) => x.parent)) assert.ok(['lan', 'lpe', 'mean', 'epoch'].every((k) => Number.isFinite(b.orbit.turn[k])) && Number.isFinite(b.orbit.inc), b.name);
+  // Minmus monte jusqu'à 6° de latitude, Mun reste sur l'équateur.
+  const top = (name) => { const c = courseOf(body(name).orbit, body('Kerbin'), 0); return Math.max(...Array.from({ length: 360 }, (_, k) => groundAt(c, k).lat)); };
+  near(top('Minmus'), 6, 0.01);
+  near(top('Mun'), 0);
+  // Mun tourne sur elle-même en un tour d'orbite : vue de Mun, Kerbin ne bouge pas.
+  near(2 * Math.PI * Math.sqrt(body('Mun').orbit.sma ** 3 / body('Kerbin').gravity) / body('Mun').rotation.period, 1, 1e-3);
+});

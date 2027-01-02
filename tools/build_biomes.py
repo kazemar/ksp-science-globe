@@ -75,7 +75,11 @@ def read_config(path):
         })
     number = lambda key: (m := re.search(r"\b%s = ([\d.E+-]+)" % key, text)) and float(m.group(1))
     # Sphère d'influence et orbite autour du parent, en mètres ; rien pour le Soleil.
-    orbit = {"soi": round(number("sphereOfInfluence")), "orbit": {"sma": number("semiMajorAxis"), "ecc": round(number("eccentricity"), 6)}} if number("semiMajorAxis") else {}
+    # `turn` : orientation (degrés) et anomalie moyenne (radians) à la date `epoch`, comme pour un véhicule.
+    orbit = {"soi": round(number("sphereOfInfluence")), "orbit": {
+        "sma": number("semiMajorAxis"), "ecc": round(number("eccentricity"), 6), "inc": number("inclination"),
+        "turn": {"lan": number("longitudeOfAscendingNode"), "lpe": number("argumentOfPeriapsis"), "mean": round(number("meanAnomalyAtEpoch"), 6), "epoch": number("epoch")},
+    }} if number("semiMajorAxis") else {}
     # Pesanteur et rotation, pour placer les véhicules en orbite au-dessus du sol (degrés et secondes).
     motion = {"gravity": number("gravParameter"), "rotation": {"period": number("rotationPeriod"), "start": number("initialRotation")}}
     return number("radius"), values, biomes, {**motion, **orbit}

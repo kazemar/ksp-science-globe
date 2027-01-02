@@ -118,23 +118,31 @@ export function drawOrbits(svg, crafts, scale) {
     return group;
   });
 }
-/** Satellites naturels et limite de la sphère d'influence, à la même échelle que le reste. Position sur l'orbite répartie au hasard des places libres, pas celle du jeu.
- *  Rend, pour chaque satellite, ses places possibles { x, y } en rayons du globe, la préférée en tête. */
-export function drawSystem(svg, moons, scale, reach, bounded) {
+/** Satellites naturels, sur leur orbite inclinée, et limite de la sphère d'influence, à la même échelle que le reste. `courses` : orientation et position de chacun, venant de `courseOf`.
+ *  Rend, pour chaque satellite, sa position `here` en rayons du globe et `far`, la distance de son apoastre. À placer par placeSystem. */
+export function drawSystem(svg, moons, courses, scale, reach, bounded) {
   svg.replaceChildren();
   const lines = node('g', {}, svg);
   if (bounded) node('circle', { class: 'influence', r: reach }, lines);
   return moons.map(({ orbit: { sma, ecc } }, i) => {
-    const where = 35 + i * 137.5, near = where + 90; // angle d'or : deux voisins ne se touchent pas
-    const at = (angle) => {
-      const r = orbitRadius((sma * (1 - ecc ** 2)) / (1 + ecc * Math.cos((angle - near) * RAD)) / 1000 - scale.radius, scale);
-      return { x: r * Math.sin(angle * RAD), y: -r * Math.cos(angle * RAD) };
-    };
-    node('path', { class: 'path', d: `M${Array.from({ length: 180 }, (_, k) => Object.values(at(k * 2)).map((v) => v.toFixed(4)).join(' ')).join('L')}Z` }, lines);
-    return Array.from({ length: 36 }, (_, k) => at(where + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 10));
+    const radius = (km) => orbitRadius(km / 1000 - scale.radius, scale);
+    const at = (anomaly) => pointAt(groundAt(courses[i], anomaly), radius((sma * (1 - ecc ** 2)) / (1 + ecc * Math.cos(anomaly * RAD))));
+    shapes.set(node('path', { class: 'path' }, lines), { points: Array.from({ length: 121 }, (_, k) => at(k * 3)) });
+    return { here: at(courses[i].now), far: radius(sma * (1 + ecc)) };
   });
 }
-export const placeSystem = (svg, { x, y, r }) => svg.firstChild?.setAttribute('transform', `translate(${x} ${y}) scale(${r})`);
+/** Les orbites des satellites tournent avec le globe et passent derrière lui, comme celles des véhicules. */
+export function placeSystem(svg, { x, y, r }, facing) {
+  const lines = svg.firstChild, view = viewFrom(...facing), side = facing.map((v) => v.toFixed(3)).join();
+  if (!lines) return;
+  lines.setAttribute('transform', `translate(${x} ${y}) scale(${r})`);
+  for (const path of lines.querySelectorAll('.path')) {
+    const shape = shapes.get(path);
+    if (shape.side === side) continue; // on ne fait que zoomer
+    shape.side = side;
+    path.setAttribute('d', outlineOf(shape.points.map(view)));
+  }
+}
 /** Schéma d'une orbite vue de côté : équateur à plat, orbite penchée de `inc` degrés ; la flèche, sur la moitié avant, donne le sens de parcours. */
 export function drawTilt(svg, inc) {
   svg.replaceChildren();
@@ -151,6 +159,8 @@ export function drawTilt(svg, inc) {
   node('path', { d: 'M-3 4.500L3 9L-3 13.500' }, front);
 }
 const shapes = new WeakMap();
+/** Tracé SVG des parties d'une ligne que le globe ne cache pas. */
+const outlineOf = (points) => visibleRuns(points).map((run) => `M${run.map((p) => `${p[0].toFixed(3)} ${p[1].toFixed(3)}`).join('L')}`).join('');
 /** Les orbites tournent avec le globe, vu d'au-dessus de `facing` [lon, lat], passent derrière lui, et s'effacent avec les anneaux quand il est agrandi.
  *  Véhicule hors de l'écran : il reste au bord du cadre avec une flèche. Derrière le globe : il est caché. */
 export function placeOrbits(svg, { x, y, r, w, h }, room, { outer }, facing) {
@@ -168,7 +178,7 @@ export function placeOrbits(svg, { x, y, r, w, h }, room, { outer }, facing) {
     const turned = !lost && shape.side !== side; // tracé inchangé tant qu'on ne fait que zoomer
     if (turned) shape.side = side;
     for (const { paths, points } of turned ? legs : []) {
-      const d = visibleRuns(points.map(view)).map((run) => `M${run.map((p) => `${p[0].toFixed(3)} ${p[1].toFixed(3)}`).join('L')}`).join('');
+      const d = outlineOf(points.map(view));
       for (const path of paths) path.setAttribute('d', d);
     }
     const spot = view(here), [dx, dy] = spot, k = Math.min(1, (dx < 0 ? x - EDGE : w - EDGE - x) / Math.abs(dx * r), (dy < 0 ? y - low : h - low - y) / Math.abs(dy * r));
