@@ -31,6 +31,8 @@ Les biomes portent leur nom officiel dans chaque langue (`src/locales/biomes.js`
 
 ## Artefacts : bases, sites cachés, drapeaux, repères et véhicules
 
+Le menu « Artefacts » est collé au bord haut, à côté du menu « Affichage » (Visuel, Avancement, Biomes, SCANsat) ; un clic sur le nom replie ou rouvre chacun. Un bouton par groupe l'affiche ou le masque, et le dernier ouvre la liste détaillée décrite ci-dessous. Sur un écran étroit, les deux menus sont des onglets : ouvrir l'un ferme l'autre.
+
 Sur Kerbin, le menu « Artefacts » affiche ou masque l'emplacement de chaque base, sur le globe et dans l'export PDF. Les bases à découvrir dans le jeu n'y figurent que si les spoilers sont dévoilés. Dessert et Woomerang demandent l'extension Making History.
 
 Sur onze autres astres, ce menu fait de même pour les easter eggs du jeu (arches, monolithes, épaves...), une fois les spoilers dévoilés. Les monolithes verts n'y sont pas : leur position change d'une partie à l'autre.

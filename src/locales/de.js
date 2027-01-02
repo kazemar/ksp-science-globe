@@ -75,6 +75,8 @@ export default {
   labNote: 'aus dem Labor zu übertragen, {n} Daten zu verarbeiten',
   vesselReload: 'Öffne deinen Spielstand erneut, um Crew, Instrumente und Wissenschaft an Bord zu sehen.',
   artifacts: 'Artefakte',
+  views: 'Ansicht',
+  artifactList: 'Detaillierte Liste',
   turnTo: 'Globus zu {name} drehen',
   siteHidden: 'im Spiel zu entdecken',
   sitesVeiled: { one: '{n} weitere Basis im Spiel zu entdecken', other: '{n} weitere Basen im Spiel zu entdecken' },

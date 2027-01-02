@@ -75,6 +75,8 @@ export default {
   labNote: 'por transmitir desde el laboratorio, {n} datos por procesar',
   vesselReload: 'Vuelve a abrir tu partida para ver la tripulación, los instrumentos y la ciencia a bordo.',
   artifacts: 'Artefactos',
+  views: 'Vista',
+  artifactList: 'Lista detallada',
   turnTo: 'Girar el globo hacia {name}',
   siteHidden: 'por descubrir en el juego',
   sitesVeiled: { one: '{n} base más por descubrir en el juego', other: '{n} bases más por descubrir en el juego' },

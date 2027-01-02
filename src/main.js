@@ -438,20 +438,52 @@ function showVessel(v, at) {
   dialog.scrollTop = 0;
   if (wide.matches) Object.assign(dialog.style, { margin: '0', left: `${Math.max(16, Math.min(at.x + 14, innerWidth - dialog.offsetWidth - 16))}px`, top: `${Math.max(16, Math.min(at.y, innerHeight - dialog.offsetHeight - 16))}px` });
 }
+/** Dessins du menu « Artefacts », ceux des repères du globe (attribut `d` d'un tracé, dans un carré de 24). */
+const KIND_ICONS = {
+  sites: 'M18 12a6 6 0 1 1-12 0a6 6 0 0 1 12 0z',
+  flags: 'M6 21V4h12l-3 4 3 4H6',
+  waypoints: 'M12 4l8 8-8 8-8-8z',
+  landed: 'M6 6h12v12H6z',
+  orbiting: 'M15 12a3 3 0 1 1-6 0a3 3 0 0 1 6 0zM2.9 16.2c1.3 2.5 6.5 1.7 11.5-1.2s8-6.7 6.7-9.2-6.5-1.7-11.5 1.2-8 6.7-6.7 9.2z',
+  list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+};
+function icon(d) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS(svg.namespaceURI, 'path');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: 20, height: 20, fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': true })) svg.setAttribute(k, v);
+  path.setAttribute('d', d);
+  svg.append(path);
+  return svg;
+}
+function showList(open) {
+  $('sites-list').hidden = !open;
+  $('list-toggle').ariaExpanded = String(open);
+}
 /** Menu « Artefacts » de l'astre affiché : bases ou sites cachés (en groupe, puis un par un), drapeaux, repères, véhicules. */
 function renderSites() {
   const home = current === 'Kerbin', known = knownSites(current, store.spoilers, state.veiled), left = sitesOf(current).length - known.length;
   const marks = marksOf(store.save, current), kinds = ['flags', 'waypoints', 'landed'].map((id) => ({ id, of: marks.filter((m) => m.id === id) }));
-  const boxes = [];
+  const boxes = [], chips = [];
+  const show = (ids, on) => { store.sites = { ...store.sites, ...Object.fromEntries(ids.map((id) => [id, on])) }; persist(); update(); showSites(); showCrafts(); };
   /** Case qui commande un ou plusieurs éléments ; à moitié cochée si certains seulement sont affichés. */
   const check = (ids, name = '') => {
     const input = el('input', { type: 'checkbox', disabled: !ids.length, ariaLabel: name || null }); // rien sur cet astre : case grisée, vide
-    input.addEventListener('change', () => { store.sites = { ...store.sites, ...Object.fromEntries(ids.map((id) => [id, input.checked])) }; persist(); update(); showSites(); showCrafts(); });
+    input.addEventListener('change', () => show(ids, input.checked));
     boxes.push({ input, ids });
     return input;
   };
   const box = (text, note, ids, look = '') => el('label', { className: look }, check(ids), el('span', {}, text, ...(note ? [' ', el('span', { className: 'auto', textContent: note })] : [])));
+  /** Bouton d'un groupe dans la ligne du menu : montre ou masque tout le groupe, avec son nom en infobulle. */
+  const kind = (id, name, ids, count) => {
+    const button = el('button', { disabled: !ids.length, title: `${name} (${count})`, ariaLabel: `${name} (${count})` }, icon(KIND_ICONS[id]), ...(count ? [el('i', { textContent: count })] : []));
+    button.addEventListener('click', () => show(ids, button.ariaPressed !== 'true'));
+    chips.push({ button, ids });
+    return button;
+  };
   function update() {
+    for (const { button, ids } of chips) {
+      const on = ids.map((id) => isShown({ id }, store.sites));
+      button.ariaPressed = on.length && on.every(Boolean) ? 'true' : on.some(Boolean) ? 'mixed' : 'false';
+    }
     for (const { input, ids } of boxes) {
       const on = ids.map((id) => isShown({ id }, store.sites));
       input.checked = on.length > 0 && on.every(Boolean);
@@ -464,7 +496,7 @@ function renderSites() {
     button.addEventListener('click', () => {
       if (!isShown(m, store.sites)) { store.sites = { ...store.sites, [m.id]: true }; persist(); update(); showSites(); }
       globe.turnTo(m.lon, m.lat);
-      if (!wide.matches) $('sites-panel').open = false; // sur téléphone, la liste cache le globe
+      if (!wide.matches) showList(false); // sur téléphone, la liste cache le globe
       if (m.type) showVessel(m, { x: $('globe').getBoundingClientRect().left + globe.disc().x + 10, y: besideList().y }); // à droite du véhicule, amené au centre
     });
     return button;
@@ -490,6 +522,11 @@ function renderSites() {
     return button;
   };
   const ids = known.map((s) => s.id), veiled = left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : [], present = [...kinds.filter((k) => k.of.length).map((k) => k.id), ...(orbiters.length ? ['orbiting'] : [])];
+  const more = el('button', { id: 'list-toggle', title: t('artifactList'), ariaLabel: t('artifactList'), ariaExpanded: String(!$('sites-list').hidden) }, icon(KIND_ICONS.list));
+  more.setAttribute('aria-controls', 'sites-list');
+  more.addEventListener('click', () => showList($('sites-list').hidden));
+  $('kinds').replaceChildren(kind('sites', t(home ? 'sites' : 'hiddenSites'), ids, ids.length),
+    ...kinds.map(({ id, of }) => kind(id, t(id), of.length ? [id] : [], of.length)), kind('orbiting', t('orbiting'), orbiters.length ? ['orbiting'] : [], orbiters.length), more);
   $('sites-list').replaceChildren(
     ...(ids.length + present.length ? [box(t('sitesAll'), '', [...ids, ...present], 'all')] : []),
     ...(ids.length ? [group('sites', t(home ? 'sites' : 'hiddenSites'), ids, ids.length, [...known.map((s) => el('div', { className: 'one' }, check([s.id], siteName(s)), goTo(s), el('span', { className: 'auto', textContent: s.dlc ?? (home && s.hidden ? t('siteHidden') : '') }))), ...veiled])] : veiled),
@@ -1256,11 +1293,26 @@ function closeBodies() {
   showBodies(false);
   $('bodies-toggle').focus();
 }
+/** Menus du haut : côte à côte, chacun se replie ; sans la place, ce sont des onglets et ouvrir l'un ferme l'autre. Même limite que dans style.css. */
+const tabbed = matchMedia('(max-width: 1410px)'), tabs = [...document.querySelectorAll('.menus .tab')];
+function openMenu(tab, open) {
+  tab.ariaExpanded = String(open);
+  $(tab.getAttribute('aria-controls')).hidden = !open;
+}
+for (const tab of tabs) tab.addEventListener('click', () => {
+  const open = tab.ariaExpanded !== 'true';
+  if (open && tabbed.matches) for (const other of tabs) openMenu(other, false);
+  openMenu(tab, open);
+});
+const layMenus = () => tabs.forEach((tab) => openMenu(tab, !tabbed.matches || tab.getAttribute('aria-controls') === 'views'));
+tabbed.addEventListener('change', layMenus);
+layMenus();
 $('bodies-toggle').addEventListener('click', () => showBodies($('bodies').hidden));
 $('bodies-close').addEventListener('click', closeBodies);
 $('north').addEventListener('click', () => globe.faceNorth());
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !$('bodies').hidden && !document.querySelector('dialog[open]')) closeBodies();
+  if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+  if (!$('sites-list').hidden && $('sites-list').offsetParent) { showList(false); $('list-toggle').focus(); } else if (!$('bodies').hidden) closeBodies();
 });
 $('bodies').append(...bodies.map((b) => {
   const moon = b.parent && b.parent !== 'Sun', size = moon ? 34 : 48;

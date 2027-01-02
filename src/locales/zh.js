@@ -75,6 +75,8 @@ export default {
   labNote: '实验室待传输，{n} 数据待处理',
   vesselReload: '请重新打开存档，以查看乘员、仪器和载具上的科学。',
   artifacts: '地标',
+  views: '显示',
+  artifactList: '详细列表',
   turnTo: '将星球转到 {name}',
   siteHidden: '需在游戏中发现',
   sitesVeiled: { other: '游戏中还有 {n} 个基地有待发现' },
