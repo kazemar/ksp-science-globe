@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { courseOf, groundAt, isBehind, pointAt, trueAnomaly, viewFrom, visibleRuns } from '../src/orbits.js';
+import { courseOf, groundAt, groundOf, isBehind, pointAt, trackRuns, trueAnomaly, viewFrom, visibleRuns } from '../src/orbits.js';
 
 const bodies = JSON.parse(readFileSync(new URL('../public/data/bodies.json', import.meta.url)));
 const kerbin = bodies.find((b) => b.name === 'Kerbin');
@@ -47,4 +47,13 @@ test('projection : est à droite, nord en haut, arrière caché', () => {
   assert.equal(runs.length, 2);
   near(Math.abs(runs[0].at(-1)[0]), 1, 0.01);
   near(Math.abs(runs[1][0][0]), 1, 0.01);
+});
+
+test('vue 2D : point survolé, et trace coupée au bord de la carte', () => {
+  const [lon, lat] = groundOf(pointAt({ lon: -74.5, lat: 12 }, 2.3));
+  near(lon, -74.5); near(lat, 12);
+  const east = trackRuns([[170, 0], [-170, 10]]), west = trackRuns([[-170, 10], [170, 0]]);
+  assert.deepEqual(east, [[[170, 0], [180, 5]], [[-180, 5], [-170, 10]]]);
+  assert.deepEqual(west, [[[-170, 10], [-180, 5]], [[180, 5], [170, 0]]]);
+  assert.equal(trackRuns([[0, 0], [90, 5], [170, 0]]).length, 1);
 });

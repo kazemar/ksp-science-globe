@@ -1,3 +1,4 @@
+import { FlatMap } from './flat.js';
 import { Globe, drawThumb } from './globe.js';
 import { bodySheet } from './checklist.js';
 import { LANGUAGES, biomeName, experimentName, hasText, kscName, language, longDate, num, partName, pct, pointsParams, preferredLanguage, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
@@ -9,7 +10,7 @@ import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, ORBIT_COLORS, PALETTES, classColor, classOf, isGpl, isSequential, orbitColorFor, paletteById, parseGpl, shade, shownClass } from './palettes.js';
 import { courseOf, groundAt } from './orbits.js';
-import { drawOrbits, drawRings, drawTilt, placeOrbits, drawSystem, nearness, placeRings, placeSystem, DOT, reachOf, ringAt, ringScale } from './rings.js';
+import { drawOrbits, drawRings, drawTilt, placeOrbits, placeTracks, drawSystem, nearness, placeRings, placeSystem, DOT, reachOf, ringAt, ringScale } from './rings.js';
 import { BIOME_BIT, ORE_COLOR, altitudeAt, dimmed, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
@@ -38,7 +39,7 @@ const PLAIN = { Sun: [244, 196, 72], Jool: [112, 158, 58] };
 
 // ---- État ----
 const KEY = `ksp-globe-v1${sources.CHANNEL}`;
-const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, orbitColor: null, sites: {}, spoilers: false, mapSpoilers: false, scanSpoilers: null, lang: null, view: {}, save: null, example: false };
+const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, orbitColor: null, flat: false, sites: {}, spoilers: false, mapSpoilers: false, scanSpoilers: null, lang: null, view: {}, save: null, example: false };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   if (saved) Object.assign(store, saved, { save: saved.save && { ...saved.save, subjects: new Map(saved.save.subjects), aboard: new Map(saved.save.aboard), coverage: new Map(saved.save.coverage) } });
@@ -49,7 +50,7 @@ try {
 store.scanSpoilers ??= store.mapSpoilers; // avant, un seul choix pour les vues Biomes et SCANsat
 // Vue venue d'un lien (« view » : affichage seul, « link » : avec progression) ou d'un fichier (« file »).
 // `own` garde ce qui appartient au visiteur : c'est lui qui est enregistré, jamais ce qui est montré.
-const SETTINGS = ['lang', 'palette', 'palettes', 'reversed', 'orbitColor', 'sites', 'spoilers', 'mapSpoilers', 'scanSpoilers', 'view'];
+const SETTINGS = ['lang', 'palette', 'palettes', 'reversed', 'orbitColor', 'flat', 'sites', 'spoilers', 'mapSpoilers', 'scanSpoilers', 'view'];
 const DATA = ['manual', 'definitions', 'names', 'choices', 'complete', 'save', 'example'];
 let guest = null, suffix = '';
 const readOnly = () => !!guest && guest.kind !== 'view';
@@ -240,13 +241,13 @@ async function showSurface() {
 // ---- Globe ----
 function placeTip(e) {
   const tip = $('tip'), stage = document.querySelector('.stage').getBoundingClientRect();
-  const left = Math.min(e.clientX - stage.left + 16, $('globe').clientWidth - tip.offsetWidth - 8);
+  const left = Math.min(e.clientX - stage.left + 16, globe.canvas.clientWidth - tip.offsetWidth - 8);
   tip.style.transform = `translate(${left}px, ${Math.max(8, e.clientY - stage.top - tip.offsetHeight - 12)}px)`;
 }
 let settled = ''; // place et taille du globe pour lesquelles anneaux, altitudes et satellites sont posés
 /** À appeler quand ce qui entoure le globe a changé. */
 function touch() { settled = ''; globe.dirty = true; }
-const globe = new Globe($('globe'), {
+const VIEW = {
   onHover(hit, e) {
     const tip = $('tip');
     tip.hidden = !hit;
@@ -263,8 +264,8 @@ const globe = new Globe($('globe'), {
   onPick(hit, e) {
     const near = siteNear(e);
     if (near?.type) return showVessel(near, { x: e.clientX, y: e.clientY });
-    if (!hit) {
-      const r = $('globe').getBoundingClientRect(), { x, y, r: size } = globe.disc();
+    if (!hit && !isFlat) {
+      const r = globe.canvas.getBoundingClientRect(), { x, y, r: size } = globe.disc();
       const id = mode === 'progress' && $('rings').style.opacity > 0 && isNear() && ringAt(e.clientX - r.left - x, e.clientY - r.top - y, size, altitudes(), scaleOf(body()));
       if (id) return chooseAltitude(id);
     }
@@ -275,6 +276,7 @@ const globe = new Globe($('globe'), {
   onView() {
     if (!globe.disc()) return; // page pas encore mise en place
     placeSites();
+    if (isFlat) { $('orbits').style.clipPath = globe.clip(); placeTracks($('orbits'), globe.frame(), (lon, lat) => globe.project(lon, lat)); placeOverview(); return; }
     placeCrafts();
     placeAxis();
     const { x, y, r, w, h } = globe.disc(), now = [x, y, r, w, h].map((v) => v.toFixed(2)).join();
@@ -283,7 +285,53 @@ const globe = new Globe($('globe'), {
     placeAltitudes();
     placeMoons();
   },
-});
+};
+/** Carte plane (2D) ou globe (3D), créés au besoin : le navigateur n'a pas à savoir faire de la 3D pour la vue 2D. */
+const views = {};
+function viewOf(flat) {
+  if (flat) return (views.flat ??= new FlatMap($('flat'), VIEW));
+  return (views.globe ??= new Globe($('globe'), VIEW));
+}
+let globe, isFlat;
+function openView(flat) {
+  let next;
+  $('flat').hidden = !flat;
+  $('globe').hidden = flat;
+  try { next = viewOf(flat); } catch (error) {
+    if (flat) throw error;
+    console.warn(error); // pas de WebGL : la carte plane reste possible
+    openView(true);
+    return false;
+  }
+  globe?.sleep();
+  [globe, isFlat] = [next, flat];
+  document.body.classList.toggle('flat', flat);
+  Object.assign($('altitudes').style, { opacity: '', visibility: '' });
+  $('orbits').style.clipPath = '';
+  $('to-flat').ariaPressed = String(flat);
+  $('to-globe').ariaPressed = String(!flat);
+  globe.wake();
+  return true;
+}
+openView(!!store.flat);
+function chooseView(flat) {
+  if (flat === isFlat) return;
+  const done = openView(flat);
+  if (done) { store.flat = flat; persist(); } else info(() => t('no3D'), true);
+  redrawView();
+}
+/** Redonne à la vue qui s'ouvre tout ce que l'autre affichait. */
+function redrawView() {
+  setInset();
+  fillStage();
+  globe.setMap(maps[current] ?? null);
+  drawn = null;
+  showMoons();
+  showSites();
+  render();
+}
+$('to-flat').addEventListener('click', () => chooseView(true));
+$('to-globe').addEventListener('click', () => chooseView(false));
 /** Grand écran : fiche à droite du globe. Sinon, elle glisse par-dessus. */
 const wide = matchMedia('(min-width: 901px)');
 const setInset = () => (wide.matches ? globe.setInset(80, 130) : globe.setInset(0, 0));
@@ -385,7 +433,7 @@ function placeSites() {
   seen.forEach(({ node }, i) => { node.classList.toggle('left', sides[i] < 0); node.classList.toggle('bare', !sides[i]); });
 }
 /** Globe assez grand pour lire ses repères et ses anneaux ; sinon, place aux satellites. */
-const isNear = () => { const disc = globe.disc(); return !disc || nearness(disc, scaleOf(body())) > 0; };
+const isNear = () => { if (isFlat) return true; const disc = globe.disc(); return !disc || nearness(disc, scaleOf(body())) > 0; };
 const moonsOf = (b) => bodies.filter((x) => x.parent === b.name);
 let steps = []; // rayons que montre le bouton de la vue éloignée, l'un après l'autre
 let moons = []; // [{ places, body, node, canvas, width }] : satellites de l'astre affiché, puis l'astre lui-même, qui remplace le globe devenu trop petit
@@ -435,15 +483,18 @@ function placeMoons() {
     canvas.getContext('2d').drawImage(document.querySelector(`[data-body=${m.name}] canvas`), 0, 0, 96, 96);
     node.style.transform = `translate(${px}px, ${py}px) translate(-50%, -${5 + size / 2}px)`;
   }
-  const next = nextStep(), label = t(!next ? 'overviewBack' : next < globe.reach ? 'overviewMoons' : b.soi ? 'overviewInfluence' : 'overviewSystem');
+  placeOverview();
+}
+function placeOverview() {
+  const next = isFlat || nextStep(), label = t(isFlat ? 'wholeMap' : !next ? 'overviewBack' : next < globe.reach ? 'overviewMoons' : body().soi ? 'overviewInfluence' : 'overviewSystem');
   $('overview').ariaPressed = String(globe.isFar());
   if ($('overview').title !== label) Object.assign($('overview'), { title: label, ariaLabel: label });
 }
 /** Prochain recul du bouton, en rayons du globe ; 0 pour revenir au globe. */
 const nextStep = () => { const { r, room } = globe.disc(); return steps.find((s) => s * r > room * 1.05) ?? 0; };
 // La molette zoome aussi quand le pointeur est sur un astre ou un véhicule.
-for (const id of ['system', 'orbits']) $(id).addEventListener('wheel', (e) => { e.preventDefault(); $('globe').dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false });
-$('overview').addEventListener('click', () => globe.disc() && globe.zoom(nextStep()));
+for (const id of ['system', 'orbits']) $(id).addEventListener('wheel', (e) => { e.preventDefault(); globe.canvas.dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false });
+$('overview').addEventListener('click', () => globe.disc() && globe.zoom(isFlat ? 0 : nextStep()));
 /** Orbites autour du globe, dans toutes les vues. Une altitude choisie estompe les véhicules qui n'y passent pas. */
 let traces = []; // [{ v, group, course }] : orbites dessinées
 const traceOf = (v) => traces.find((x) => x.v.name === v.name && x.v.sma === v.sma && x.v.ecc === v.ecc);
@@ -485,7 +536,7 @@ function placeCrafts() {
 }
 function siteNear(e) {
   if (!isNear()) return null;
-  const r = $('globe').getBoundingClientRect();
+  const r = globe.canvas.getBoundingClientRect();
   const near = shownSites().map((s) => { const p = globe.project(s.lon, s.lat); return { s, d: p ? Math.hypot(p.x + r.left - e.clientX, p.y + r.top - e.clientY) : Infinity }; }).sort((a, b) => a.d - b.d)[0];
   return near?.d < 11 ? near.s : null;
 }
@@ -622,7 +673,7 @@ function renderSites() {
       if (!isShown(m, store.sites)) { store.sites = { ...store.sites, [m.id]: true }; persist(); update(); showSites(); }
       globe.turnTo(m.lon, m.lat);
       if (!wide.matches) showList(false); // sur téléphone, la liste cache le globe
-      if (m.type) showVessel(m, { x: $('globe').getBoundingClientRect().left + globe.disc().x + 10, y: besideList().y }); // à droite du véhicule, amené au centre
+      if (m.type) showVessel(m, { x: globe.canvas.getBoundingClientRect().left + ((isFlat && globe.project(m.lon, m.lat)) || globe.disc()).x + 10, y: besideList().y }); // à droite du véhicule, amené au centre du globe
     });
     return button;
   };
@@ -1434,6 +1485,7 @@ function leaveGuest(restart = true) {
 function showStore() {
   restoreView();
   $('language').value = useLanguage().id;
+  if (!!store.flat !== isFlat) { openView(!!store.flat); setInset(); globe.setMap(maps[current] ?? null); drawn = null; showMoons(); }
   $('reversed').checked = store.reversed;
   $('spoilers').checked = store.spoilers;
   $('map-spoilers').checked = store.mapSpoilers;
@@ -1476,7 +1528,7 @@ function closeBodies() {
   $('bodies-toggle').focus();
 }
 /** Menus du haut : côte à côte, chacun se replie ; sans la place, ce sont des onglets et ouvrir l'un ferme l'autre. Même limite que dans style.css. */
-const tabbed = matchMedia('(max-width: 1410px)'), tabs = [...document.querySelectorAll('.menus .tab')];
+const tabbed = matchMedia('(max-width: 1570px)'), tabs = [...document.querySelectorAll('.menus .tab')];
 function openMenu(tab, open) {
   tab.ariaExpanded = String(open);
   $(tab.getAttribute('aria-controls')).hidden = !open;

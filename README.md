@@ -63,6 +63,8 @@ La languette « Astres », au bord bas de l'écran, ouvre et referme la frise de
 
 Un trait à chaque pôle du globe rappelle l'axe de rotation, et une flèche autour du pôle nord donne le sens. Dans KSP, aucun axe n'est penché et tous les astres tournent vers l'est.
 
+Le bouton « 2D / 3D », en haut, remplace le globe par une carte plane, plus légère pour un ordinateur peu puissant : molette ou pincement pour zoomer, glisser pour déplacer. Les altitudes passent sous la carte, et une orbite y est dessinée par sa trace au sol, sans tenir compte de la rotation de l'astre ; les anneaux et la vue éloignée n'existent qu'en 3D. En 3D, l'image perd un peu de netteté pendant les mouvements si l'ordinateur ne suit pas.
+
 Dézoomer va jusqu'à la limite de la sphère d'influence de l'astre ; un bouton, à côté de la boussole, y mène et en revient, avec un arrêt sur les satellites quand ils sont serrés au centre (Jool, Duna). Le bouton suivant montre l'astre autour duquel tourne celui qui est affiché, et l'ouvre : Kerbin depuis Mun, Kerbol depuis Kerbin. Les satellites naturels apparaissent sur leur orbite, à l'échelle, et un clic ouvre leur page. Pour Kerbol, qui n'a pas de limite, la vue va jusqu'à l'astre le plus lointain. La place d'un satellite sur son orbite n'est pas celle de la partie, et les plus petits astres sont grossis pour rester visibles.
 
 Choisir une altitude ouvre aussi « Que faire à cette altitude » dans la fiche : toutes les expériences possibles à cet endroit, groupées selon ce qu'il faut (équipage, sortie en AEV, instruments, science déployée, bras d'analyse, satellite SCANsat), avec la pièce à emporter ou le geste à faire et les points qui restent.

@@ -1,7 +1,7 @@
 // Anneaux d'avancement par altitude autour du globe. Unité : le rayon du globe. L'espace est à l'échelle de l'astre ;
 // le sol et l'atmosphère, trop minces pour être vus, sont épaissis.
 // Chaque anneau est le bord extérieur de sa situation : la bande colorée va de l'anneau précédent, ou du globe, jusqu'à lui.
-import { groundAt, isBehind, pointAt, viewFrom, visibleRuns } from './orbits.js';
+import { groundAt, groundOf, isBehind, pointAt, trackRuns, viewFrom, visibleRuns } from './orbits.js';
 
 const NS = 'http://www.w3.org/2000/svg';
 const GROUND = 1.05, AIR = { FlyingLow: 1.1, FlyingHigh: 1.165 };
@@ -174,6 +174,27 @@ export function placeOrbits(svg, { x, y, r, w, h }, room, { outer }, facing) {
     badge.setAttribute('transform', `translate(${x + dx * r * k} ${y + dy * r * k})`);
     badge.classList.toggle('away', k < 1);
     badge.firstChild.setAttribute('transform', `rotate(${Math.atan2(dy, dx) / RAD})`);
+  }
+}
+
+/** Vue 2D : trace au sol de chaque orbite, telle qu'elle est à la date de la sauvegarde, et véhicule au-dessus du point qu'il survole.
+ *  `frame` : coin de la carte et pixels par degré ; `project(lon, lat)` : position à l'écran, ou null hors du cadre. */
+export function placeTracks(svg, { left, top, k }, project) {
+  svg.style.opacity = '';
+  svg.style.visibility = '';
+  for (const group of svg.children) {
+    const { firstChild: lines, lastChild: badge } = group, shape = shapes.get(group);
+    if (!shape.flat) {
+      shape.flat = groundOf(shape.here);
+      for (const { paths, points } of shape.legs) {
+        const d = trackRuns(points.map(groundOf)).map((run) => `M${run.map(([lon, lat]) => `${(lon + 180).toFixed(2)} ${(90 - lat).toFixed(2)}`).join('L')}`).join('');
+        for (const path of paths) path.setAttribute('d', d);
+      }
+    }
+    lines.setAttribute('transform', `translate(${left} ${top}) scale(${k})`);
+    const at = project(...shape.flat);
+    badge.style.display = at ? '' : 'none';
+    if (at) badge.setAttribute('transform', `translate(${at.x} ${at.y})`);
   }
 }
 

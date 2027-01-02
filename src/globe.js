@@ -23,6 +23,9 @@ export function biomeAt(map, lon, lat) {
   return map.data[y * map.width + x];
 }
 
+/** Segment posé sur le bord de la carte, qui n'est pas une limite de biome. */
+export const isFrame = (a, b) => (Math.abs(a[0]) === 180 && a[0] === b[0]) || (Math.abs(a[1]) === 90 && a[1] === b[1]);
+
 const START = [-74.5, 12]; // vue d'ouverture : longitude du KSC, un peu au nord de l'équateur
 const HALF_VIEW = Math.tan((32 / 2) * RAD); // demi-champ vertical de la caméra
 export class Globe {
@@ -95,7 +98,7 @@ export class Globe {
     });
     new ResizeObserver(() => this.resize()).observe(canvas);
     this.controls.addEventListener('change', () => { this.dirty = true; });
-    this.renderer.setAnimationLoop(() => {
+    this.loop = () => {
       const now = performance.now(), gap = now - this.tick;
       this.tick = now;
       if (this.flight) this.fly();
@@ -115,8 +118,12 @@ export class Globe {
       }
       this.renderer.render(this.scene, this.camera);
       onView();
-    });
+    };
+    this.wake();
   }
+  /** La boucle d'affichage s'arrête quand la vue 2D remplace le globe. */
+  sleep() { this.renderer.setAnimationLoop(null); }
+  wake() { this.settle(); this.renderer.setAnimationLoop(this.loop); this.dirty = true; }
 
   reach = 1000; // rayon, en rayons du globe, de ce que le dézoom complet doit montrer
   setReach(reach) { this.reach = reach; this.limit(); }
@@ -316,11 +323,10 @@ export class Globe {
 
   setLines(lines, features, radius = 1, keep = null) {
     const points = [];
-    const frame = (a, b) => (Math.abs(a[0]) === 180 && a[0] === b[0]) || (Math.abs(a[1]) === 90 && a[1] === b[1]);
     for (const f of features) for (const polygon of f.geometry.coordinates) for (const ring of polygon) {
       for (let i = 1; i < ring.length; i++) {
         const a = ring[i - 1], b = ring[i];
-        if (frame(a, b)) continue;
+        if (isFrame(a, b)) continue;
         // Un long segment droit en lon/lat doit suivre la courbure du globe.
         const n = Math.ceil(Math.max(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) / 2) || 1;
         for (let k = 0; k < n; k++) {

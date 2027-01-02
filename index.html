@@ -12,6 +12,7 @@
 <main>
   <section class="stage" data-i18n-label="globe" aria-label="Globe">
     <canvas id="globe" tabindex="0" data-i18n-label="globeHelp"></canvas>
+    <canvas id="flat" tabindex="0" data-i18n-label="flatHelp" hidden></canvas>
     <svg id="rings" aria-hidden="true"></svg>
     <div id="sites" aria-hidden="true"></div>
     <svg id="axis" aria-hidden="true"><path class="under"/><path/></svg>
@@ -34,6 +35,7 @@
     <button id="enlarge" aria-pressed="false" data-i18n-label="enlargeMap"><svg viewBox="0 0 44 24" width="44" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 8.5 7 7 7-7"/></svg></button>
     <div id="altitudes" role="group" data-i18n-label="layerTitle"></div>
     <div class="menus">
+      <div class="dimension" role="group" data-i18n-label="dimension"><button id="to-flat" aria-pressed="false" data-i18n-title="flatTitle">2D</button><button id="to-globe" aria-pressed="true" data-i18n-title="globeTitle">3D</button></div>
       <div class="menu">
         <button class="tab" aria-expanded="true" aria-controls="artifacts"><span data-i18n="artifacts">Artifacts</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
         <div id="artifacts"><div id="kinds" role="group" data-i18n-label="artifacts"></div><div id="sites-list" hidden></div></div>

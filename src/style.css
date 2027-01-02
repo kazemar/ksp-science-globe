@@ -27,13 +27,24 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--eva); outline-offset: 2px; }
 
 .stage { position: relative; overflow: hidden; color: #fff; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
-#globe, #rings, #sites, #orbits, #system, #system-lines, #axis { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
+#globe, #flat, #rings, #sites, #orbits, #system, #system-lines, #axis { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
 /* Une couche par élément : ce qui tourne ne fait pas redessiner le reste. */
 #rings, #system, #system-lines, #orbits, #sites, #altitudes { will-change: transform; }
-#globe { display: block; cursor: grab; touch-action: none; }
-#globe:active { cursor: grabbing; }
-#globe:focus-visible { outline-offset: -4px; }
+#globe, #flat { display: block; cursor: grab; touch-action: none; }
+#flat { position: relative; }
+:is(#globe, #flat)[hidden] { display: none; }
+:is(#globe, #flat):active { cursor: grabbing; }
+:is(#globe, #flat):focus-visible { outline-offset: -4px; }
 #rings { position: relative; pointer-events: none; overflow: hidden; fill: none; stroke-linecap: round; }
+/* Vue 2D : ni anneaux, ni axe, ni satellites autour du globe. */
+.flat :is(#rings, #axis, #system, #system-lines, #north) { display: none; }
+@media (min-width: 901px) {
+  .flat #overview { left: 24px; }
+  .flat #parent-body { left: 76px; }
+  .flat .stage header { width: 440px; }
+  .flat .stage header p { max-width: 440px; text-wrap: wrap; }
+  .flat .stage header #veil-hint { margin-top: 2px; }
+}
 /* Axe de rotation : un trait à chaque pôle, et le sens au pôle nord. */
 #axis { position: relative; pointer-events: none; overflow: hidden; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 #axis .under { stroke: #0b2029; stroke-opacity: .55; stroke-width: 4.5; }
@@ -111,6 +122,9 @@ h1 { font: 700 clamp(44px, 4.4vw, 66px)/1 var(--title); margin: 0; }
 .tab[aria-expanded=true] svg { transform: scaleY(-1); }
 .tab:hover svg { translate: 0 2px; }
 .tab[aria-expanded=true]:hover svg { translate: 0 -2px; }
+.dimension { display: flex; align-items: center; gap: 2px; height: 30px; padding: 0 6px 4px; border-radius: 0 0 16px 16px; background: var(--night); }
+.dimension button { min-width: 34px; height: 24px; padding: 0 7px; border: 0; border-radius: 12px; background: none; color: var(--mist); font-size: 13px; font-weight: 600; }
+.dimension button[aria-pressed=true] { background: #fff; color: #17292f; }
 #kinds { display: flex; justify-content: space-evenly; gap: 1px; padding: 0 5px 6px; }
 #kinds button { position: relative; display: grid; place-items: center; width: 37px; height: 38px; padding: 0; border: 0; border-radius: 18px; background: none; color: var(--mist); }
 #kinds button:disabled { opacity: .4; cursor: not-allowed; }
@@ -418,10 +432,11 @@ h3.by { margin: 20px 0 0; }
 
 /* Petit écran : barre de la partie en haut, globe, puis la fiche qui glisse par-dessus. */
 /* Pas la place pour les deux menus côte à côte : deux onglets, un seul contenu à la fois. Même limite que `tabbed` dans main.js. */
-@media (max-width: 1410px) {
-  .menus { display: grid; min-width: 401px; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 0 0 16px 16px; background: var(--night); }
+@media (max-width: 1570px) {
+  .menus { display: grid; min-width: 401px; grid-template-columns: 1fr 1fr auto; gap: 0; border-radius: 0 0 16px 16px; background: var(--night); }
   .menu { display: contents; }
-  .menu > :not(.tab) { grid-area: 2 / 1 / 3 / 3; }
+  .menu > :not(.tab) { grid-area: 2 / 1 / 3 / 4; }
+  .dimension { grid-area: 1 / 3; background: none; }
   .tab[aria-expanded=false] { color: var(--mist); font-weight: 500; }
   .menu + .menu > .tab { box-shadow: -1px 0 #ffffff30; border-radius: 0; }
   #kinds button { width: 44px; }
@@ -442,6 +457,7 @@ h3.by { margin: 20px 0 0; }
   .stage { position: sticky; top: var(--bar); height: calc(100svh - var(--bar) - 76px); min-height: 520px; grid-template: minmax(200px, 1fr) repeat(6, auto) / minmax(0, 1fr); row-gap: 12px; }
   .stage:has(> #bodies:not([hidden])) { z-index: 4; } /* la grille des astres passe devant la fiche */
   #globe { touch-action: pan-y; }
+  #flat { touch-action: pan-y; }
   .brand { left: 12px; top: 8px; gap: 6px; }
   .brand img { width: 48px; }
   .brand h2 { font-size: 14px; max-width: 90px; line-height: 1.05; }
@@ -458,7 +474,7 @@ h3.by { margin: 20px 0 0; }
   .enlarged #enlarge svg { transform: scaleY(-1); }
   .enlarged .stage { height: calc(100svh - var(--bar)); height: calc(100dvh - var(--bar)); min-height: 0; grid-template: minmax(0, 1fr) repeat(3, auto) / minmax(0, 1fr); }
   .enlarged :is(#detail, #altitudes, .links, .menus, .stage > .ramp, #bodies-toggle) { display: none; }
-  .enlarged #globe { touch-action: none; } /* plus rien à faire défiler : le doigt ne fait que tourner le globe */
+  .enlarged :is(#globe, #flat) { touch-action: none; } /* plus rien à faire défiler : le doigt ne fait que tourner le globe */
   #altitudes { grid-area: 4 / 1; display: flex; gap: 5px; margin-inline: 10px; }
   #altitudes button { flex: 1; align-content: center; transform: none !important; padding: 7px 1px; text-align: center; font-size: 11px; text-shadow: none !important; background: var(--hue); color: var(--on); box-shadow: inset 0 0 0 1px #ffffff40; }
   #altitudes b { font-size: 13px; line-height: 1.1; white-space: normal; color: inherit; }
@@ -494,12 +510,16 @@ h3.by { margin: 20px 0 0; }
   #altitudes { grid-area: 1 / 1; position: absolute; left: 0; top: 0; }
   #altitudes button { position: absolute; left: 0; top: 0; width: max-content; }
   #altitudes b { max-width: 112px; white-space: normal; hyphens: manual; }
+  /* Vue 2D : les altitudes en rangée sous la carte. */
+  .flat #altitudes { top: auto; bottom: 128px; right: 0; display: flex; justify-content: center; align-items: stretch; gap: 2px; padding-inline: 12px; }
+  .flat #altitudes button { position: static; transform: none !important; flex: 0 1 auto; width: auto; min-width: 0; padding: 4px 8px; text-align: center; justify-items: center; font-size: 13px; }
+  .flat #altitudes b { font-size: 14px; }
   .menus, .brand, .stage header { grid-area: 1 / 1; }
 }
 @media (min-width: 901px) and (max-width: 1250px) {
   .brand h2 { max-width: 130px; font-size: 15px; line-height: 1.1; }
   .stage > .ramp { bottom: 44px; }
-  #parent-body { left: 24px; bottom: 70px; }
+  #parent-body, .flat #parent-body { left: 24px; bottom: 70px; }
   #ore-note { margin: 0 84px 120px; font-size: 14px; }
   .stage header { top: 104px; }
 }

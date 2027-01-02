@@ -54,3 +54,20 @@ export function visibleRuns(points) {
   });
   return runs;
 }
+
+/** Point du sol sous un point de l'espace : [lon, lat]. */
+export const groundOf = ([x, y, z]) => [Math.atan2(-z, x) / RAD, Math.asin(Math.max(-1, Math.min(1, y / Math.hypot(x, y, z)))) / RAD];
+/** Trace au sol coupée au bord de la carte, à 180° : suites de points [lon, lat]. */
+export function trackRuns(points) {
+  const runs = [[points[0]]];
+  for (let i = 1; i < points.length; i++) {
+    const [[a, from], [b, to]] = [points[i - 1], points[i]];
+    if (Math.abs(b - a) > 180) {
+      const edge = Math.sign(a) * 180, next = b + Math.sign(a) * 360, lat = from + ((to - from) * (edge - a)) / (next - a || 1);
+      runs.at(-1).push([edge, lat]);
+      runs.push([[-edge, lat]]);
+    }
+    runs.at(-1).push(points[i]);
+  }
+  return runs;
+}
