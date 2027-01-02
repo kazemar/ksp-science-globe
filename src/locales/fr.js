@@ -219,7 +219,7 @@ export default {
   errRead: 'Lecture de « {name} » impossible ({status}).',
 
   paletteReverse: 'Inverser les couleurs : foncé = rien de fait',
-  paletteHelp: "Pour tes propres couleurs, choisis sur ColorBrewer un jeu séquentiel (« sequential ») de 6 classes (« data classes ») : une par tranche d'avancement. De 3 à 5, les teintes manquantes sont calculées ; au-delà de 6, le jeu est ramené à 6. Télécharge ensuite « GIMP color palette » (`.gpl`) sous « Export ».",
+  paletteHelp: 'Charge ta palette de couleurs (prévoir 6 classes) à partir de ColorBrewer (« GIMP color palette » sous « Export »).',
   paletteLink: 'Ouvrir ColorBrewer',
   addPalette: 'Ajouter une palette (.gpl)',
   orbitColors: 'Trajectoires des véhicules',
