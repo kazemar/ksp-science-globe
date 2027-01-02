@@ -295,7 +295,7 @@ dialog .links [aria-current] { font-weight: 700; text-decoration: none; }
 #vessel .can button:hover, #vessel .can button:focus-visible { background: #ffb26b21; }
 #vessel .can button span { color: inherit; }
 #vessel .hint { margin-bottom: 4px; color: var(--soft); font-size: 14px; }
-#vessel-tip { position: fixed; z-index: 1; width: min(300px, calc(100vw - 32px)); padding: 10px 14px; border-radius: 10px; background: #fff; color: #17292f; font-size: 14px; line-height: 1.35; box-shadow: 0 8px 24px #0009; pointer-events: none; }
+#vessel-tip { position: fixed; z-index: 1; width: min(350px, calc(100vw - 32px)); padding: 10px 14px; border-radius: 10px; background: #fff; color: #17292f; font-size: 14px; line-height: 1.35; box-shadow: 0 8px 24px #0009; pointer-events: none; }
 #vessel-tip p { margin: 0 0 8px; }
 #vessel-tip p:last-child { margin: 0; }
 /* Même teinte que la portion d'orbite qui clignote. */

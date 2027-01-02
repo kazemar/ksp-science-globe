@@ -580,7 +580,7 @@ function fillVessel(v) {
     const show = () => {
       const tip = $('vessel-tip'), names = (list) => join(list.map((id) => biomeName(b.biomes.find((x) => x.name === id) ?? { display: id })));
       tip.replaceChildren(...chance.lines.map((l) => el('p', v.kind === 'orbiting' ? { className: 'leg', style: `--tint: ${chanceTint(l.sit)}` } : {}, el('b', { textContent: experimentName(l.exp) }),
-        el('span', { textContent: [...(l.sit ? [t(`sit.${l.sit}`)] : []), t('pointsLeft', pointsParams(l.left))].join(' · ') }), ...(l.biomes.length && !secret ? [names(l.biomes)] : []))));
+        el('span', { textContent: [...(l.sit ? [sitLabel(b, l.sit)] : []), t('pointsLeft', pointsParams(l.left))].join(' · ') }), ...(l.biomes.length && !secret ? [names(l.biomes)] : []))));
       tip.hidden = false;
       if (v.kind === 'orbiting') lightOrbit(v, chance.lines);
       const r = button.getBoundingClientRect(), box = $('vessel').getBoundingClientRect(), beside = [box.right + 8, box.left - tip.offsetWidth - 8].find((x) => x >= 8 && x + tip.offsetWidth <= innerWidth - 8);
