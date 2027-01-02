@@ -1,13 +1,23 @@
-// Anneaux d'avancement par altitude autour du globe. Unité : le rayon du globe ; l'épaisseur de l'atmosphère est exagérée.
+// Anneaux d'avancement par altitude autour du globe. Unité : le rayon du globe. L'espace est à l'échelle de l'astre ;
+// le sol et l'atmosphère, trop minces pour être vus, sont épaissis.
 // Chaque anneau est le bord extérieur de sa situation : la bande colorée va de l'anneau précédent, ou du globe, jusqu'à lui.
 const NS = 'http://www.w3.org/2000/svg';
-const AIR = { SrfLanded: 1.065, FlyingLow: 1.165, FlyingHigh: 1.27, InSpaceLow: 1.41, InSpaceHigh: 1.51 };
-const AIRLESS = { SrfLanded: 1.065, InSpaceLow: 1.2, InSpaceHigh: 1.32 };
-const OUTER = AIR.InSpaceHigh;
+const GROUND = 1.05, AIR = { FlyingLow: 1.1, FlyingHigh: 1.165 };
+const FAR = 0.11; // épaisseur de la bande de l'espace lointain, qui n'a pas de limite haute
+const WIDEST = 1.7; // espace proche du Soleil : près de quatre rayons, resserré pour tenir à l'écran
+const EDGE = 24; // marge du cadre pour un véhicule, en pixels
 const SPAN = 150; // les anneaux vont de -150° à 150°, ouverts en bas
 const RAD = Math.PI / 180;
 
-const radii = (atmosphere) => (atmosphere ? AIR : AIRLESS);
+/** Échelle d'un astre, partagée par les anneaux et les orbites : rayon de chaque anneau, `outer` le dernier, et repères [km, rayon] du sol à l'espace lointain. `top` : haut de l'atmosphère en km. */
+export function ringScale(body, top) {
+  const radius = body.radius / 1000, space = body.spaceAltitude / 1000, low = Math.min(WIDEST, 1 + space / radius);
+  const rings = { SrfLanded: GROUND, ...(body.atmosphere && AIR), InSpaceLow: low, InSpaceHigh: low + FAR };
+  const air = body.atmosphere ? [[body.flyingAltitude / 1000, AIR.FlyingLow], [top, AIR.FlyingHigh]] : [];
+  return { rings, outer: rings.InSpaceHigh, radius, space, steps: [[0, GROUND], ...air, [space, low]] };
+}
+/** Globe agrandi : les anneaux sortiraient de l'écran, ils s'effacent. */
+const fade = (r, outer, room) => Math.max(0, Math.min(1, (1.6 - (r * outer) / room) / 0.5));
 function arc(r, from, to) {
   const at = (a) => `${(r * Math.sin(a * RAD)).toFixed(4)} ${(-r * Math.cos(a * RAD)).toFixed(4)}`;
   return `M${at(from)}A${r} ${r} 0 ${to - from > 180 ? 1 : 0} 1 ${at(to)}`;
@@ -20,17 +30,17 @@ function node(tag, attributes, parent) {
 }
 
 /** levels : [{ id, ratio }], une entrée par altitude de l'astre ; `selected` : altitude choisie, ou null. */
-export function drawRings(svg, { levels, atmosphere, selected }) {
+export function drawRings(svg, { levels, scale: { rings }, selected }) {
   svg.replaceChildren();
   const group = node('g', { class: 'rings' }, svg), leaders = node('g', { class: 'leaders' }, svg);
   let inner = 1;
   for (const { id } of levels) {
-    const r = radii(atmosphere)[id];
+    const r = rings[id];
     node('circle', { r: (inner + r) / 2, class: id === selected ? 'band on' : selected ? 'band off' : 'band', 'data-sit': id, 'stroke-width': r - inner }, group);
     inner = r;
   }
   for (const { id, ratio } of levels) {
-    const r = radii(atmosphere)[id], ring = node('g', { 'data-sit': id, class: id === selected ? 'on' : '' }, group);
+    const r = rings[id], ring = node('g', { 'data-sit': id, class: id === selected ? 'on' : '' }, group);
     const whole = arc(r, -SPAN, SPAN);
     if (id === selected) for (const width of [16, 11, 8]) node('path', { d: whole, class: 'halo', 'stroke-width': width }, ring);
     node('path', { d: whole, class: 'track' }, ring);
@@ -41,18 +51,17 @@ export function drawRings(svg, { levels, atmosphere, selected }) {
 }
 
 /** Suit le globe : { x, y, r } en pixels, `room` la demi-place libre autour. `labels` : boutons à relier aux anneaux, ou [] s'ils sont rangés ailleurs. */
-export function placeRings(svg, { x, y, r }, room, atmosphere, labels) {
+export function placeRings(svg, { x, y, r }, room, { rings, outer: last }, labels) {
   const [group, leaders] = svg.children;
   if (!group) return;
   group.setAttribute('transform', `translate(${x} ${y}) scale(${r})`);
-  // Globe agrandi : les anneaux sortiraient de l'écran, ils s'effacent.
-  svg.style.opacity = Math.max(0, Math.min(1, (1.6 - (r * OUTER) / room) / 0.5));
-  const outer = Math.min(r * OUTER, room * 0.95), step = Math.max(66, outer * 0.22, ...[...labels].map((label) => label.offsetHeight + 2)); // un nom long prend deux lignes
+  svg.style.opacity = fade(r, last, room);
+  const outer = Math.min(r * last, room * 0.95), step = Math.max(66, outer * 0.22, ...[...labels].map((label) => label.offsetHeight + 2)); // un nom long prend deux lignes
   const top = Math.min(-0.78 * outer, (-step * (labels.length - 1)) / 2); // liste serrée : centrée sur le globe
   leaders.style.display = labels.length ? '' : 'none';
   // Du plus haut (anneau extérieur) au sol.
   [...labels].reverse().forEach((label, i) => {
-    const id = label.dataset.sit, dy = top + i * step, ring = radii(atmosphere)[id] * r;
+    const id = label.dataset.sit, dy = top + i * step, ring = rings[id] * r;
     // Le point reste sur son anneau : trait oblique si l'étiquette est plus haute ou plus basse que lui.
     const at = Math.max(-0.95 * ring, Math.min(0.95 * ring, dy)), from = x + Math.sqrt(Math.max(0, ring * ring - at * at)), to = x + outer + 22;
     label.style.transform = `translate(${to}px, ${y + dy}px) translateY(-50%)`;
@@ -64,32 +73,49 @@ export function placeRings(svg, { x, y, r }, room, atmosphere, labels) {
   });
 }
 
-/** Distance au centre du globe, en rayons, d'une altitude en km : même échelle que les anneaux, où chaque situation occupe sa bande. `bounds` : limites en km, du sol à l'espace haut. */
-export function orbitRadius(km, { atmosphere, flying, top, space }) {
-  const ring = radii(atmosphere), low = [[0, ring.SrfLanded], ...(atmosphere ? [[flying, ring.FlyingLow], [top, ring.FlyingHigh]] : []), [space, ring.InSpaceLow]];
-  const i = low.findIndex(([at]) => km < at);
-  if (i === 0) return low[0][1];
-  if (i < 0) return low.at(-1)[1] + 0.85 * (ring.InSpaceHigh - ring.InSpaceLow) * (1 - (space / km) ** 2); // sans limite haute : la distance s'écrase vers l'extérieur
-  const [[a, from], [b, to]] = [low[i - 1], low[i]];
+/** Distance au centre du globe, en rayons, d'une altitude en km. Dans l'espace lointain, sans limite haute, elle est à l'échelle de l'astre. */
+export function orbitRadius(km, { steps }) {
+  const i = steps.findIndex(([at]) => km < at), [space, ring] = steps.at(-1);
+  if (i === 0) return steps[0][1];
+  if (i < 0) return ring + (km / space - 1) * (ring - 1);
+  const [[a, from], [b, to]] = [steps[i - 1], steps[i]];
   return from + ((km - a) / (b - a)) * (to - from);
 }
+/** Portions d'une orbite de part et d'autre de la limite de l'espace proche : [{ sit, from, to }], en degrés depuis le périastre. */
+export function orbitLegs({ sma, ecc }, { radius, space }) {
+  const limit = radius + space;
+  if (sma * (1 + ecc) <= limit) return [{ sit: 'InSpaceLow', from: 0, to: 360 }];
+  if (sma * (1 - ecc) >= limit) return [{ sit: 'InSpaceHigh', from: 0, to: 360 }];
+  const cut = Math.acos(Math.max(-1, Math.min(1, ((sma * (1 - ecc ** 2)) / limit - 1) / ecc))) / RAD;
+  return [{ sit: 'InSpaceLow', from: -cut, to: cut }, { sit: 'InSpaceHigh', from: cut, to: 360 - cut }];
+}
 /** Orbites dessinées de façon générique : altitudes à l'échelle des anneaux, ni inclinaison ni position réelle.
- *  crafts : [{ low, high, sma, ecc, icon, off }] ; rend, pour chacune, son groupe, à placer par placeOrbits. */
-export function drawOrbits(svg, crafts, bounds, radius) {
+ *  crafts : [{ sma, ecc, icon, off, works }], `works` étant les situations où un instrument du véhicule sert : trait continu et tampon, tirets ailleurs.
+ *  Rend, pour chacune, son groupe, à placer par placeOrbits. */
+export function drawOrbits(svg, crafts, scale) {
   svg.replaceChildren();
   // Véhicules répartis à gauche du globe, loin des noms d'altitudes ; plus largement s'ils sont nombreux.
   const span = Math.min(330, Math.max(90, (crafts.length - 1) * 24));
   return crafts.map((craft, i) => {
     const where = crafts.length > 1 ? 250 - span / 2 + (span * i) / (crafts.length - 1) : 250, near = where + 90; // périastre à un quart de tour du véhicule
     const at = (angle) => {
-      const km = ((craft.sma * (1 - craft.ecc ** 2)) / (1 + craft.ecc * Math.cos((angle - near) * RAD)) - radius) / 1000, r = orbitRadius(km, bounds);
+      const km = (craft.sma * (1 - craft.ecc ** 2)) / (1 + craft.ecc * Math.cos((angle - near) * RAD)) - scale.radius, r = orbitRadius(km, scale);
       return [r * Math.sin(angle * RAD), -r * Math.cos(angle * RAD)];
     };
-    const group = node('g', { class: craft.off ? 'craft off' : 'craft' }, svg);
-    node('path', { class: 'orbit', d: `M${Array.from({ length: 120 }, (_, k) => at(k * 3).map((x) => x.toFixed(4)).join(' ')).join('L')}Z` }, group);
-    const badge = node('g', { class: 'badge', 'data-at': at(where).join(' ') }, group);
+    const group = node('g', { class: craft.off ? 'craft off' : 'craft' }, svg), lines = node('g', {}, group);
+    for (const { sit, from, to } of orbitLegs(craft, scale)) {
+      const steps = Math.ceil((to - from) / 3);
+      const d = `M${Array.from({ length: steps + 1 }, (_, k) => at(near + from + ((to - from) * k) / steps).map((x) => x.toFixed(4)).join(' ')).join('L')}`;
+      const works = craft.works.includes(sit);
+      if (works) node('path', { class: 'pad', d }, lines);
+      node('path', { class: works ? 'orbit works' : 'orbit', d }, lines);
+    }
+    const badge = node('g', { class: 'badge' }, group);
+    node('path', { class: 'beyond', d: 'M14.5 -5L20.5 0L14.5 5' }, badge); // orbite hors du cadre : flèche vers elle
     node('circle', { r: 11 }, badge);
     node('path', { d: craft.icon, transform: 'translate(-7.2 -7.2) scale(.6)' }, badge);
+    // Places possibles du véhicule sur son orbite, de la plus proche de la place prévue à la plus éloignée.
+    spots.set(badge, Array.from({ length: 73 }, (_, k) => at(where + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 5)));
     return group;
   });
 }
@@ -108,22 +134,29 @@ export function drawTilt(svg, inc) {
   node('path', { d: 'M-44 0A44 9 0 0 0 44 0' }, front);
   node('path', { d: 'M-3 4.500L3 9L-3 13.500' }, front);
 }
-/** Les orbites suivent le globe, et s'effacent avec les anneaux quand il est agrandi. */
-export function placeOrbits(svg, { x, y, r }, room) {
-  const seen = Math.max(0, Math.min(1, (1.6 - (r * OUTER) / room) / 0.5));
+const spots = new WeakMap();
+/** Les orbites suivent le globe, et s'effacent avec les anneaux quand il est agrandi.
+ *  Orbite trop large pour l'écran : le véhicule glisse sur la partie visible ou, s'il n'y en a pas, reste au bord du cadre avec une flèche. */
+export function placeOrbits(svg, { x, y, r }, room, { outer }) {
+  const seen = fade(r, outer, room), right = x + r * outer, { clientWidth: w, clientHeight: h } = svg; // à droite des anneaux : les noms d'altitudes
+  const tall = h / 2 - Math.max(EDGE, h * 0.1); // au-dessus des boutons du bas
   svg.style.opacity = seen;
   svg.style.visibility = seen < 0.2 ? 'hidden' : '';
-  for (const { firstChild: path, lastChild: badge } of svg.children) {
-    path.setAttribute('transform', `translate(${x} ${y}) scale(${r})`);
-    const [dx, dy] = badge.dataset.at.split(' ').map(Number);
-    badge.setAttribute('transform', `translate(${x + dx * r} ${y + dy * r})`);
+  for (const { firstChild: lines, lastChild: badge } of svg.children) {
+    lines.setAttribute('transform', `translate(${x} ${y}) scale(${r})`);
+    const places = spots.get(badge), inside = ([dx, dy]) => x + dx * r > EDGE && x + dx * r < Math.min(right, w - EDGE) && Math.abs(dy * r) < tall;
+    const on = places.find(inside), [dx, dy] = on ?? places[0];
+    const k = on ? 1 : Math.min(1, (dx < 0 ? x - EDGE : Math.min(right, w - EDGE) - x) / Math.abs(dx * r), tall / Math.abs(dy * r));
+    badge.setAttribute('transform', `translate(${x + dx * r * k} ${y + dy * r * k})`);
+    badge.classList.toggle('away', !on);
+    badge.firstChild.setAttribute('transform', `rotate(${Math.atan2(dy, dx) / RAD})`);
   }
 }
 
 /** Altitude dont l'anneau passe sous ce point, à quelques pixels près, ou null. dx et dy : écart au centre du globe. */
-export function ringAt(dx, dy, r, levels, atmosphere) {
+export function ringAt(dx, dy, r, levels, { rings }) {
   if (Math.abs(Math.atan2(dx, -dy)) > SPAN * RAD) return null;
-  const d = Math.hypot(dx, dy), gap = (id) => Math.abs(radii(atmosphere)[id] * r - d);
+  const d = Math.hypot(dx, dy), gap = (id) => Math.abs(rings[id] * r - d);
   const near = [...levels].sort((a, b) => gap(a) - gap(b))[0];
   return near && gap(near) < 10 ? near : null;
 }

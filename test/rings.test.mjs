@@ -1,25 +1,47 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { orbitRadius, ringAt } from '../src/rings.js';
+import { readFileSync } from 'node:fs';
+import { ATMOSPHERE_TOP } from '../src/experiments.js';
+import { orbitLegs, orbitRadius, ringAt, ringScale } from '../src/rings.js';
 
 const ALL = ['SrfLanded', 'FlyingLow', 'FlyingHigh', 'InSpaceLow', 'InSpaceHigh'];
+const bodies = JSON.parse(readFileSync(new URL('../public/data/bodies.json', import.meta.url), 'utf8'));
+const scale = (name) => ringScale(bodies.find((b) => b.name === name), ATMOSPHERE_TOP[name]);
+const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ${b}`);
 
 test('anneaux : altitude trouvée sous le pointeur, rien entre deux ni dans l\'ouverture du bas', () => {
-  assert.equal(ringAt(0, -116.5, 100, ['FlyingLow'], true), 'FlyingLow');
-  assert.equal(ringAt(-302, 0, 200, ALL, true), 'InSpaceHigh');
-  assert.equal(ringAt(0, 302, 200, ALL, true), null);
-  assert.equal(ringAt(400, 0, 200, ALL, true), null);
+  const kerbin = scale('Kerbin');
+  assert.equal(ringAt(0, -110, 100, ['FlyingLow'], kerbin), 'FlyingLow');
+  assert.equal(ringAt(-305, 0, 200, ALL, kerbin), 'InSpaceHigh');
+  assert.equal(ringAt(0, 305, 200, ALL, kerbin), null);
+  assert.equal(ringAt(400, 0, 200, ALL, kerbin), null);
+  assert.equal(ringAt(0, -260, 200, ['SrfLanded', 'InSpaceLow', 'InSpaceHigh'], scale('Mun')), 'InSpaceLow');
 });
 
-test('anneaux : resserrés autour d\'un astre sans atmosphère', () => {
-  assert.equal(ringAt(0, -240, 200, ['SrfLanded', 'InSpaceLow', 'InSpaceHigh'], false), 'InSpaceLow');
+test('anneaux : du sol à l\'espace lointain, dans l\'ordre et sans se toucher, pour chaque astre', () => {
+  for (const b of bodies) {
+    const radii = Object.values(scale(b.name).rings);
+    radii.forEach((r, i) => assert.ok(r - (radii[i - 1] ?? 1) > 0.045, `${b.name} ${radii}`));
+  }
 });
 
-test('orbites : chaque altitude tombe dans la bande de sa situation', () => {
-  const kerbin = { atmosphere: true, flying: 18, top: 70, space: 250 }, mun = { atmosphere: false, flying: 18, space: 60 };
-  const r = (km, bounds) => orbitRadius(km, bounds);
-  assert.ok(r(71, kerbin) > 1.27 && r(249, kerbin) < 1.41 && r(251, kerbin) > 1.41 && r(1e6, kerbin) < 1.51);
-  assert.ok(r(10, mun) > 1.065 && r(59, mun) < 1.2 && r(61, mun) > 1.2 && r(1e6, mun) < 1.32);
-  for (const b of [kerbin, mun]) for (let km = 1; km < 5000; km += 7) assert.ok(r(km + 7, b) > r(km, b), String(km));
-  assert.equal(r(-5, mun), r(0, mun));
+test('orbites : espace à l\'échelle de l\'astre, atmosphère épaissie', () => {
+  close(orbitRadius(250, scale('Kerbin')), 1 + 250 / 600);
+  close(orbitRadius(2860, scale('Kerbin')), 1 + 2860 / 600);
+  close(orbitRadius(75, scale('Mun')), 1 + 75 / 200);
+  for (const b of bodies) {
+    const s = scale(b.name), r = (km) => orbitRadius(km, s);
+    for (let i = 0; i < 300; i++) assert.ok(r((s.space * (i + 1)) / 100) > r((s.space * i) / 100), `${b.name} ${i}`);
+    assert.ok(r(s.space * 0.99) < s.rings.InSpaceLow && r(s.space * 1.01) > s.rings.InSpaceLow);
+    assert.equal(r(-5), r(0));
+  }
+});
+
+test('orbites : coupées à la limite entre espace proche et lointain', () => {
+  const mun = scale('Mun'), orbit = (low, high) => ({ sma: 200 + (low + high) / 2, ecc: (high - low) / (400 + low + high) });
+  assert.deepEqual(orbitLegs(orbit(14, 31), mun), [{ sit: 'InSpaceLow', from: 0, to: 360 }]);
+  assert.deepEqual(orbitLegs(orbit(70, 75), mun), [{ sit: 'InSpaceHigh', from: 0, to: 360 }]);
+  const o = orbit(20, 400), [low, high] = orbitLegs(o, mun);
+  assert.deepEqual([low.sit, high.sit, low.to, high.to], ['InSpaceLow', 'InSpaceHigh', high.from, 360 + low.from]);
+  close((o.sma * (1 - o.ecc ** 2)) / (1 + o.ecc * Math.cos((low.to * Math.PI) / 180)), 260);
 });

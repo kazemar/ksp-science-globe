@@ -232,11 +232,21 @@ export function situationsOf(v, body) {
   const limit = body.spaceAltitude / 1000;
   return [...(v.low < limit ? ['InSpaceLow'] : []), ...(v.high > limit ? ['InSpaceHigh'] : [])];
 }
+const canWork = (v) => (v.crew ?? []).some((k) => k.trait !== 'Tourist');
+const byHand = (part) => part === 'evaScienceKit' || part.startsWith('Deployed'); // à sortir de la soute par un kerbal
+const measures = (part, exp) => (part.startsWith('RobotArmScanner') ? exp.roc : INSTRUMENTS[part]?.includes(exp.id));
+/** Situations de l'orbite où un instrument du véhicule sert, que la science y soit déjà prise ou non.
+ *  Un laboratoire ne fait pas de relevé ; l'instrument d'un mod inconnu est supposé servir partout. */
+export function equippedFor(v, body, subjects) {
+  const parts = (v.gear ?? []).map(({ part }) => part).filter((part) => part !== 'lab' && (canWork(v) || !byHand(part)));
+  const serves = (part, sit) => (!INSTRUMENTS[part] && !part.startsWith('RobotArmScanner')) || subjects.some((s) => (s.exp.mod === SCANSAT || s.sit === sit) && measures(part, s.exp));
+  return situationsOf(v, body).filter((sit) => parts.some((part) => serves(part, sit)));
+}
 /** Science qu'un véhicule peut encore prendre là où il est : [{ source, left, lines: [{ exp, sit, biomes, left }] }].
  *  `source` : pièce, ou 'eva' et 'crewReport' si un kerbal est à bord (un touriste ne fait pas de relevé). `biome` : celui où il est posé.
  *  Un relevé déjà à bord d'un véhicule ne compte plus. SCANsat mesure depuis toute orbite, sans situation (`sit` nul). */
 export function chancesOf(v, body, subjects, biome = null) {
-  const landed = v.kind !== 'orbiting', sits = situationsOf(v, body), able = (v.crew ?? []).some((k) => k.trait !== 'Tourist');
+  const landed = v.kind !== 'orbiting', sits = situationsOf(v, body), able = canWork(v);
   const here = subjects.filter((s) => !s.done && !s.aboard && !s.ksc && !s.exp.recovery && (s.exp.mod === SCANSAT ? !landed : sits.includes(s.sit) && (!landed || !s.biome || s.biome === biome)));
   const find = (source, wanted) => {
     const lines = new Map();
@@ -251,9 +261,8 @@ export function chancesOf(v, body, subjects, biome = null) {
     }
     return { source, left: [...lines.values()].reduce((sum, l) => sum + l.left, 0), lines: [...lines.values()] };
   };
-  const byHand = (part) => part === 'evaScienceKit' || part.startsWith('Deployed'); // à sortir de la soute par un kerbal
   return [
-    ...(v.gear ?? []).filter(({ part }) => able || !byHand(part)).map(({ part }) => find(part, part.startsWith('RobotArmScanner') ? (exp) => exp.roc : (exp) => INSTRUMENTS[part]?.includes(exp.id))),
+    ...(v.gear ?? []).filter(({ part }) => able || !byHand(part)).map(({ part }) => find(part, (exp) => measures(part, exp))),
     ...(able ? [find('eva', (exp) => ['evaReport', 'surfaceSample'].includes(exp.id)), find('crewReport', (exp) => exp.id === 'crewReport')] : []),
   ].filter((c) => c.lines.length);
 }

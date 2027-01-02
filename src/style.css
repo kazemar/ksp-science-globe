@@ -32,15 +32,20 @@ button { cursor: pointer; }
 #globe:active { cursor: grabbing; }
 #globe:focus-visible { outline-offset: -4px; }
 #rings { position: relative; pointer-events: none; overflow: hidden; fill: none; stroke-linecap: round; }
-/* Orbites des véhicules : tracé générique, à l'échelle des anneaux d'altitude. */
+/* Orbites des véhicules : tracé générique, à l'échelle des anneaux d'altitude. Trait continu et tampon là où un instrument du véhicule sert, tirets ailleurs. */
 #orbits { position: relative; pointer-events: none; overflow: hidden; fill: none; }
-.orbit { stroke: #fff; stroke-opacity: .6; stroke-width: 1.3; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.orbit, .pad { stroke: #fff; vector-effect: non-scaling-stroke; }
+.orbit { stroke-opacity: .6; stroke-width: 1.3; stroke-dasharray: 5 4; }
+.orbit.works { stroke-opacity: .95; stroke-width: 1.8; stroke-dasharray: none; }
+.pad { stroke-opacity: .24; stroke-width: 9; }
 .badge { pointer-events: auto; cursor: pointer; stroke-linecap: round; stroke-linejoin: round; }
 .badge circle { fill: #0b6a9c; stroke: #fff; stroke-width: 1.5; }
 .badge path { stroke: #fff; stroke-width: 2; }
+.badge:not(.away) .beyond { display: none; }
 .craft.off { opacity: .3; }
 .craft:hover { opacity: 1; }
-.craft:hover .orbit { stroke-opacity: 1; stroke-width: 2.2; stroke-dasharray: none; }
+.craft:hover .orbit { stroke-opacity: 1; stroke-width: 2.4; }
+.craft:hover .pad { stroke-opacity: .4; }
 #rings path { vector-effect: non-scaling-stroke; }
 /* Bande d'une situation : la teinte de son anneau, en plus clair. L'opacité compense les teintes que le fond bleu éteint. */
 .band { --tint: 85%; --see: .42; stroke: color-mix(in srgb, var(--hue) var(--tint), #fff); stroke-opacity: var(--see); }

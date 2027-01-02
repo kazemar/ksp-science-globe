@@ -2,13 +2,13 @@ import { Globe, drawThumb } from './globe.js';
 import { bodySheet } from './checklist.js';
 import { LANGUAGES, biomeName, experimentName, hasText, kscName, language, longDate, num, partName, pct, pointsParams, preferredLanguage, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
 import { ATMOSPHERE_TOP, KSC, RECOVERY, SITUATIONS, altitudeBand } from './experiments.js';
-import { OTHER_MODS, buildState, chancesOf, coverageOf, gathered, mergeDefinitions, planOf, situationsOf, tally } from './model.js';
+import { OTHER_MODS, buildState, chancesOf, coverageOf, equippedFor, gathered, mergeDefinitions, planOf, situationsOf, tally } from './model.js';
 import { drawMapSheet } from './mapsheet.js';
 import { makePdf } from './pdf.js';
 import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
-import { drawOrbits, drawRings, drawTilt, placeOrbits, placeRings, ringAt } from './rings.js';
+import { drawOrbits, drawRings, drawTilt, placeOrbits, placeRings, ringAt, ringScale } from './rings.js';
 import { BIOME_BIT, ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
@@ -240,7 +240,7 @@ const globe = new Globe($('globe'), {
     if (near?.type) return showVessel(near, { x: e.clientX, y: e.clientY });
     if (!hit) {
       const r = $('globe').getBoundingClientRect(), { x, y, r: size } = globe.disc();
-      const id = mode === 'progress' && $('rings').style.opacity > 0 && ringAt(e.clientX - r.left - x, e.clientY - r.top - y, size, altitudes(), body().atmosphere);
+      const id = mode === 'progress' && $('rings').style.opacity > 0 && ringAt(e.clientX - r.left - x, e.clientY - r.top - y, size, altitudes(), scaleOf(body()));
       if (id) return chooseAltitude(id);
     }
     const x = hit && !isHidden(body(), hit) && body().biomes[hit.index];
@@ -255,7 +255,9 @@ wide.addEventListener('change', () => { setInset(); enlarge(false); });
 setInset();
 /** Petit écran : la carte prend toute la hauteur, seule la ligne du nom de l'astre reste. */
 const enlarged = () => document.body.classList.contains('enlarged');
-const fillStage = () => globe.setFill(enlarged() && mode !== 'progress' ? 0.92 : 0.62);
+const scaleOf = (b) => ringScale(b, ATMOSPHERE_TOP[b.name]);
+/** Le globe laisse la place de ses anneaux : plus petit quand l'espace proche est vaste (Jool, Eve). */
+const fillStage = () => globe.setFill(enlarged() && mode !== 'progress' ? 0.92 : Math.min(0.62, 0.94 / scaleOf(body()).outer));
 function enlarge(on) {
   document.body.classList.toggle('enlarged', on);
   $('enlarge').setAttribute('aria-pressed', String(on));
@@ -304,7 +306,7 @@ function renderAltitudes() {
   $('rings').style.display = on ? '' : 'none';
   if (!on) return;
   const sums = altitudes().map((id) => ({ id, ...tally(all.filter((s) => s.sit === id)) }));
-  drawRings($('rings'), { levels: sums.map((s) => ({ id: s.id, ratio: s.done / s.total })), atmosphere: b.atmosphere, selected: situation });
+  drawRings($('rings'), { levels: sums.map((s) => ({ id: s.id, ratio: s.done / s.total })), scale: scaleOf(b), selected: situation });
   const choice = (id, { done, total }, ...title) => {
     const button = el('button', { ariaPressed: String(id === situation), data: { sit: id ?? 'all' } }, ...title, el('span', { textContent: `${num(done)} / ${num(total)}` }));
     button.addEventListener('click', () => chooseAltitude(id));
@@ -316,7 +318,7 @@ function renderAltitudes() {
 }
 function placeAltitudes() {
   const disc = globe.disc();
-  if (disc && mode === 'progress') placeRings($('rings'), disc, disc.room, body().atmosphere, wide.matches ? [...$('altitudes').children] : []);
+  if (disc && mode === 'progress') placeRings($('rings'), disc, disc.room, scaleOf(body()), wide.matches ? [...$('altitudes').children] : []);
 }
 
 /** Zone masquée par le choix de ne pas dévoiler les biomes. */
@@ -341,8 +343,7 @@ function placeSites() {
 function showCrafts() {
   const b = body(), crafts = isShown({ id: 'orbiting' }, store.sites) ? orbitersOf(store.save, b) : [];
   const off = (v) => mode === 'progress' && !!situation && !situationsOf(v, b).includes(situation);
-  const bounds = { atmosphere: b.atmosphere, flying: b.flyingAltitude / 1000, top: ATMOSPHERE_TOP[b.name], space: b.spaceAltitude / 1000 };
-  drawOrbits($('orbits'), crafts.map((v) => ({ ...v, icon: VESSEL_ICONS[v.type], off: off(v) })), bounds, b.radius).forEach((group, i) => {
+  drawOrbits($('orbits'), crafts.map((v) => ({ sma: v.sma / 1000, ecc: v.ecc, icon: VESSEL_ICONS[v.type], off: off(v), works: equippedFor(v, b, state.subjects.get(current)) })), scaleOf(b)).forEach((group, i) => {
     const v = crafts[i], badge = group.lastChild, tip = $('tip');
     badge.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
@@ -357,7 +358,7 @@ function showCrafts() {
 }
 function placeCrafts() {
   const disc = globe.disc();
-  if (disc) placeOrbits($('orbits'), disc, disc.room);
+  if (disc) placeOrbits($('orbits'), disc, disc.room, scaleOf(body()));
 }
 function siteNear(e) {
   const r = $('globe').getBoundingClientRect();

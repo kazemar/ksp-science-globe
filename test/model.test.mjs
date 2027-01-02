@@ -5,7 +5,7 @@ import { parseAny, parseNames, parseSave, parseScienceDefs } from '../src/sfs.js
 import { decodeCoverage, isCovered, coveragePercent, readyPoints } from '../src/scansat.js';
 import { CLASSES, PALETTES, classColor, classOf, paletteById } from '../src/palettes.js';
 import { encodeCoverage } from '../tools/scansat_encode.mjs';
-import { bodySubjects, buildState, chancesOf, mergeDefinitions, planOf, situationsOf, tally } from '../src/model.js';
+import { bodySubjects, buildState, chancesOf, equippedFor, mergeDefinitions, planOf, situationsOf, tally } from '../src/model.js';
 import { knownSites, marksOf, orbitersOf } from '../src/sites.js';
 import { biomeFinder } from '../tools/shapes.mjs';
 
@@ -302,4 +302,14 @@ test('science encore possible pour un véhicule : altitude, biome, équipage, re
   assert.deepEqual(chancesOf(landed, mun, list(null), 'Midlands')[0].lines[0].biomes, ['Midlands']);
   const save = { subjects: new Map([['temperatureScan@MunInSpaceLow', { sci: 24, cap: 24, mult: 3 }]]), aboard: new Map([['magnetometer@MunInSpaceLow', ['X']]]) };
   assert.deepEqual(sources(craft(), null, save), ['sensorGravimeter', 'scansat-sar-paz-1']);
+});
+
+test('orbite : situations où un instrument du véhicule sert', () => {
+  const mun = body('Mun'), subjects = buildState(bodies, { choices: { SCANsat: true, 'Breaking Ground': true } }).subjects.get('Mun');
+  const works = (parts, crew = []) => equippedFor({ kind: 'orbiting', low: 20, high: 400, crew, gear: parts.map((part) => ({ part, count: 1 })) }, mun, subjects);
+  const both = ['InSpaceLow', 'InSpaceHigh'];
+  assert.deepEqual([works([]), works(['lab']), works(['sensorAccelerometer']), works(['RobotArmScanner.S1'])], [[], [], [], []]);
+  assert.deepEqual([works(['sensorThermometer']), works(['scansat-sar-paz-1']), works(['mod-telescope'])], [both, both, both]);
+  assert.deepEqual(works(['lab', 'InfraredTelescope']), ['InSpaceHigh']);
+  assert.deepEqual([works(['evaScienceKit']), works(['evaScienceKit'], [{ name: 'T', trait: 'Tourist' }]), works(['evaScienceKit'], [{ name: 'B', trait: 'Pilot' }])], [[], [], both]);
 });
