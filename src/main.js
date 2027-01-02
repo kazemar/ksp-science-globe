@@ -13,7 +13,7 @@ import { BIOME_BIT, ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pic
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
 import { parseAny } from './sfs.js';
-import { isShown, knownSites, marksOf, placeLabels, sitesOf } from './sites.js';
+import { isShown, knownSites, marksOf, orbitersOf, placeLabels, sitesOf } from './sites.js';
 import * as sources from './sources.js';
 import { countVisit } from './visits.js';
 import { released, version } from '../package.json';
@@ -320,7 +320,7 @@ const isHidden = (b, { lon, lat }) => visible(b)?.(lon, lat) === false;
 
 // ---- Bases de Kerbin, sites cachés, drapeaux et repères de la partie ----
 const siteName = (s) => (s.key ? t(s.key) : s.name || t(s.id)) + (s.n ? ` ${s.n}` : '');
-const MARK_COLORS = { flags: '#c2570c', waypoints: '#6b3fc4' }; // comme dans style.css
+const MARK_COLORS = { flags: '#c2570c', waypoints: '#6b3fc4', landed: '#0b6a9c' }; // comme dans style.css
 const shownSites = () => [...marksOf(store.save, current), ...knownSites(current, store.spoilers, state.veiled)].filter((s) => isShown(s, store.sites));
 /** Points et étiquettes posés sur le globe, recalculés à chaque image dessinée. */
 function placeSites() {
@@ -342,10 +342,10 @@ function showSites() {
   $('sites').replaceChildren(...shownSites().map((s) => el('div', { className: `site ${s.kind ?? ''}`, data: { lon: s.lon, lat: s.lat } }, el('span', { textContent: siteName(s) }))));
   globe.dirty = true;
 }
-/** Menu « Artefacts » de l'astre affiché : bases ou sites cachés (en groupe, puis un par un), drapeaux, repères. */
+/** Menu « Artefacts » de l'astre affiché : bases ou sites cachés (en groupe, puis un par un), drapeaux, repères, véhicules. */
 function renderSites() {
   const home = current === 'Kerbin', known = knownSites(current, store.spoilers, state.veiled), left = sitesOf(current).length - known.length;
-  const marks = marksOf(store.save, current), kinds = ['flags', 'waypoints'].map((id) => ({ id, of: marks.filter((m) => m.id === id) }));
+  const marks = marksOf(store.save, current), kinds = ['flags', 'waypoints', 'landed'].map((id) => ({ id, of: marks.filter((m) => m.id === id) }));
   const boxes = [];
   /** Case qui commande un ou plusieurs éléments ; à moitié cochée si certains seulement sont affichés. */
   const check = (ids, name = '') => {
@@ -374,7 +374,8 @@ function renderSites() {
   };
   /** Groupe replié au départ : la case commande tout le groupe, la flèche montre ou cache son contenu. */
   const group = (id, name, ids, count, content) => {
-    const head = box(name, `(${count})`, ids);
+    // `ids` nul : rien à montrer sur le globe, donc pas de case.
+    const head = ids ? box(name, `(${count})`, ids) : el('span', { className: 'bare' }, name, ' ', el('span', { className: 'auto', textContent: `(${count})` }));
     if (!content.length) return el('div', { className: 'group' }, head);
     const list = el('div', { id: `fold-${id}`, hidden: !unfolded.has(`menu.${id}`) }), arrow = el('button', { className: 'fold', ariaLabel: name, ariaExpanded: String(!list.hidden) });
     list.append(...content);
@@ -386,11 +387,14 @@ function renderSites() {
     });
     return el('div', {}, el('div', { className: 'group' }, head, arrow), list);
   };
+  const orbiters = orbitersOf(store.save, body()), altitude = (km) => num(Math.abs(km) < 100 ? km : Math.round(km));
   const ids = known.map((s) => s.id), veiled = left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : [], present = kinds.filter((k) => k.of.length).map((k) => k.id);
   $('sites-list').replaceChildren(
     ...(ids.length + present.length ? [box(t('sitesAll'), '', [...ids, ...present], 'all')] : []),
     ...(ids.length ? [group('sites', t(home ? 'sites' : 'hiddenSites'), ids, ids.length, [...known.map((s) => el('div', { className: 'one' }, check([s.id], siteName(s)), goTo(s), el('span', { className: 'auto', textContent: s.dlc ?? (home && s.hidden ? t('siteHidden') : '') }))), ...veiled])] : veiled),
-    ...kinds.map(({ id, of }) => group(id, t(id), of.length ? [id] : [], of.length, of.map((m) => el('div', { className: 'one' }, goTo(m))))));
+    ...kinds.map(({ id, of }) => group(id, t(id), of.length ? [id] : [], of.length, of.map((m) => el('div', { className: 'one' }, goTo(m), ...(m.type ? [el('span', { className: 'auto', textContent: t(`vessel.${m.type}`) })] : []))))),
+    group('orbiting', t('orbiting'), null, orbiters.length, orbiters.map((v) => el('div', { className: 'one orbit' }, el('span', { textContent: v.name || t('vessel') }),
+      el('span', { className: 'auto', textContent: `${t(`vessel.${v.type}`)} · ${altitude(v.low)} × ${altitude(v.high)} km` })))));
   update();
 }
 
@@ -819,7 +823,7 @@ function accept(text, { example = false, note = null, modified = 0, file = '' } 
   }
   if (result.kind === 'state') {
     if (example) delete store.choices[result.title]; // les cases suivent le contenu de l'exemple, pas un choix fait sur un autre
-    store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, marks: result.marks, version: result.version, installed: result.installed, modified, file };
+    store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, marks: result.marks, vessels: result.vessels, version: result.version, installed: result.installed, modified, file };
     store.example = example;
   }
   persist();

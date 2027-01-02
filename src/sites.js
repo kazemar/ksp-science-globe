@@ -4,6 +4,8 @@
 // `hidden` : à trouver dans le jeu, donc un spoiler. `dlc` : extension nécessaire.
 // Absents, car placés au hasard dans chaque partie : les monolithes verts.
 // L'ordre est celui des étiquettes : en cas de chevauchement, la première l'emporte.
+import { VEHICLES } from './sfs.js';
+
 const KERBIN = [
   { id: 'KSC', key: 'site.ksc', lon: -74.575, lat: -0.1025 },
   { id: 'IslandAirfield', key: 'ksc.IslandAirfield', lon: -71.91, lat: -1.541 },
@@ -42,8 +44,12 @@ export const SITES = [...KERBIN.map((s) => ({ body: 'Kerbin', ...s })), ...HIDDE
 export const sitesOf = (body) => SITES.filter((s) => s.body === body);
 /** Sites d'un astre qui ne dévoilent rien. Baikerbanur est un spoiler tant qu'aucun relevé n'y est commencé (`veiled`, voir model.js). */
 export const knownSites = (body, spoilers, veiled) => sitesOf(body).filter((s) => spoilers || (!s.hidden && !veiled.has(s.id)));
-/** Drapeaux plantés et repères de navigation de la partie. `id` : une seule case à cocher par sorte. */
-export const marksOf = (save, body) => (save?.marks ?? []).filter((m) => m.body === body).map((m) => ({ ...m, id: m.kind }));
+const byType = (a, b) => VEHICLES.indexOf(a.type) - VEHICLES.indexOf(b.type) || a.name.localeCompare(b.name, undefined, { numeric: true });
+const vesselsOf = (save, body, kind) => (save?.vessels ?? []).filter((v) => v.body === body && v.kind === kind).sort(byType);
+/** Véhicules en orbite, avec les altitudes du périastre et de l'apoastre en km. */
+export const orbitersOf = (save, { name, radius }) => vesselsOf(save, name, 'orbiting').map((v) => ({ ...v, low: (v.sma * (1 - v.ecc) - radius) / 1000, high: (v.sma * (1 + v.ecc) - radius) / 1000 }));
+/** Drapeaux plantés, repères de navigation et véhicules posés de la partie. `id` : une seule case à cocher par sorte. */
+export const marksOf = (save, body) => [...(save?.marks ?? []), ...vesselsOf(save, body, 'landed')].filter((m) => m.body === body).map((m) => ({ ...m, id: m.kind }));
 /** `choices` : { id: vrai ou faux } pour les sites que le joueur a cochés ou décochés. */
 export const isShown = (site, choices) => choices?.[site.id] ?? true;
 

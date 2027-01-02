@@ -2,6 +2,7 @@
 // Un lien ou un fichier peut venir de n'importe qui : tout est relu champ par champ, rien n'est repris tel quel.
 import { DEFAULT_EXPERIMENTS } from './experiments.js';
 import { bodySubjects, mergeDefinitions } from './model.js';
+import { VEHICLES } from './sfs.js';
 import { deflate } from './xlsx.js';
 
 const FORMAT = 'ksp-science-globe-config';
@@ -30,6 +31,9 @@ const cleanSave = (s) => (s && typeof s === 'object' ? {
   aboard: new Map(list(s.aboard).filter((e) => typeof e?.[0] === 'string').map(([id, v]) => [id, list(v).map((x) => text(x))])),
   coverage: new Map(list(s.coverage).filter((e) => typeof e?.[0] === 'string' && typeof e[1] === 'string')),
   marks: list(s.marks).filter((m) => ['flags', 'waypoints'].includes(m?.kind)).map((m) => ({ kind: m.kind, body: text(m.body), name: text(m.name), lat: number(m.lat), lon: number(m.lon) })),
+  vessels: list(s.vessels).filter((v) => ['landed', 'orbiting'].includes(v?.kind) && VEHICLES.includes(v.type)).map((v) => ({
+    kind: v.kind, type: v.type, body: text(v.body), name: text(v.name), ...(v.kind === 'landed' ? { lat: number(v.lat), lon: number(v.lon) } : { sma: number(v.sma), ecc: number(v.ecc) }),
+  })),
   installed: Object.fromEntries(entries(s.installed).flatMap(([k, v]) => (typeof v === 'boolean' ? [[k, v]] : k === 'plugins' ? [[k, list(v).map((x) => text(x))]] : []))),
 } : null);
 

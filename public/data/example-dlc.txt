@@ -8022,7 +8022,127 @@ GAME
 		}
 		VESSEL
 		{
+			name = Mun Rover 1
+			type = Rover
+			sit = LANDED
+			lat = -48.773
+			lon = 62.572
+			ORBIT
+			{
+				SMA = 200000
+				ECC = 0
+				IDENT = Squad/Mun
+			}
+		}
+		VESSEL
+		{
+			name = Minmus Lander 1
+			type = Lander
+			sit = LANDED
+			lat = -46.874
+			lon = 126.736
+			ORBIT
+			{
+				SMA = 60000
+				ECC = 0
+				IDENT = Squad/Minmus
+			}
+		}
+		VESSEL
+		{
+			name = Kerbin Station
+			type = Station
+			sit = ORBITING
+			lat = 0
+			lon = 0
+			ORBIT
+			{
+				SMA = 721000
+				ECC = 0.0013869625520110957
+				IDENT = Squad/Kerbin
+			}
+		}
+		VESSEL
+		{
+			name = Kerbin Relay 1
+			type = Relay
+			sit = ORBITING
+			lat = 0
+			lon = 0
+			ORBIT
+			{
+				SMA = 3465000
+				ECC = 0.001443001443001443
+				IDENT = Squad/Kerbin
+			}
+		}
+		VESSEL
+		{
+			name = Kerbin Mapper
+			type = Probe
+			sit = ORBITING
+			lat = 0
+			lon = 0
+			ORBIT
+			{
+				SMA = 852500
+				ECC = 0.002932551319648094
+				IDENT = Squad/Kerbin
+			}
+		}
+		VESSEL
+		{
+			name = Mun Orbiter 1
+			type = Probe
+			sit = ORBITING
+			lat = 0
+			lon = 0
+			ORBIT
+			{
+				SMA = 272500
+				ECC = 0.009174311926605505
+				IDENT = Squad/Mun
+			}
+		}
+		VESSEL
+		{
+			name = Mun Explorer 2
+			type = Ship
+			sit = ORBITING
+			lat = 0
+			lon = 0
+			ORBIT
+			{
+				SMA = 222500
+				ECC = 0.038202247191011236
+				IDENT = Squad/Mun
+			}
+		}
+		VESSEL
+		{
+			name = Duna Orbiter 1
+			type = Probe
+			sit = ORBITING
+			lat = 0
+			lon = 0
+			ORBIT
+			{
+				SMA = 600000
+				ECC = 0.21666666666666667
+				IDENT = Squad/Duna
+			}
+		}
+		VESSEL
+		{
 			name = Ike Probe 2
+			type = Probe
+			sit = ORBITING
+			ORBIT
+			{
+				SMA = 152000
+				ECC = 0.013157894736842105
+				IDENT = Squad/Ike
+			}
 			PART
 			{
 				MODULE

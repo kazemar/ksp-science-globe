@@ -6,7 +6,7 @@ import { decodeCoverage, isCovered, coveragePercent, readyPoints } from '../src/
 import { CLASSES, PALETTES, classColor, classOf, paletteById } from '../src/palettes.js';
 import { encodeCoverage } from '../tools/scansat_encode.mjs';
 import { bodySubjects, buildState, mergeDefinitions, planOf, tally } from '../src/model.js';
-import { knownSites, marksOf } from '../src/sites.js';
+import { knownSites, marksOf, orbitersOf } from '../src/sites.js';
 import { biomeFinder } from '../tools/shapes.mjs';
 
 const bodies = JSON.parse(readFileSync(new URL('../public/data/bodies.json', import.meta.url)));
@@ -245,4 +245,19 @@ test("données d'exemple : aucun site secret, drapeaux au sec, là où un échan
       assert.ok(st.subjects.get(f.body).some((x) => x.exp.id === 'surfaceSample' && x.sit === 'SrfLanded' && x.biome === biome && x.sci > 0), `${f.name} : ${biome}`);
     }
   }
+});
+
+test('véhicules : posés ou en orbite, sans débris, kerbals, vols ni départs', () => {
+  const vessel = (name, type, sit, orbit = 'SMA = 700000\n\t\t\tECC = 0.1\n\t\t\tIDENT = Squad/Kerbin') => `\tVESSEL\n\t{\n\t\tname = ${name}\n\t\ttype = ${type}\n\t\tsit = ${sit}\n\t\tlat = 10\n\t\tlon = 200\n\t\tORBIT\n\t\t{\n\t\t\t${orbit}\n\t\t}\n\t}`;
+  const s = parseSave(save('', [
+    vessel('Sonde 10', 'Probe', 'ORBITING'), vessel('Sonde 2', 'Probe', 'ORBITING'), vessel('Station', 'Station', 'ORBITING'), vessel('Mun 1', 'Lander', 'LANDED', 'SMA = 1\n\t\t\tREF = 2'),
+    vessel('Avion', 'Plane', 'PRELAUNCH'), vessel('Bateau', 'Ship', 'SPLASHED'), vessel('Vol', 'Plane', 'FLYING'), vessel('Loin', 'Probe', 'ESCAPING'), vessel('Reste', 'Debris', 'ORBITING'),
+    vessel('Jeb', 'EVA', 'LANDED'), vessel('Caillou', 'SpaceObject', 'ORBITING'), vessel('Illisible', 'Probe', 'ORBITING', 'IDENT = Squad/Kerbin'),
+  ].join('\n')));
+  const orbiters = orbitersOf(s, body('Kerbin'));
+  assert.deepEqual(orbiters.map((v) => v.name), ['Station', 'Sonde 2', 'Sonde 10']);
+  assert.deepEqual([orbiters[0].low, orbiters[0].high].map(Math.round), [30, 170]);
+  assert.deepEqual(marksOf(s, 'Kerbin').map((m) => [m.id, m.name, m.lon]), [['landed', 'Bateau', -160], ['landed', 'Avion', -160]]);
+  assert.deepEqual(marksOf(s, 'Mun').map((m) => m.type), ['Lander']);
+  assert.deepEqual(orbitersOf(null, body('Mun')), []);
 });

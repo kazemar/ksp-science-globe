@@ -41,6 +41,16 @@ const num = (v) => (Number.isFinite(parseFloat(v)) ? parseFloat(v) : 0);
 
 // Numéro d'un astre (REF) dans les sauvegardes qui n'écrivent pas encore son nom (IDENT).
 const BODY_NUMBERS = ['Sun', 'Kerbin', 'Mun', 'Minmus', 'Moho', 'Eve', 'Duna', 'Ike', 'Jool', 'Laythe', 'Vall', 'Bop', 'Tylo', 'Gilly', 'Pol', 'Dres', 'Eeloo'];
+const bodyOf = (orbit) => orbit.IDENT?.split('/').at(-1) || BODY_NUMBERS[orbit.REF];
+/** Types de véhicules du jeu, dans l'ordre d'affichage. Le reste (débris, astéroïdes, kerbals en AEV, science déployée) n'en est pas. */
+export const VEHICLES = ['Station', 'Ship', 'Lander', 'Base', 'Rover', 'Plane', 'Relay', 'Probe'];
+/** Véhicule posé ou en orbite ; null s'il vole, quitte l'astre ou n'est pas un véhicule. `sma` en mètres, depuis le centre de l'astre. */
+function vesselAt({ type, sit, name, lat, lon }, orbit) {
+  if (!VEHICLES.includes(type)) return null;
+  const body = bodyOf(orbit), sma = parseFloat(orbit.SMA), ecc = parseFloat(orbit.ECC);
+  if (['LANDED', 'SPLASHED', 'PRELAUNCH'].includes(sit)) { const mark = markAt('landed', body, name, lat, lon); return mark && { ...mark, type }; }
+  return sit === 'ORBITING' && body && sma > 0 && ecc >= 0 && ecc < 1 ? { kind: 'orbiting', body, name: name || '', type, sma, ecc } : null;
+}
 /** Drapeau ou repère de navigation ; null si la position est illisible. Longitude ramenée entre -180 et 180. */
 function markAt(kind, body, name, lat, lon) {
   const [y, x] = [parseFloat(lat), parseFloat(lon)];
@@ -48,13 +58,13 @@ function markAt(kind, body, name, lat, lon) {
 }
 
 /** Sauvegarde .sfs vers { title, subjects: Map(id vers {sci, cap, mult}), aboard: Map(id vers [vaisseaux]),
- *  coverage: Map(astre vers carte SCANsat encodée), marks: [{ kind: 'flags' ou 'waypoints', body, name, lat, lon }], version, installed: contenu détecté (voir detect) } */
+ *  coverage: Map(astre vers carte SCANsat encodée), marks: [{ kind: 'flags' ou 'waypoints', body, name, lat, lon }], vessels: véhicules posés ({ kind: 'landed', type, body, name, lat, lon }) ou en orbite ({ kind: 'orbiting', type, body, name, sma, ecc }), version, installed: contenu détecté (voir detect) } */
 export function parseSave(text) {
   const subjects = new Map();
   const aboard = new Map();
   let title = '';
   const coverage = new Map();
-  const marks = [];
+  const marks = [], vessels = [];
   let scanScenario = false;
   let deployed = false; // scénario DeployedScience présent : KSP 1.7.1 ou plus
   let seismic = false;
@@ -77,7 +87,8 @@ export function parseSave(text) {
       if (v.BodyName && stack.at(-1)?.name === 'SEISMICENERGY') seismic = true;
     } else if (name === 'ORBIT') {
       const vessel = stack.at(-1); // un drapeau planté est un « vaisseau », et seule son orbite nomme l'astre
-      if (vessel?.name === 'VESSEL' && vessel.values.type === 'Flag') marks.push(markAt('flags', v.IDENT?.split('/').at(-1) || BODY_NUMBERS[v.REF], vessel.values.name, vessel.values.lat, vessel.values.lon));
+      if (vessel?.name === 'VESSEL' && vessel.values.type === 'Flag') marks.push(markAt('flags', bodyOf(v), vessel.values.name, vessel.values.lat, vessel.values.lon));
+      else if (vessel?.name === 'VESSEL') vessels.push(vesselAt(vessel.values, v));
     } else if (name === 'WAYPOINT') {
       if (stack.at(-1)?.values.name === 'ScenarioCustomWaypoints') marks.push(markAt('waypoints', v.celestialName, v.name, v.latitude, v.longitude));
     } else if (name === 'LoaderInfo') {
@@ -91,7 +102,7 @@ export function parseSave(text) {
     }
   });
   if (!isSave) throw failure('errNotSave', "Ce fichier n'est pas une sauvegarde KSP (nœud GAME absent).");
-  return { title, subjects, aboard: new Map([...aboard].map(([k, s]) => [k, [...s]])), coverage, marks: marks.filter(Boolean), version, installed: detect() };
+  return { title, subjects, aboard: new Map([...aboard].map(([k, s]) => [k, [...s]])), coverage, marks: marks.filter(Boolean), vessels: vessels.filter(Boolean), version, installed: detect() };
 
   /** true = présent, false = absent, clé manquante = la sauvegarde ne permet pas de savoir. */
   function detect() {

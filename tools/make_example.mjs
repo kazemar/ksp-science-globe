@@ -50,6 +50,19 @@ for (const [label, body, biome] of [['Alpha', 'Mun', 'Highlands'], ['Beta', 'Min
   const spot = spotIn(body, biome, flags);
   if (spot) waypoints.push({ ...spot, name: label });
 }
+// Véhicules : posés là où un échantillon a été pris, et en orbite (altitudes en km).
+const vessels = [];
+for (const [name, type, label] of [['Mun', 'Rover', 'Mun Rover 1'], ['Minmus', 'Lander', 'Minmus Lander 1']]) {
+  const spot = sampled.filter((s) => s.body === name).map((s) => spotIn(name, s.biome, [...flags, ...waypoints])).find(Boolean);
+  if (spot) vessels.push({ ...spot, type, name: label, sit: 'LANDED' });
+}
+for (const [body, type, name, low, high] of [['Kerbin', 'Station', 'Kerbin Station', 120, 122], ['Kerbin', 'Relay', 'Kerbin Relay 1', 2860, 2870], ['Kerbin', 'Probe', 'Kerbin Mapper', 250, 255],
+  ['Mun', 'Probe', 'Mun Orbiter 1', 70, 75], ['Mun', 'Ship', 'Mun Explorer 2', 14, 31], ['Duna', 'Probe', 'Duna Orbiter 1', 150, 410]]) vessels.push({ body, type, name, low, high, sit: 'ORBITING' });
+const orbitNode = ({ body, low = 0, high = 0 }) => {
+  const radius = bodies.find((b) => b.name === body).radius, a = radius + low * 1000, b = radius + high * 1000;
+  return `\t\t\tORBIT\n\t\t\t{\n\t\t\t\tSMA = ${round((a + b) / 2)}\n\t\t\t\tECC = ${(b - a) / (b + a)}\n\t\t\t\tIDENT = Squad/${body}\n\t\t\t}`;
+};
+const vesselNodes = vessels.map((v) => `\t\tVESSEL\n\t\t{\n\t\t\tname = ${v.name}\n\t\t\ttype = ${v.type}\n\t\t\tsit = ${v.sit}\n\t\t\tlat = ${round(v.lat ?? 0)}\n\t\t\tlon = ${round(v.lon ?? 0)}\n${orbitNode(v)}\n\t\t}`).join('\n');
 const flagNodes = flags.map((f) => `\t\tVESSEL\n\t\t{\n\t\t\tname = ${f.name}\n\t\t\ttype = Flag\n\t\t\tsit = LANDED\n\t\t\tlat = ${round(f.lat)}\n\t\t\tlon = ${round(f.lon)}\n\t\t\tORBIT\n\t\t\t{\n\t\t\t\tIDENT = Squad/${f.body}\n\t\t\t}\n\t\t}`).join('\n');
 const waypointNodes = `\tSCENARIO\n\t{\n\t\tname = ScenarioCustomWaypoints\n${waypoints.map((w) => `\t\tWAYPOINT\n\t\t{\n\t\t\tname = ${w.name}\n\t\t\tcelestialName = ${w.body}\n\t\t\tlatitude = ${round(w.lat)}\n\t\t\tlongitude = ${round(w.lon)}\n\t\t}`).join('\n')}\n\t}`;
 // Bandes balayées par un satellite fictif, pour montrer une cartographie incomplète.
@@ -78,9 +91,13 @@ ${waypointNodes}
 \tFLIGHTSTATE
 \t{
 ${flagNodes}
+${vesselNodes}
 \t\tVESSEL
 \t\t{
 \t\t\tname = Ike Probe 2
+\t\t\ttype = Probe
+\t\t\tsit = ORBITING
+${orbitNode({ body: 'Ike', low: 20, high: 24 })}
 \t\t\tPART
 \t\t\t{
 \t\t\t\tMODULE

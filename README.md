@@ -29,13 +29,15 @@ Le plugin du dossier `plugin/` (facultatif, non testé) écrit un export dans `D
 L'interface s'ouvre dans la langue du navigateur : anglais, français, allemand, espagnol ou chinois simplifié, et en anglais pour toute autre langue. Le menu « Options » permet d'en choisir une autre ; ce choix est conservé dans le navigateur.
 Les biomes portent leur nom officiel dans chaque langue (`src/locales/biomes.js`) ; les noms d'astres restent en anglais. Pour corriger une traduction, modifier `src/locales/<langue>.js`.
 
-## Artefacts : bases, sites cachés, drapeaux et repères
+## Artefacts : bases, sites cachés, drapeaux, repères et véhicules
 
 Sur Kerbin, le menu « Artefacts » affiche ou masque l'emplacement de chaque base, sur le globe et dans l'export PDF. Les bases à découvrir dans le jeu n'y figurent que si les spoilers sont dévoilés. Dessert et Woomerang demandent l'extension Making History.
 
 Sur onze autres astres, ce menu fait de même pour les easter eggs du jeu (arches, monolithes, épaves...), une fois les spoilers dévoilés. Les monolithes verts n'y sont pas : leur position change d'une partie à l'autre.
 
 Les drapeaux plantés et les points de navigation de la partie sont lus dans la sauvegarde et placés sur le globe (drapeau orange, losange violet) et dans l'export PDF (points des mêmes couleurs). Le menu « Artefacts » permet de les masquer, et liste leurs noms : comme pour les bases et les sites cachés, un clic tourne le globe vers l'endroit choisi. Ils ne figurent jamais dans un lien de partage, mais le fichier de configuration les contient, avec leur nom.
+
+Le menu liste aussi les véhicules de chaque astre. Ceux qui sont au sol (posés, amerris ou sur l'aire de lancement) sont placés sur le globe, carré bleu. Ceux qui sont en orbite sont donnés avec leur type et les altitudes de leur périastre et de leur apoastre. Les débris, les astéroïdes, les kerbals en AEV et les véhicules en vol ou en train de quitter l'astre n'y figurent pas. Le partage suit la même règle que pour les drapeaux.
 
 ## Spoilers
 

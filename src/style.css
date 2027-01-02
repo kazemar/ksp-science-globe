@@ -104,6 +104,7 @@ h1 { font: 700 clamp(44px, 4.4vw, 66px)/1 var(--title); margin: 0; }
 /* Drapeau : le pied du mât est à l'endroit exact. Repère : losange. Mêmes couleurs dans le PDF (MARK_COLORS). */
 .site.flags::before { left: -3px; top: -19px; width: 18px; height: 21px; border: 0; border-radius: 0; box-shadow: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 21'%3E%3Cpath d='M3 19V2h12l-3 4 3 4H3' fill='%23c2570c' stroke='%23fff' stroke-width='4' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M3 19V2h12l-3 4 3 4H3' fill='%23c2570c' stroke='%23c2570c' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E"); }
 .site.waypoints::before { border-color: #6b3fc4; border-radius: 1px; transform: rotate(45deg) scale(.9); }
+.site.landed::before { border-color: #fff; border-radius: 3px; background: #0b6a9c; box-shadow: 0 0 0 1.5px #0b6a9c; }
 .site.flags span { left: 14px; }
 .site.flags.left span { left: auto; right: 11px; }
 .site span { position: absolute; left: 11px; top: -9px; padding: 0 5px; border-radius: 3px; background: #fff; color: var(--ink); }
@@ -119,6 +120,8 @@ h1 { font: 700 clamp(44px, 4.4vw, 66px)/1 var(--title); margin: 0; }
 #sites-list .group .auto { font-weight: 400; }
 #sites-list .one, #sites-list p { margin-inline-start: 26px; }
 #sites-list label:has(:disabled) { opacity: .5; }
+#sites-list .group .bare { flex: 1; margin-inline-start: 33px; }
+#sites-list .one.orbit { flex-wrap: wrap; gap: 0 8px; padding: 4px; overflow-wrap: anywhere; }
 #sites-list .one { display: flex; align-items: center; gap: 4px; min-height: 32px; }
 #sites-list .go { min-height: 32px; padding: 3px 4px; border: 0; background: none; color: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 #sites-list button:hover { background: #17292f14; }
