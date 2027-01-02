@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ATMOSPHERE_TOP } from '../src/experiments.js';
-import { orbitLegs, orbitRadius, ringAt, ringScale } from '../src/rings.js';
+import { nearness, orbitLegs, orbitRadius, reachOf, ringAt, ringScale } from '../src/rings.js';
 
 const ALL = ['SrfLanded', 'FlyingLow', 'FlyingHigh', 'InSpaceLow', 'InSpaceHigh'];
 const bodies = JSON.parse(readFileSync(new URL('../public/data/bodies.json', import.meta.url), 'utf8'));
@@ -44,4 +44,17 @@ test('orbites : coupées à la limite entre espace proche et lointain', () => {
   const o = orbit(20, 400), [low, high] = orbitLegs(o, mun);
   assert.deepEqual([low.sit, high.sit, low.to, high.to], ['InSpaceLow', 'InSpaceHigh', high.from, 360 + low.from]);
   close((o.sma * (1 - o.ecc ** 2)) / (1 + o.ecc * Math.cos((low.to * Math.PI) / 180)), 260);
+});
+
+test('vue éloignée : chaque satellite tient dans la sphère d\'influence de son astre, hors des anneaux', () => {
+  for (const b of bodies) {
+    const s = scale(b.name), moons = bodies.filter((m) => m.parent === b.name), reach = reachOf(b, moons, s);
+    assert.ok(reach > s.outer * 2, `${b.name} ${reach}`);
+    for (const { name, orbit } of moons) {
+      assert.ok(orbitRadius((orbit.sma * (1 + orbit.ecc)) / 1000 - s.radius, s) < reach, name);
+      assert.ok(orbitRadius((orbit.sma * (1 - orbit.ecc)) / 1000 - s.radius, s) > s.outer, name);
+    }
+  }
+  close(reachOf(bodies.find((b) => b.name === 'Kerbin'), [], scale('Kerbin')), 84159.286 / 600);
+  assert.deepEqual([nearness({ r: 200, room: 300 }, { outer: 1.4 }), nearness({ r: 20, room: 300 }, { outer: 1.4 })], [1, 0]);
 });

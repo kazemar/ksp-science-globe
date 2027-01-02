@@ -8,7 +8,7 @@ import { makePdf } from './pdf.js';
 import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
-import { drawOrbits, drawRings, drawTilt, placeOrbits, placeRings, ringAt, ringScale } from './rings.js';
+import { drawOrbits, drawRings, drawTilt, placeOrbits, drawSystem, nearness, placeRings, placeSystem, DOT, reachOf, ringAt, ringScale } from './rings.js';
 import { BIOME_BIT, ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
@@ -240,13 +240,13 @@ const globe = new Globe($('globe'), {
     if (near?.type) return showVessel(near, { x: e.clientX, y: e.clientY });
     if (!hit) {
       const r = $('globe').getBoundingClientRect(), { x, y, r: size } = globe.disc();
-      const id = mode === 'progress' && $('rings').style.opacity > 0 && ringAt(e.clientX - r.left - x, e.clientY - r.top - y, size, altitudes(), scaleOf(body()));
+      const id = mode === 'progress' && $('rings').style.opacity > 0 && isNear() && ringAt(e.clientX - r.left - x, e.clientY - r.top - y, size, altitudes(), scaleOf(body()));
       if (id) return chooseAltitude(id);
     }
     const x = hit && !isHidden(body(), hit) && body().biomes[hit.index];
     select(x ? { biome: x.name } : null);
   },
-  onView: () => { placeSites(); placeAltitudes(); placeCrafts(); },
+  onView: () => { placeSites(); placeAltitudes(); placeCrafts(); placeMoons(); },
 });
 /** Grand écran : fiche à droite du globe. Sinon, elle glisse par-dessus. */
 const wide = matchMedia('(min-width: 901px)');
@@ -318,6 +318,8 @@ function renderAltitudes() {
 }
 function placeAltitudes() {
   const disc = globe.disc();
+  $('altitudes').style.opacity = wide.matches && disc ? nearness(disc, scaleOf(body())) : '';
+  $('altitudes').style.visibility = $('altitudes').style.opacity === '0' ? 'hidden' : '';
   if (disc && mode === 'progress') placeRings($('rings'), disc, disc.room, scaleOf(body()), wide.matches ? [...$('altitudes').children] : []);
 }
 
@@ -334,6 +336,7 @@ const orbitersHere = () => orbitersOf(store.save, body()).filter(wanted);
 const shownSites = () => [...marksHere(), ...knownSites(current, store.spoilers, state.veiled)].filter((s) => isShown(s, store.sites));
 /** Points et étiquettes posés sur le globe, recalculés à chaque image dessinée. */
 function placeSites() {
+  $('sites').style.visibility = isNear() ? '' : 'hidden';
   const marks = [...$('sites').children].map((node) => ({ node, at: globe.project(Number(node.dataset.lon), Number(node.dataset.lat)) }));
   for (const { node, at } of marks) {
     node.hidden = !at;
@@ -343,6 +346,61 @@ function placeSites() {
   const sides = placeLabels(seen.map(({ node, at }) => ({ ...at, width: node.firstChild.offsetWidth })), { gap: 11, height: 18, right: $('globe').clientWidth });
   seen.forEach(({ node }, i) => { node.classList.toggle('left', sides[i] < 0); node.classList.toggle('bare', !sides[i]); });
 }
+/** Globe assez grand pour lire ses repères et ses anneaux ; sinon, place aux satellites. */
+const isNear = () => { const disc = globe.disc(); return !disc || nearness(disc, scaleOf(body())) > 0; };
+const moonsOf = (b) => bodies.filter((x) => x.parent === b.name);
+let steps = []; // rayons que montre le bouton de la vue éloignée, l'un après l'autre
+let moons = []; // [{ places, body, node, canvas, width }] : satellites de l'astre affiché, puis l'astre lui-même, qui remplace le globe devenu trop petit
+/** Vue éloignée de l'astre affiché. Un satellite ouvre sa page ; l'astre au centre ramène au globe. */
+function showMoons() {
+  const b = body(), list = moonsOf(b), scale = scaleOf(b), reach = reachOf(b, list, scale), places = drawSystem($('system-lines'), list, scale, reach, !!b.soi);
+  const button = (x, places, go) => {
+    const canvas = el('canvas', { width: 96, height: 96 }), node = el('button', { hidden: true, title: x.display, ariaLabel: x.display }, canvas, el('span', { textContent: x.display }));
+    node.addEventListener('click', go);
+    return { places, body: x, node, canvas };
+  };
+  moons = [...list.map((m, i) => button(m, places[i], () => openBody(m.name))), button(b, [{ x: 0, y: 0 }], () => globe.zoom(0))].reverse(); // l'astre, puis ses satellites du plus lointain au plus proche
+  $('system').replaceChildren(...moons.map((m) => m.node), el('p', { hidden: true, textContent: b.soi ? t('influence', { n: num(Math.round(b.soi / 1000)) }) : '' }));
+  // Satellites serrés au centre d'une vaste sphère d'influence (Jool, Duna) : d'abord eux, puis toute la sphère.
+  const family = Math.max(0, ...places.flat().map(({ x, y }) => Math.hypot(x, y))) * 1.15;
+  steps = b.soi && family && family < reach / 3 ? [family, reach] : [reach];
+  globe.setReach(reach);
+  globe.dirty = true;
+}
+function placeMoons() {
+  const disc = globe.disc();
+  if (!disc || !moons.length) return;
+  const { x, y, r, room } = disc, { clientWidth: w, clientHeight: h } = $('system'), b = body();
+  placeSystem($('system-lines'), disc);
+  const note = $('system').lastChild, edge = globe.reach * r;
+  note.hidden = !b.soi || edge > room || r * scaleOf(b).outer > edge * 0.8;
+  note.style.transform = `translate(${x}px, ${y + edge - 26}px) translateX(-50%)`;
+  const taken = note.hidden ? [] : [[x - 95, y + edge - 28, x + 95, y + edge - 6]];
+  for (const { places, body: m, node, canvas } of moons) {
+    const self = m === b, size = self ? 30 : Math.max(24, Math.min(90, (2 * r * m.radius) / b.radius)), half = Math.max(size / 2, m.display.length * 4) + 2;
+    const box = ({ x: dx, y: dy }, named = true) => { const side = named ? half : size / 2; return [x + dx * r - side, y + dy * r - size / 2 - 2, x + dx * r + side, y + dy * r + size / 2 + (named ? 20 : 2)]; };
+    const free = (named) => places.find((p) => { const [x0, y0, x1, y1] = box(p, named); return x0 > 0 && y0 > 0 && x1 < w && y1 < h && !taken.some((o) => o[0] < x1 && o[2] > x0 && o[1] < y1 && o[3] > y0); });
+    // Un astre glisse sur son orbite s'il en cache un autre ; à l'étroit, il perd son nom, puis attend qu'on se rapproche.
+    const roomy = self ? r <= DOT && places[0] : free(true), at = roomy || (!self && free(false));
+    node.hidden = !at;
+    if (!at) continue;
+    taken.push(box(at, !!roomy));
+    node.lastChild.hidden = !roomy;
+    const px = x + at.x * r, py = y + at.y * r;
+    canvas.style.width = canvas.style.height = `${size}px`;
+    canvas.getContext('2d').clearRect(0, 0, 96, 96);
+    canvas.getContext('2d').drawImage(document.querySelector(`[data-body=${m.name}] canvas`), 0, 0, 96, 96);
+    node.style.transform = `translate(${px}px, ${py}px) translate(-50%, -${5 + size / 2}px)`;
+  }
+  const next = nextStep(), label = t(!next ? 'overviewBack' : next < globe.reach ? 'overviewMoons' : b.soi ? 'overviewInfluence' : 'overviewSystem');
+  $('overview').ariaPressed = String(globe.isFar());
+  if ($('overview').title !== label) Object.assign($('overview'), { title: label, ariaLabel: label });
+}
+/** Prochain recul du bouton, en rayons du globe ; 0 pour revenir au globe. */
+const nextStep = () => { const { r, room } = globe.disc(); return steps.find((s) => s * r > room * 1.05) ?? 0; };
+// La molette zoome aussi quand le pointeur est sur un astre ou un véhicule.
+for (const id of ['system', 'orbits']) $(id).addEventListener('wheel', (e) => { e.preventDefault(); $('globe').dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false });
+$('overview').addEventListener('click', () => globe.disc() && globe.zoom(nextStep()));
 /** Orbites autour du globe, dans toutes les vues. Une altitude choisie estompe les véhicules qui n'y passent pas. */
 function showCrafts() {
   const b = body(), crafts = isShown({ id: 'orbiting' }, store.sites) ? orbitersHere() : [];
@@ -365,6 +423,7 @@ function placeCrafts() {
   if (disc) placeOrbits($('orbits'), disc, disc.room, scaleOf(body()));
 }
 function siteNear(e) {
+  if (!isNear()) return null;
   const r = $('globe').getBoundingClientRect();
   const near = shownSites().map((s) => { const p = globe.project(s.lon, s.lat); return { s, d: p ? Math.hypot(p.x + r.left - e.clientX, p.y + r.top - e.clientY) : Infinity }; }).sort((a, b) => a.d - b.d)[0];
   return near?.d < 11 ? near.s : null;
@@ -571,6 +630,7 @@ async function loadMap(name) {
 
 async function openBody(name) {
   if (!bodies.some((b) => b.name === name)) name = 'Kerbin';
+  if (name !== current && globe.isFar()) globe.zoom(0, true);
   current = name;
   biome = null;
   if (!state.subjects.get(name).some((s) => s.sit === situation)) situation = null; // pas de vol sans atmosphère
@@ -659,6 +719,7 @@ function thumb(b) {
   const canvas = document.querySelector(`[data-body=${b.name}] canvas`);
   if (showsVisual(b)) {
     if (!b.biomes.length) return drawThumb(canvas, null, colorsFor(b, 'biomes'));
+    globe.dirty = true;
     if (small[b.name]?.data) return drawThumb(canvas, null, [], { image: small[b.name] });
     small[b.name] ??= readImage(`data/maps/${b.name}_visual.webp`, 256).then((image) => { small[b.name] = image; thumb(b); }).catch(() => { delete small[b.name]; });
     return;
@@ -666,6 +727,7 @@ function thumb(b) {
   const none = !inLayer(state.subjects.get(b.name)).length;
   drawThumb(canvas, maps[b.name], none ? [ABSENT] : colorsFor(b),
     { covered: visible(b), levels: none ? null : levelsFor(b) });
+  globe.dirty = true; // la vue éloignée reprend ces vignettes
 }
 
 /** Altitudes d'une situation sur un astre, « 18–70 km » ; vide au sol. */
@@ -716,6 +778,7 @@ function render() {
   renderAltitudes();
   showCrafts();
   fillStage();
+  showMoons();
   $('pdf-current').textContent = `${b.display} · ${viewName(mode)}`;
   for (const m of MODES) $(`mode-${m}`).setAttribute('aria-pressed', mode === m);
   for (const button of document.querySelectorAll('[data-body]')) {
@@ -1329,13 +1392,19 @@ addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
   if (!$('sites-list').hidden && $('sites-list').offsetParent) { showList(false); $('list-toggle').focus(); } else if (!$('bodies').hidden) closeBodies();
 });
-$('bodies').append(...bodies.map((b) => {
+const bodyButtons = new Map(bodies.map((b) => {
   const moon = b.parent && b.parent !== 'Sun', size = moon ? 34 : 48;
   const canvas = el('canvas', { width: size * 2, height: size * 2 });
   canvas.style.width = canvas.style.height = `${size}px`;
   const button = el('button', { className: moon ? 'moon' : 'planet', data: { body: b.name } }, canvas, b.display, el('span'));
   button.addEventListener('click', () => { openBody(b.name); if (!wide.matches) showBodies(false); });
-  return button;
+  return [b, button];
+}));
+/** Une famille par planète, avec ses lunes ; le Soleil seul en tête. */
+$('bodies').append(...bodies.filter((b) => !b.parent || b.parent === 'Sun').map((b) => {
+  const list = [b, ...(b.parent ? moonsOf(b) : [])], family = el('div', { className: 'family' }, ...list.map((x) => bodyButtons.get(x)));
+  family.style.setProperty('--size', list.length);
+  return family;
 }));
 await openBody(opened.body || store.view.body || 'Kerbin');
 showSource();

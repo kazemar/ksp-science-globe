@@ -27,11 +27,21 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--eva); outline-offset: 2px; }
 
 .stage { position: relative; overflow: hidden; color: #fff; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
-#globe, #rings, #sites, #orbits { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
+#globe, #rings, #sites, #orbits, #system, #system-lines { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
 #globe { display: block; cursor: grab; touch-action: none; }
 #globe:active { cursor: grabbing; }
 #globe:focus-visible { outline-offset: -4px; }
 #rings { position: relative; pointer-events: none; overflow: hidden; fill: none; stroke-linecap: round; }
+/* Vue éloignée : satellites naturels (boutons) et limite de la sphère d'influence. */
+#system, #system-lines { position: relative; pointer-events: none; overflow: hidden; fill: none; }
+#system-lines * { vector-effect: non-scaling-stroke; }
+.path { stroke: var(--mist); stroke-opacity: .4; }
+.influence { stroke: var(--mist); stroke-opacity: .55; stroke-dasharray: 2 6; stroke-linecap: round; stroke-width: 1.6; }
+#system > * { position: absolute; left: 0; top: 0; }
+#system button { pointer-events: auto; display: grid; justify-items: center; gap: 3px; min-width: 44px; padding: 5px; border: 0; border-radius: 8px; background: none; color: #fff; font-size: 14px; font-weight: 600; line-height: 1.1; text-shadow: 0 0 4px var(--space), 0 0 2px var(--space); }
+#system canvas { border-radius: 50%; }
+#system button:hover canvas { box-shadow: 0 0 0 2px #fff, 0 0 14px 2px #ffffff59; }
+#system p { margin: 0; color: var(--mist); font-size: 13px; text-align: center; white-space: nowrap; text-shadow: 0 0 4px var(--space), 0 0 2px var(--space); }
 /* Orbites des véhicules : tracé générique, à l'échelle des anneaux d'altitude. Trait continu et tampon là où un instrument du véhicule sert, tirets ailleurs. */
 #orbits { position: relative; pointer-events: none; overflow: hidden; fill: none; }
 .craft { --orbit: #ffd84a; } /* le blanc est réservé aux situations */
@@ -103,9 +113,10 @@ h1 { font: 700 clamp(44px, 4.4vw, 66px)/1 var(--title); margin: 0; }
 .modes button[aria-pressed=true] { background: #fff; color: #17292f; }
 #layer { display: block; max-width: calc(100% - 12px); margin: 2px 6px 6px auto; min-height: 40px; color: #17292f; background: #fff; border: 0; border-radius: 8px; padding: 0 8px; font-size: 15px; }
 .tools { position: absolute; left: 24px; bottom: 18px; display: flex; gap: 10px; }
-.stage > .tools, .stage > .ramp, #north { grid-area: 1 / 1 / 2 / 2; } /* fin de zone précisée : sinon l'élément s'étend sous la frise des astres */
-#north { position: absolute; left: 24px; bottom: 72px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid #ffffff66; border-radius: 50%; background: #0b2029cc; }
-#north:hover { background: #fff; color: #17292f; }
+.stage > .tools, .stage > .ramp, #north, #overview { grid-area: 1 / 1 / 2 / 2; } /* fin de zone précisée : sinon l'élément s'étend sous la frise des astres */
+#north, #overview { position: absolute; left: 24px; bottom: 72px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 1px solid #ffffff66; border-radius: 50%; background: #0b2029cc; }
+#overview { left: 76px; }
+:is(#north, #overview):hover, #overview[aria-pressed=true] { background: #fff; color: #17292f; }
 .pill { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 16px; border: 1px solid #ffffff66; border-radius: 22px; background: #0b2029cc; font-weight: 600; white-space: nowrap; cursor: pointer; list-style: none; }
 .pill::-webkit-details-marker { display: none; }
 .pill[aria-expanded=true], [open] > .pill { background: #fff; color: #17292f; }
@@ -172,15 +183,23 @@ h1 { font: 700 clamp(44px, 4.4vw, 66px)/1 var(--title); margin: 0; }
 #biome-legend i { flex: none; width: 20px; height: 13px; border: 1px solid #0006; }
 #tip { position: absolute; left: 0; top: 0; background: #fff; color: #17292f; padding: 6px 10px; border-radius: 4px; pointer-events: none; font-size: 14px; line-height: 1.3; white-space: nowrap; }
 #tip b { display: block; font-size: 16px; }
-#bodies { grid-area: 2 / 1; position: relative; display: flex; justify-content: space-between; align-items: flex-end; overflow-x: auto; padding: 14px 20px 12px; background: var(--night); scrollbar-color: var(--mist) transparent; }
+#bodies { grid-area: 2 / 1; position: relative; display: flex; justify-content: space-between; align-items: flex-start; overflow-x: auto; padding: 20px 20px 12px; background: var(--night); scrollbar-color: var(--mist) transparent; }
 #enlarge { display: none; } /* petit écran seulement */
 /* Languette posée sur le bord de la frise. */
 #bodies-close { grid-area: 2 / 1; place-self: start center; position: relative; transform: translateY(-100%); display: grid; place-items: center; width: 68px; height: 28px; padding: 0; border: 0; border-radius: 12px 12px 0 0; background: var(--night); color: #fff; }
 #bodies-close:hover svg { transform: translateY(2px); }
 #bodies[hidden] + #bodies-close { display: none; }
-#bodies button { flex: 1 0 54px; background: none; border: 0; border-radius: 8px; color: #fff; padding: 4px 0; display: grid; justify-items: center; font-size: 14px; line-height: 1.25; }
+/* Arborescence : une ligne en haut relie Kerbol à ses planètes, une ligne à mi-hauteur relie chaque planète à ses lunes. */
+.family { --link: #cfe0e280; position: relative; display: flex; flex: var(--size) 0 auto; }
+.family::before { content: ''; position: absolute; top: -8px; left: 0; right: 0; border-top: 2px solid var(--link); }
+.family:first-child::before { left: 50%; }
+.family:last-child::before { right: 50%; }
+.planet::before { content: ''; position: absolute; top: -8px; left: calc(50% - 1px); height: 12px; border-left: 2px solid var(--link); }
+.moon::before { content: ''; position: absolute; top: 27px; left: -50%; width: 100%; border-top: 2px solid var(--link); }
+#bodies button { position: relative; flex: 1 0 54px; background: none; border: 0; border-radius: 8px; color: #fff; padding: 4px 0; display: grid; justify-items: center; font-size: 14px; line-height: 1.25; }
 #bodies button:hover { background: #ffffff14; }
-#bodies canvas { border-radius: 50%; margin-bottom: 5px; }
+#bodies canvas { position: relative; z-index: 1; border-radius: 50%; margin-bottom: 5px; }
+#bodies .moon canvas { margin-block: 7px 12px; }
 #bodies button span { color: var(--mist); font-size: 13px; }
 #bodies button[aria-current=true] { font-weight: 600; }
 .sheet { --ink: #eef5f4; --soft: #b3cace; --line: #ffffff24; --empty: #ffffff17; color: var(--ink); margin: 16px 16px 16px 0; border-radius: 16px; background: #081a21cc; overflow-y: auto; scrollbar-color: #ffffff59 transparent; color-scheme: dark; }
@@ -419,7 +438,8 @@ h3.by { margin: 20px 0 0; }
   #altitudes b { font-size: 13px; line-height: 1.1; white-space: normal; color: inherit; }
   #altitudes [data-sit=SrfLanded] span { white-space: normal; }
   #altitudes [data-sit=all][aria-pressed=false] { background: #ffffff1f; color: #fff; }
-  #north { left: auto; right: 12px; top: 8px; bottom: auto; }
+  #north, #overview { left: auto; right: 12px; top: 8px; bottom: auto; }
+  #overview { top: 60px; }
   .menus { position: relative; right: auto; grid-area: 5 / 1; min-width: 0; border-radius: 16px; }
   .modes button { padding-inline: 5px; }
   #ore-note { grid-area: 4 / 1; max-width: none; margin: 0 16px; font-size: 14px; }
@@ -429,7 +449,14 @@ h3.by { margin: 20px 0 0; }
   .stage > .tools { position: relative; inset: auto; grid-area: 7 / 1; padding-bottom: 12px; }
   #sites-list { top: auto; bottom: calc(100% + 6px); max-width: 100%; max-height: 50vh; } /* vers le haut : le bas de l'écran est pris */
   #biome-legend { left: 12px; right: auto; top: auto; bottom: 0; max-height: 80%; }
-  #bodies { position: fixed; inset: 200px 0 0; z-index: 4; display: grid; grid-template-columns: repeat(4, 1fr); align-content: start; gap: 12px 4px; overflow-y: auto; padding: 22px 14px; border-radius: 18px 18px 0 0; background: #1c4857; }
+  #bodies { position: fixed; inset: 200px 0 0; z-index: 4; display: block; overflow-y: auto; padding: 22px 10px 22px 26px; border-radius: 18px 18px 0 0; background: #1c4857; }
+  /* Une ligne par planète, avec ses lunes ; la ligne qui part de Kerbol descend à gauche. */
+  .family { padding-bottom: 8px; }
+  .family::before, .family:first-child::before, .family:last-child::before { top: 0; bottom: 0; left: -10px; right: auto; border: 0; border-left: 2px solid var(--link); }
+  .family:first-child::before { top: 27px; }
+  .family:last-child::before { bottom: auto; height: 27px; }
+  .planet::before { top: 27px; left: -10px; width: 50%; height: 0; border: 0; border-top: 2px solid var(--link); }
+  #bodies button { flex: 0 0 calc(100% / 6); }
   #bodies-close { position: fixed; left: calc(50% - 34px); top: 200px; z-index: 4; background: #1c4857; }
   #detail { position: relative; z-index: 2; min-height: calc(100svh - 200px); scroll-margin-top: 200px; padding: 30px 16px; border-radius: 18px 18px 0 0; background: #1c4857; color: var(--ink); }
   #detail::before { content: ''; position: absolute; left: calc(50% - 22px); top: 12px; width: 44px; height: 4px; border-radius: 2px; background: #ffffff66; }

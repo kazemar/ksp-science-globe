@@ -98,15 +98,36 @@ export class Globe {
     this.controls.addEventListener('change', () => { this.dirty = true; });
     this.renderer.setAnimationLoop(() => {
       if (this.flight) this.fly();
+      // De loin, chaque cran de molette compte davantage : jusqu'à cent fois la distance d'ouverture à parcourir.
+      if (this.placed) this.controls.zoomSpeed = 1 + 3.5 * Math.max(0, Math.min(1, Math.log2(this.camera.position.length() / this.fit()) / 2));
       this.controls.update();
       if (!this.dirty) return;
       this.dirty = false;
       this.material.uniforms.eye.value.copy(this.camera.position);
       // Motif plus fin quand on s'approche, par paliers, pour garder une taille lisible à l'écran.
       this.material.uniforms.grain.value = 14 * 2 ** Math.max(0, Math.round(Math.log2(3.6 / (this.camera.position.length() - 1))));
+      const far = this.camera.position.length();
+      if (far > 16 || this.camera.far !== 50) {
+        Object.assign(this.camera, far > 16 ? { near: far - 2, far: far + 2 } : { near: 0.1, far: 50 });
+        this.camera.updateProjectionMatrix();
+      }
       this.renderer.render(this.scene, this.camera);
       onView();
     });
+  }
+
+  reach = 1000; // rayon, en rayons du globe, de ce que le dézoom complet doit montrer
+  setReach(reach) { this.reach = reach; this.limit(); }
+  /** Distance d'où le globe a ce rayon à l'écran, en pixels. */
+  distance(r) { return 1 / Math.sin(Math.atan(((r * 2) / this.placed.h) * HALF_VIEW)); }
+  limit() { if (this.placed) this.controls.maxDistance = this.distance((0.93 * this.placed.room) / this.reach); }
+
+  /** Vue éloignée : le globe est nettement plus petit qu'à l'ouverture. */
+  isFar() { return !!this.placed && this.camera.position.length() > this.fit() * 1.8; }
+  /** Recule jusqu'à montrer ce rayon, en rayons du globe, ou revient à la taille d'ouverture s'il est nul ; `now` : sans mouvement. */
+  zoom(reach, now = matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const from = this.camera.position.length(), to = reach ? this.distance((0.93 * this.placed.room) / reach) : this.fit(), [lon0, lat0] = toLonLat(this.camera.position.clone().normalize());
+    if (now) { this.camera.position.setLength(to); this.look(lon0, lat0); } else this.flight = { lon0, lat0, east: 0, north: 0, from, to, start: performance.now(), time: 1100 };
   }
 
   fill = 0.62; // de quoi loger les anneaux d'altitude
@@ -122,7 +143,8 @@ export class Globe {
     this.placed = { h, room: Math.min(h, w - left - right) / 2, x: (left + w - right) / 2, y: h / 2 };
     this.camera.aspect = w / h;
     this.camera.setViewOffset(w, h, (right - left) / 2, 0, w, h); // met à jour la projection
-    this.camera.position.setLength(zoom * this.fit());
+    this.limit();
+    this.camera.position.setLength(Math.min(this.controls.maxDistance, zoom * this.fit()));
     this.dirty = true;
   }
 
@@ -139,7 +161,7 @@ export class Globe {
   }
 
   /** Distance qui laisse autour du globe la place des anneaux d'altitude. */
-  fit() { return 1 / Math.sin(Math.atan(((this.fill * this.placed.room * 2) / this.placed.h) * HALF_VIEW)); }
+  fit() { return this.distance(this.fill * this.placed.room); }
 
   /** Globe à l'écran, en pixels depuis le coin du canvas : centre, rayon et demi-place libre ; null avant le premier affichage. */
   disc() {
@@ -150,14 +172,16 @@ export class Globe {
 
   /** Tourne vers un point sans à-coup : de 0,9 à 2 secondes selon la distance. Toucher le globe interrompt le mouvement. */
   turnTo(lon, lat) {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return this.look(lon, lat);
+    const from = this.camera.position.length(), to = this.isFar() ? this.fit() : from; // de loin, il faut aussi s'approcher
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.camera.position.setLength(to); return this.look(lon, lat); }
     const [lon0, lat0] = toLonLat(this.camera.position.clone().normalize());
     const east = ((((lon - lon0 + 180) % 360) + 360) % 360) - 180, north = Math.max(-89, Math.min(89, lat)) - lat0; // par le côté le plus court
-    this.flight = { lon0, lat0, east, north, start: performance.now(), time: 900 + 1100 * Math.min(1, Math.hypot(east, north) / 180) };
+    this.flight = { lon0, lat0, east, north, from, to, start: performance.now(), time: 900 + 1100 * Math.min(1, Math.hypot(east, north) / 180) };
   }
   fly() {
-    const { lon0, lat0, east, north, start, time } = this.flight, flight = this.flight;
+    const { lon0, lat0, east, north, from, to, start, time } = this.flight, flight = this.flight;
     const x = Math.min(1, Math.max(0, (performance.now() - start) / time)), eased = x * x * (3 - 2 * x);
+    this.camera.position.setLength(from * (to / from) ** eased);
     this.look(lon0 + east * eased, lat0 + north * eased);
     if (x < 1) this.flight = flight;
   }

@@ -8,7 +8,7 @@ Dépendances : pip install numpy pillow shapely
 Pour chaque astre :
   biomes/<Astre>.png    carte d'indices 2048x1024 (gris = indice * 8 + 4)
   biomes/<Astre>.json   contours vectoriels GeoJSON (longitude / latitude en degrés)
-et bodies.json          rayons, multiplicateurs de science, légendes des biomes
+et bodies.json          rayons, orbites, sphères d'influence, multiplicateurs de science, légendes des biomes
 
 ATTENTION, orientation : dans les cartes brutes de KSP la longitude est inversée et
 décalée de 90° (u = 1 - (lon - 90) / 360). On les redresse ici : à la sortie,
@@ -73,7 +73,10 @@ def read_config(path):
             "display": field(value, "displayName"),
             "color": [round(float(c) * 255) for c in field(value, "color").split(",")[:3]],
         })
-    return float(re.search(r"\bradius = ([\d.E+]+)", text).group(1)), values, biomes
+    number = lambda key: (m := re.search(r"\b%s = ([\d.E+-]+)" % key, text)) and float(m.group(1))
+    # Sphère d'influence et orbite autour du parent, en mètres ; rien pour le Soleil.
+    orbit = {"soi": round(number("sphereOfInfluence")), "orbit": {"sma": number("semiMajorAxis"), "ecc": round(number("eccentricity"), 6)}} if number("semiMajorAxis") else {}
+    return number("radius"), values, biomes, orbit
 
 
 def read_map(path, biomes):
@@ -185,14 +188,14 @@ def main():
     (out / "biomes").mkdir(parents=True, exist_ok=True)
     bodies = []
     for name, display, parent in BODIES:
-        radius, v, biomes = read_config(source / "Configs" / f"{name}.cfg")
+        radius, v, biomes, orbit = read_config(source / "Configs" / f"{name}.cfg")
         for biome in biomes:
             if (name, biome["name"]) in UNREACHABLE:
                 biome["unreachable"] = True
             if biome["name"] in WET.get(name, ()):
                 biome["wet"] = True
         body = {
-            "name": name, "display": display, "parent": parent, "radius": radius,
+            "name": name, "display": display, "parent": parent, "radius": radius, **orbit,
             "atmosphere": name in ATMOSPHERE, "ocean": name in OCEAN,
             "multipliers": {
                 "SrfLanded": float(v["landedDataValue"]), "SrfSplashed": float(v["splashedDataValue"]),

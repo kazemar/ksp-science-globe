@@ -16,6 +16,11 @@ export function ringScale(body, top) {
   const air = body.atmosphere ? [[body.flyingAltitude / 1000, AIR.FlyingLow], [top, AIR.FlyingHigh]] : [];
   return { rings, outer: rings.InSpaceHigh, radius, space, steps: [[0, GROUND], ...air, [space, low]] };
 }
+/** Jusqu'où va le dézoom, en rayons du globe : la sphère d'influence ou, pour le Soleil qui n'en a pas, l'orbite de l'astre le plus lointain. */
+export const reachOf = (body, moons, scale) => orbitRadius((body.soi ?? Math.max(...moons.map((m) => m.orbit.sma * (1 + m.orbit.ecc) * 1.06))) / 1000 - scale.radius, scale);
+export const DOT = 13; // globe plus petit que ce rayon, en pixels : une pastille le remplace, sans anneaux
+/** Part visible de ce qui entoure le globe de près (anneaux, noms d'altitudes, repères) : s'efface quand il devient petit. */
+export const nearness = ({ r, room }, { outer }) => Math.max(0, Math.min(1, ((r * outer) / room - 0.4) / 0.2));
 /** Globe agrandi : les anneaux sortiraient de l'écran, ils s'effacent. */
 const fade = (r, outer, room) => Math.max(0, Math.min(1, (1.6 - (r * outer) / room) / 0.5));
 function arc(r, from, to) {
@@ -55,7 +60,8 @@ export function placeRings(svg, { x, y, r }, room, { rings, outer: last }, label
   const [group, leaders] = svg.children;
   if (!group) return;
   group.setAttribute('transform', `translate(${x} ${y}) scale(${r})`);
-  svg.style.opacity = fade(r, last, room);
+  svg.style.opacity = r > DOT ? fade(r, last, room) : 0;
+  leaders.style.opacity = nearness({ r, room }, { outer: last });
   const outer = Math.min(r * last, room * 0.95), step = Math.max(66, outer * 0.22, ...[...labels].map((label) => label.offsetHeight + 2)); // un nom long prend deux lignes
   const top = Math.min(-0.78 * outer, (-step * (labels.length - 1)) / 2); // liste serrée : centrée sur le globe
   leaders.style.display = labels.length ? '' : 'none';
@@ -115,10 +121,28 @@ export function drawOrbits(svg, crafts, scale) {
     node('circle', { r: 11 }, badge);
     node('path', { d: craft.icon, transform: 'translate(-7.2 -7.2) scale(.6)' }, badge);
     // Places possibles du véhicule sur son orbite, de la plus proche de la place prévue à la plus éloignée.
-    spots.set(badge, Array.from({ length: 73 }, (_, k) => at(where + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 5)));
+    const far = orbitRadius((craft.sma * (1 + craft.ecc)) - scale.radius, scale);
+    spots.set(badge, { far, places: Array.from({ length: 73 }, (_, k) => at(where + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 5)) });
     return group;
   });
 }
+/** Satellites naturels et limite de la sphère d'influence, à la même échelle que le reste. Position sur l'orbite répartie au hasard des places libres, pas celle du jeu.
+ *  Rend, pour chaque satellite, ses places possibles { x, y } en rayons du globe, la préférée en tête. */
+export function drawSystem(svg, moons, scale, reach, bounded) {
+  svg.replaceChildren();
+  const lines = node('g', {}, svg);
+  if (bounded) node('circle', { class: 'influence', r: reach }, lines);
+  return moons.map(({ orbit: { sma, ecc } }, i) => {
+    const where = 35 + i * 137.5, near = where + 90; // angle d'or : deux voisins ne se touchent pas
+    const at = (angle) => {
+      const r = orbitRadius((sma * (1 - ecc ** 2)) / (1 + ecc * Math.cos((angle - near) * RAD)) / 1000 - scale.radius, scale);
+      return { x: r * Math.sin(angle * RAD), y: -r * Math.cos(angle * RAD) };
+    };
+    node('path', { class: 'path', d: `M${Array.from({ length: 180 }, (_, k) => Object.values(at(k * 2)).map((v) => v.toFixed(4)).join(' ')).join('L')}Z` }, lines);
+    return Array.from({ length: 36 }, (_, k) => at(where + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 10));
+  });
+}
+export const placeSystem = (svg, { x, y, r }) => svg.firstChild?.setAttribute('transform', `translate(${x} ${y}) scale(${r})`);
 /** Schéma d'une orbite vue de côté : équateur à plat, orbite penchée de `inc` degrés ; la flèche, sur la moitié avant, donne le sens de parcours. */
 export function drawTilt(svg, inc) {
   svg.replaceChildren();
@@ -138,13 +162,16 @@ const spots = new WeakMap();
 /** Les orbites suivent le globe, et s'effacent avec les anneaux quand il est agrandi.
  *  Orbite trop large pour l'écran : le véhicule glisse sur la partie visible ou, s'il n'y en a pas, reste au bord du cadre avec une flèche. */
 export function placeOrbits(svg, { x, y, r }, room, { outer }) {
-  const seen = fade(r, outer, room), right = x + r * outer, { clientWidth: w, clientHeight: h } = svg; // à droite des anneaux : les noms d'altitudes
+  const seen = fade(r, outer, room), close = nearness({ r, room }, { outer }) > 0, right = close ? x + r * outer : Infinity, { clientWidth: w, clientHeight: h } = svg; // à droite des anneaux : les noms d'altitudes
   const tall = h / 2 - Math.max(EDGE, h * 0.1); // au-dessus des boutons du bas
   svg.style.opacity = seen;
   svg.style.visibility = seen < 0.2 ? 'hidden' : '';
   for (const { firstChild: lines, lastChild: badge } of svg.children) {
     lines.setAttribute('transform', `translate(${x} ${y}) scale(${r})`);
-    const places = spots.get(badge), inside = ([dx, dy]) => x + dx * r > EDGE && x + dx * r < Math.min(right, w - EDGE) && Math.abs(dy * r) < tall;
+    const { far, places } = spots.get(badge);
+    lines.style.display = far * r < 16 ? 'none' : ''; // de loin, une orbite basse se perd sous l'astre
+    badge.style.display = far * r < 34 ? 'none' : '';
+    const inside = ([dx, dy]) => x + dx * r > EDGE && x + dx * r < Math.min(right, w - EDGE) && Math.abs(dy * r) < tall;
     const on = places.find(inside), [dx, dy] = on ?? places[0];
     const k = on ? 1 : Math.min(1, (dx < 0 ? x - EDGE : Math.min(right, w - EDGE) - x) / Math.abs(dx * r), tall / Math.abs(dy * r));
     badge.setAttribute('transform', `translate(${x + dx * r * k} ${y + dy * r * k})`);

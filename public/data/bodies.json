@@ -24,6 +24,11 @@
   "display": "Moho",
   "parent": "Sun",
   "radius": 250000.0,
+  "soi": 9646663,
+  "orbit": {
+   "sma": 5263138304.0,
+   "ecc": 0.2
+  },
   "atmosphere": false,
   "ocean": false,
   "multipliers": {
@@ -165,6 +170,11 @@
   "display": "Eve",
   "parent": "Sun",
   "radius": 700000.0,
+  "soi": 85109365,
+  "orbit": {
+   "sma": 9832684544.0,
+   "ecc": 0.01
+  },
   "atmosphere": true,
   "ocean": true,
   "multipliers": {
@@ -343,6 +353,11 @@
   "display": "Gilly",
   "parent": "Eve",
   "radius": 13000.0,
+  "soi": 126123,
+  "orbit": {
+   "sma": 31500000.0,
+   "ecc": 0.55
+  },
   "atmosphere": false,
   "ocean": false,
   "multipliers": {
@@ -394,6 +409,11 @@
   "display": "Kerbin",
   "parent": "Sun",
   "radius": 600000.0,
+  "soi": 84159286,
+  "orbit": {
+   "sma": 13599840256.0,
+   "ecc": 0.0
+  },
   "atmosphere": true,
   "ocean": true,
   "multipliers": {
@@ -527,6 +547,11 @@
   "display": "Mun",
   "parent": "Kerbin",
   "radius": 200000.0,
+  "soi": 2429559,
+  "orbit": {
+   "sma": 12000000.0,
+   "ecc": 0.0
+  },
   "atmosphere": false,
   "ocean": false,
   "multipliers": {
@@ -718,6 +743,11 @@
   "display": "Minmus",
   "parent": "Kerbin",
   "radius": 60000.0,
+  "soi": 2247428,
+  "orbit": {
+   "sma": 47000000.0,
+   "ecc": 0.0
+  },
   "atmosphere": false,
   "ocean": false,
   "multipliers": {
@@ -829,6 +859,11 @@
   "display": "Duna",
   "parent": "Sun",
   "radius": 320000.0,
+  "soi": 47921949,
+  "orbit": {
+   "sma": 20726155264.0,
+   "ecc": 0.051
+  },
   "atmosphere": true,
   "ocean": false,
   "multipliers": {
@@ -990,6 +1025,11 @@
   "display": "Ike",
   "parent": "Duna",
   "radius": 130000.0,
+  "soi": 1049599,
+  "orbit": {
+   "sma": 3200000.0,
+   "ecc": 0.03
+  },
   "atmosphere": false,
   "ocean": false,
   "multipliers": {
@@ -1091,6 +1131,11 @@
   "display": "Dres",
   "parent": "Sun",
   "radius": 138000.0,
+  "soi": 32832840,
+  "orbit": {
+   "sma": 40839348203.0,
+   "ecc": 0.145
+  },
   "atmosphere": false,
   "ocean": false,
   "multipliers": {
@@ -1192,6 +1237,11 @@
   "display": "Jool",
   "parent": "Sun",
   "radius": 6000000.0,
+  "soi": 2455985185,
+  "orbit": {
+   "sma": 68773560320.0,
+   "ecc": 0.05
+  },
   "atmosphere": true,
   "ocean": false,
   "multipliers": {
@@ -1212,6 +1262,11 @@
   "display": "Laythe",
   "parent": "Jool",
   "radius": 500000.0,
+  "soi": 3723646,
+  "orbit": {
+   "sma": 27184000.0,
+   "ecc": 0.0
+  },
   "atmosphere": true,
   "ocean": true,
   "multipliers": {
@@ -1339,6 +1394,11 @@
   "display": "Vall",
   "parent": "Jool",
   "radius": 300000.0,
+  "soi": 2406401,
+  "orbit": {
+   "sma": 43152000.0,
+   "ecc": 0.0
+  },
   "atmosphere": false,
   "ocean": false,
   "multipliers": {
@@ -1450,6 +1510,11 @@
   "display": "Tylo",
   "parent": "Jool",
   "radius": 600000.0,
+  "soi": 10856518,
+  "orbit": {
+   "sma": 68500000.0,
+   "ecc": 0.0
+  },
   "atmosphere": false,
   "ocean": false,
   "multipliers": {
@@ -1561,6 +1626,11 @@
   "display": "Bop",
   "parent": "Jool",
   "radius": 65000.0,
+  "soi": 1221061,
+  "orbit": {
+   "sma": 128500000.0,
+   "ecc": 0.235
+  },
   "atmosphere": false,
   "ocean": false,
   "multipliers": {
@@ -1632,6 +1702,11 @@
   "display": "Pol",
   "parent": "Jool",
   "radius": 44000.0,
+  "soi": 1042139,
+  "orbit": {
+   "sma": 179890000.0,
+   "ecc": 0.17085
+  },
   "atmosphere": false,
   "ocean": false,
   "multipliers": {
@@ -1693,6 +1768,11 @@
   "display": "Eeloo",
   "parent": "Sun",
   "radius": 210000.0,
+  "soi": 119082942,
+  "orbit": {
+   "sma": 90118820000.0,
+   "ecc": 0.26
+  },
   "atmosphere": false,
   "ocean": false,
   "multipliers": {
