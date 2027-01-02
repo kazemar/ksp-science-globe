@@ -41,9 +41,16 @@ button { cursor: pointer; }
 .craft.off { opacity: .3; }
 .craft:hover { opacity: 1; }
 .craft:hover .orbit { stroke-opacity: 1; stroke-width: 2.2; stroke-dasharray: none; }
-#rings path, #rings .limit { vector-effect: non-scaling-stroke; }
-.air { stroke: #7cc0ee; stroke-opacity: .13; }
-.limit { stroke: #a9d8f7; stroke-opacity: .45; stroke-dasharray: 3 7; }
+#rings path { vector-effect: non-scaling-stroke; }
+/* Bande d'une situation : la teinte de son anneau, en plus clair. L'opacité compense les teintes que le fond bleu éteint. */
+.band { --tint: 85%; --see: .42; stroke: color-mix(in srgb, var(--hue) var(--tint), #fff); stroke-opacity: var(--see); }
+.band[data-sit=SrfLanded] { --tint: 72%; --see: .75; }
+.band[data-sit=FlyingLow] { --see: .4; }
+.band[data-sit=FlyingHigh] { --see: .5; }
+.band[data-sit=InSpaceLow] { --see: .55; }
+.band[data-sit=InSpaceHigh] { --tint: 96%; --see: .6; }
+.band.on { --see: .85; }
+.band.off { opacity: .4; }
 .halo { stroke: #fff; stroke-opacity: .07; }
 .track { stroke: #fff; stroke-opacity: .1; stroke-width: 5; }
 .edge { stroke: #fff; stroke-opacity: .3; stroke-width: 6.6; } /* liseré : le bleu le plus sombre reste visible sur le fond */

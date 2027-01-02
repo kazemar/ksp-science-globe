@@ -18,8 +18,8 @@ test('anneaux : resserrés autour d\'un astre sans atmosphère', () => {
 test('orbites : chaque altitude tombe dans la bande de sa situation', () => {
   const kerbin = { atmosphere: true, flying: 18, top: 70, space: 250 }, mun = { atmosphere: false, flying: 18, space: 60 };
   const r = (km, bounds) => orbitRadius(km, bounds);
-  assert.ok(r(71, kerbin) > 1.34 && r(249, kerbin) < 1.46 && r(251, kerbin) > 1.46 && r(1e6, kerbin) < 1.6);
-  assert.ok(r(10, mun) > 1.13 && r(59, mun) < 1.26 && r(61, mun) > 1.26);
+  assert.ok(r(71, kerbin) > 1.27 && r(249, kerbin) < 1.41 && r(251, kerbin) > 1.41 && r(1e6, kerbin) < 1.51);
+  assert.ok(r(10, mun) > 1.065 && r(59, mun) < 1.2 && r(61, mun) > 1.2 && r(1e6, mun) < 1.32);
   for (const b of [kerbin, mun]) for (let km = 1; km < 5000; km += 7) assert.ok(r(km + 7, b) > r(km, b), String(km));
   assert.equal(r(-5, mun), r(0, mun));
 });

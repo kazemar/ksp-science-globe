@@ -1,8 +1,9 @@
 // Anneaux d'avancement par altitude autour du globe. Unité : le rayon du globe ; l'épaisseur de l'atmosphère est exagérée.
+// Chaque anneau est le bord extérieur de sa situation : la bande colorée va de l'anneau précédent, ou du globe, jusqu'à lui.
 const NS = 'http://www.w3.org/2000/svg';
 const AIR = { SrfLanded: 1.065, FlyingLow: 1.165, FlyingHigh: 1.27, InSpaceLow: 1.41, InSpaceHigh: 1.51 };
 const AIRLESS = { SrfLanded: 1.065, InSpaceLow: 1.2, InSpaceHigh: 1.32 };
-const OUTER = AIR.InSpaceHigh, TOP = (AIR.FlyingHigh + AIR.InSpaceLow) / 2; // TOP : limite de l'atmosphère
+const OUTER = AIR.InSpaceHigh;
 const SPAN = 150; // les anneaux vont de -150° à 150°, ouverts en bas
 const RAD = Math.PI / 180;
 
@@ -22,9 +23,11 @@ function node(tag, attributes, parent) {
 export function drawRings(svg, { levels, atmosphere, selected }) {
   svg.replaceChildren();
   const group = node('g', { class: 'rings' }, svg), leaders = node('g', { class: 'leaders' }, svg);
-  if (atmosphere) {
-    node('circle', { r: (1 + TOP) / 2, class: 'air', 'stroke-width': TOP - 1 }, group);
-    node('circle', { r: TOP, class: 'limit' }, group);
+  let inner = 1;
+  for (const { id } of levels) {
+    const r = radii(atmosphere)[id];
+    node('circle', { r: (inner + r) / 2, class: id === selected ? 'band on' : selected ? 'band off' : 'band', 'data-sit': id, 'stroke-width': r - inner }, group);
+    inner = r;
   }
   for (const { id, ratio } of levels) {
     const r = radii(atmosphere)[id], ring = node('g', { 'data-sit': id, class: id === selected ? 'on' : '' }, group);
@@ -63,11 +66,10 @@ export function placeRings(svg, { x, y, r }, room, atmosphere, labels) {
 
 /** Distance au centre du globe, en rayons, d'une altitude en km : même échelle que les anneaux, où chaque situation occupe sa bande. `bounds` : limites en km, du sol à l'espace haut. */
 export function orbitRadius(km, { atmosphere, flying, top, space }) {
-  const low = atmosphere ? [[0, 1.02], [flying, (AIR.FlyingLow + AIR.FlyingHigh) / 2], [top, TOP], [space, (AIR.InSpaceLow + AIR.InSpaceHigh) / 2]]
-    : [[0, (AIRLESS.SrfLanded + AIRLESS.InSpaceLow) / 2], [space, (AIRLESS.InSpaceLow + AIRLESS.InSpaceHigh) / 2]];
+  const ring = radii(atmosphere), low = [[0, ring.SrfLanded], ...(atmosphere ? [[flying, ring.FlyingLow], [top, ring.FlyingHigh]] : []), [space, ring.InSpaceLow]];
   const i = low.findIndex(([at]) => km < at);
   if (i === 0) return low[0][1];
-  if (i < 0) return low.at(-1)[1] + 0.13 * (1 - space / km); // sans limite haute : la distance s'écrase vers l'extérieur
+  if (i < 0) return low.at(-1)[1] + 0.85 * (ring.InSpaceHigh - ring.InSpaceLow) * (1 - (space / km) ** 2); // sans limite haute : la distance s'écrase vers l'extérieur
   const [[a, from], [b, to]] = [low[i - 1], low[i]];
   return from + ((km - a) / (b - a)) * (to - from);
 }
