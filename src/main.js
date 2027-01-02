@@ -1279,7 +1279,7 @@ function renderPalettes() { $('palette-list').replaceChildren(...[...PALETTES, .
     remove.addEventListener('click', () => removePalette(p));
     const rename = el('button', { textContent: t('paletteRename'), ariaLabel: t('paletteRenameName', { name: p.name }) });
     rename.addEventListener('click', () => renamePalette(p, row));
-    row.append(rename, remove);
+    row.append(el('div', { className: 'actions' }, rename, remove));
   }
   return row;
 })); }
