@@ -203,6 +203,7 @@ export default {
   noSave: 'Kein Spielstand',
   exampleInfo: 'zum Ausprobieren, ersetze es durch dein eigenes',
   inSave: 'Berichte im Spielstand: {count}',
+  plugHint: 'Klick auf den Stecker, um deinen Spielstand oder Beispieldaten zu laden.',
   noSaveInfo: 'hake von Hand ab oder öffne dein Spiel',
   defsLoaded: { one: '{n} Experiment geladen', other: '{n} Experimente geladen' },
   namesLoaded: 'Namen der Experimente geladen',

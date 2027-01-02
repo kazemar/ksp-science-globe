@@ -203,6 +203,7 @@ export default {
   noSave: 'Aucune sauvegarde',
   exampleInfo: 'pour essayer, remplace-la par la tienne',
   inSave: '{readings} dans la sauvegarde',
+  plugHint: "Clique sur la prise pour charger ta sauvegarde ou des données d'exemple.",
   noSaveInfo: 'coche à la main ou ouvre ta partie',
   defsLoaded: { one: '{n} expérience chargée', other: '{n} expériences chargées' },
   namesLoaded: 'noms des expériences chargés',

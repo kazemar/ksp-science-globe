@@ -203,6 +203,7 @@ export default {
   noSave: 'Ninguna partida',
   exampleInfo: 'para probar, sustitúyela por la tuya',
   inSave: '{readings} en la partida',
+  plugHint: 'Haz clic en el enchufe para cargar tu partida o datos de ejemplo.',
   noSaveInfo: 'marca a mano o abre tu partida',
   defsLoaded: { one: '{n} experimento cargado', other: '{n} experimentos cargados' },
   namesLoaded: 'nombres de los experimentos cargados',

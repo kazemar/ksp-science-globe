@@ -205,6 +205,7 @@ export default {
   noSave: 'No save',
   exampleInfo: 'just to try it out, replace it with your own',
   inSave: '{readings} in the save',
+  plugHint: 'Click the plug to load your save or sample data.',
   noSaveInfo: 'check boxes by hand or open your game',
   defsLoaded: { one: '{n} experiment loaded', other: '{n} experiments loaded' },
   namesLoaded: 'experiment names loaded',

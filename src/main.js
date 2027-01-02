@@ -879,6 +879,7 @@ function refresh() {
   state = buildState(bodies, { experiments: mergeDefinitions(store.definitions, store.names, language().id), save: store.save, manual: manual(), choices: choices(), spoilers: store.spoilers });
   renderSites();
   refreshVessel();
+  showHint();
   $('mods').replaceChildren(...state.content.map(({ name, detected, on }) => {
     const box = el('input', { type: 'checkbox', checked: on }), auto = t(detected ? 'detected' : 'notDetected');
     box.addEventListener('change', () => {
@@ -1226,6 +1227,10 @@ function onConfirm(button, message, needed, action) {
   });
 }
 const hasGame = () => !!store.save; // partie du joueur, partagée ou d'exemple : en charger une autre la remplace
+/** Bulle qui montre la prise : tant que rien n'est chargé ni coché, et qu'aucun panneau n'est ouvert à sa place. */
+function showHint() {
+  $('plug-hint').hidden = !!guest || hasGame() || !!Object.keys(manual()).length || Object.values(PANELS).some((id) => !$(id).hidden);
+}
 function showStatus() {
   disarm();
   $('save-title').textContent = store.example ? t('exampleGame') : store.save?.title || t('noSave');
@@ -1346,6 +1351,7 @@ function showPanel(id, open) {
     $(panel).hidden = button !== id || !open;
     $(button).setAttribute('aria-expanded', String(!$(panel).hidden));
   }
+  showHint();
 }
 for (const [id, panel] of Object.entries(PANELS)) $(id).addEventListener('click', () => showPanel(id, $(panel).hidden));
 $('add-defs').addEventListener('click', () => $('file').click());

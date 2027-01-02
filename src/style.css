@@ -338,6 +338,9 @@ dialog .buttons button { background: #fff; }
 #loaded-file { padding: 8px 10px; border-radius: 6px; background: #1b7338; color: #fff; overflow-wrap: anywhere; }
 .buttons #reset { background: #b3261e; border-color: #b3261e; color: #fff; }
 .plug { display: grid; justify-items: center; gap: 2px; }
+/* Bulle qui invite à cliquer sur la prise, la flèche au milieu de celle-ci. */
+#plug-hint { position: relative; width: fit-content; max-width: 300px; margin: 12px 20px 8px; padding: 10px 14px; border-radius: 10px; background: #fff; color: #17292f; font-size: 15px; font-weight: 600; line-height: 1.35; text-wrap: balance; }
+#plug-hint::before { content: ''; position: absolute; top: -7px; left: 33px; width: 16px; height: 16px; border-radius: 3px 0 0; background: inherit; transform: rotate(45deg); }
 .plug time { font-size: 12px; line-height: 1.2; white-space: nowrap; color: var(--soft); font-variant-numeric: tabular-nums; }
 #open g { transition: transform .35s ease-out; }
 #open .socket { transform: translateX(-7px); }
@@ -465,6 +468,8 @@ h3.by { margin: 20px 0 0; }
   #save-info.error { white-space: normal; }
   #game, .source > .buttons span { display: none; }
   .source > .buttons { flex-wrap: nowrap; padding-left: 10px; }
+  #plug-hint { position: absolute; top: calc(var(--bar) + 10px); right: 64px; z-index: 2; max-width: 184px; margin: 0; font-size: 14px; box-shadow: 0 6px 20px #0009; } /* par-dessus le globe, qui ne bouge pas */
+  #plug-hint::before { left: auto; right: 138px; }
   .source > .buttons button { min-width: 42px; }
   #resume { white-space: nowrap; }
   .panel { flex-basis: 100%; }

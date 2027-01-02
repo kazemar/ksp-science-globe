@@ -203,6 +203,7 @@ export default {
   noSave: '没有存档',
   exampleInfo: '仅供试用，请换成你自己的存档',
   inSave: '存档中有 {readings}',
+  plugHint: '点击插头，加载你的存档或示例数据。',
   noSaveInfo: '手动勾选，或打开你的存档',
   defsLoaded: '已加载 {n} 个实验',
   namesLoaded: '已加载实验名称',
