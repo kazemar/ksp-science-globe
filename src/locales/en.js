@@ -163,7 +163,6 @@ export default {
   experiment: 'Experiment',
   layerTitle: 'Display by altitude (Progress view)',
   layerEvery: 'All',
-  hideBodies: 'Hide celestial bodies',
   north: 'Face north again',
   influence: 'Sphere of influence: {n} km',
   overviewInfluence: 'Show the whole sphere of influence',

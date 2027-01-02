@@ -161,7 +161,6 @@ export default {
   experiment: 'Expérience',
   layerTitle: "Affichage en fonction de l'altitude (vue Avancement)",
   layerEvery: 'Tout',
-  hideBodies: 'Masquer les astres',
   north: 'Réorienter la vue vers le nord',
   influence: 'Sphère d\'influence : {n} km',
   overviewInfluence: 'Voir toute la sphère d\'influence',
