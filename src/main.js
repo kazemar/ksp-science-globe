@@ -9,7 +9,7 @@ import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
 import { drawOrbits, drawRings, drawTilt, placeOrbits, drawSystem, nearness, placeRings, placeSystem, DOT, reachOf, ringAt, ringScale } from './rings.js';
-import { BIOME_BIT, ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
+import { BIOME_BIT, ORE_COLOR, altitudeAt, dimmed, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
 import { parseAny } from './sfs.js';
@@ -119,7 +119,7 @@ const swatchStep = (label, color) => {
   return el('span', { className: 'step' }, box, label);
 };
 const heightLegend = (relief) => heightSteps(relief.scale, relief.ocean).map((s) => ({ label: s.sea ? t('sea') : t(s.more ? 'metersMore' : 'meters', { n: num(s.meters) }), color: s.color }));
-const VEIL = [33, 74, 89]; // teinte des zones non scannées dans le shader de globe.js
+const VEIL = [33, 74, 89]; // teinte des zones non scannées tant que le visuel n'est pas chargé, comme dans le shader de globe.js
 const oreLegend = () => [{ label: t('ore'), color: ORE_COLOR }];
 /** Légende, barres et cases suivent le jeu de couleurs choisi. L'inversion ne touche que le globe, les vignettes et la
  *  légende : cases cochées et barres gardent la teinte foncée, sinon la coche blanche disparaît. */
@@ -131,7 +131,7 @@ function applyPalette() {
 }
 function renderRamp() {
   const p = palette(), css = (c) => `rgb(${c})`, relief = picture() === 'height' && surfaceOf(current, 'height');
-  const swatches = relief ? heightLegend(relief) : picture() === 'ore' && body().biomes.length ? [...oreLegend(), { label: t('notMapped'), color: VEIL }] : null;
+  const swatches = relief ? heightLegend(relief) : picture() === 'ore' && body().biomes.length ? [...oreLegend(), { label: t('notMapped'), color: groundColor() }] : null;
   $('ramp').hidden = mode !== 'progress' && !swatches;
   $('ramp').classList.toggle('pair', swatches?.length === 2);
   $('ramp').replaceChildren(...(swatches ? swatches.map((s) => swatchStep(s.label, s.color)) : rampSteps().map(({ label: text, index: i }) => {
@@ -204,10 +204,29 @@ function veilGlobe() {
   const b = body(), waiting = isSurface(picture()) && b.biomes.length && !surfaceOf(b.name, picture()), veil = veilBit(b);
   globe.setCoverage(waiting ? BLANK : veil && !isBare(b) ? coverageOf(store.save, b.name).cells : null, veil || layerBit());
 }
+/** Sous les zones pas encore scannées, le visuel de l'astre plutôt qu'un fond uni. */
+async function showGround(b) {
+  const under = !!veilBit(b) && !isBare(b);
+  globe.setGround(under ? surfaceOf(b.name, 'visual') : null);
+  if (!under || surfaceOf(b.name, 'visual')) return;
+  const image = await loadSurface(b, 'visual');
+  if (current !== b.name || !veilBit(b) || isBare(b)) return;
+  globe.setGround(image);
+  renderRamp();
+}
+/** Teinte moyenne du fond, pour la légende. */
+function groundColor() {
+  const image = surfaceOf(current, 'visual'), sum = [0, 0, 0];
+  if (!image) return VEIL;
+  const step = Math.floor(image.data.length / 4 / 2000);
+  for (let i = 0; i < 2000; i++) for (let k = 0; k < 3; k++) sum[k] += image.data[i * step * 4 + k] / 2000;
+  return dimmed(sum).map(Math.round);
+}
 /** Affiche la carte voulue dès qu'elle est prête, si la vue n'a pas changé entre-temps. */
 async function showSurface() {
   const b = body(), m = picture(), ready = surfaceOf(b.name, m);
   globe.setSurface(ready);
+  showGround(b).catch(fail);
   if (ready || !isSurface(m) || !b.biomes.length) return;
   try {
     await loadSurface(b, m);
@@ -720,18 +739,21 @@ const ABSENT = [120, 138, 144]; // astre sans la couche choisie, un vol sans atm
 /** Vue Visuel, ou sans sauvegarde. Dans ce cas, rien à montrer de la partie : la vignette prend le visuel de l'astre, sauf relevés cochés à la main ou biomes dévoilés. */
 const showsVisual = (b) => mode === 'visual' || (!store.save && (mode === 'progress' ? !Object.keys(manual()).length : picture(mode, b) !== 'biomes'));
 const small = {}; // visuels réduits, chargés au besoin
+function loadSmall(b) { small[b.name] ??= readImage(`data/maps/${b.name}_visual.webp`, 256).then((image) => { small[b.name] = image; thumb(b); }).catch(() => { delete small[b.name]; }); }
 function thumb(b) {
   const canvas = document.querySelector(`[data-body=${b.name}] canvas`);
-  if (showsVisual(b)) {
+  if (showsVisual(b) || isBare(b)) {
     if (!b.biomes.length) return drawThumb(canvas, null, colorsFor(b, 'biomes'));
     globe.dirty = true;
     if (small[b.name]?.data) return drawThumb(canvas, null, [], { image: small[b.name] });
-    small[b.name] ??= readImage(`data/maps/${b.name}_visual.webp`, 256).then((image) => { small[b.name] = image; thumb(b); }).catch(() => { delete small[b.name]; });
+    loadSmall(b);
     return;
   }
+  const covered = visible(b);
+  if (covered && !small[b.name]) loadSmall(b);
   const none = !inLayer(state.subjects.get(b.name)).length;
   drawThumb(canvas, maps[b.name], none ? [ABSENT] : colorsFor(b),
-    { covered: visible(b), levels: none ? null : levelsFor(b) });
+    { covered, levels: none ? null : levelsFor(b), ground: small[b.name]?.data ? small[b.name] : null });
   globe.dirty = true; // la vue éloignée reprend ces vignettes
 }
 

@@ -13,6 +13,9 @@ export const pictureOf = (bit) => (bit & (1 | 2) ? 'height' : bit & (4 | 64) ? '
 /** Couche à voiler hors des zones scannées, ou 0. `revealed` : le joueur a choisi de dévoiler les biomes. */
 export const maskOf = (bit, revealed) => (!revealed || bit & COVERAGE_ONLY ? bit : 0);
 
+/** Visuel d'une zone pas encore scannée : assombri, pour que les zones scannées ressortent. Même calcul dans le shader de globe.js. */
+export const dimmed = (c) => [0, 1, 2].map((k) => c[k] * 0.8 + [13, 33, 43][k] * 0.2);
+
 const SEA = [38, 84, 122];
 const STOPS = [[44, 98, 82], [122, 160, 98], [228, 210, 146], [190, 128, 80], [130, 86, 74], [246, 243, 239]];
 

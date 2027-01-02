@@ -4,7 +4,7 @@ import {
   Vector2, Vector3, WebGLRenderer,
 } from 'three';
 import { BLANK, INK, hasInk } from './palettes.js';
-import { pixelAt } from './relief.js';
+import { dimmed, pixelAt } from './relief.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 const RAD = Math.PI / 180;
@@ -37,11 +37,11 @@ export class Globe {
     this.palette = new DataTexture(new Uint8Array(32 * 4), 32, 1, RGBAFormat);
     this.blank = this.indexTexture({ width: 1, height: 1, data: new Uint8Array(1) });
     this.material = new ShaderMaterial({
-      uniforms: { surface: { value: null }, textured: { value: 0 }, patterned: { value: 0 }, grain: { value: 16 }, scan: { value: null }, masked: { value: 0 }, index: { value: this.blank }, palette: { value: this.palette }, eye: { value: new Vector3() } },
+      uniforms: { surface: { value: null }, textured: { value: 0 }, ground: { value: null }, grounded: { value: 0 }, patterned: { value: 0 }, grain: { value: 16 }, scan: { value: null }, masked: { value: 0 }, index: { value: this.blank }, palette: { value: this.palette }, eye: { value: new Vector3() } },
       vertexShader: 'varying vec3 p; void main(){ p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
       // La position est convertie en longitude / latitude par pixel : pas de couture ni de pincement aux pôles.
       fragmentShader: `
-        uniform sampler2D index, palette, scan, surface; uniform float masked, textured, patterned, grain; uniform vec3 eye; varying vec3 p;
+        uniform sampler2D index, palette, scan, surface, ground; uniform float masked, textured, grounded, patterned, grain; uniform vec3 eye; varying vec3 p;
         float ink(float d) { float w = fwidth(d); return 1. - smoothstep(-w, w, d); }
         float stripe(float v) { return ink(abs(fract(v) - .5) - .19); }
         // Motifs posés sur les faces d'un cube projeté : ils tournent avec le globe sans se resserrer aux pôles.
@@ -65,7 +65,7 @@ export class Globe {
           if (masked > .5) {
             // Grille SCANsat : la texture est rangée par longitude, donc axes échangés ; sud en premier.
             float seen = texture2D(scan, vec2(1. - uv.y, uv.x)).r;
-            if (seen < .5) c = vec3(.13, .29, .35);
+            if (seen < .5) c = grounded > .5 ? mix(vec3(.051, .129, .169), texture2D(ground, uv).rgb, .8) : vec3(.13, .29, .35);
           }
           float facing = max(dot(n, normalize(eye - n)), 0.);
           gl_FragColor = vec4(c * (.62 + .38 * pow(facing, .55)), 1.);
@@ -244,14 +244,18 @@ export class Globe {
   }
 
   /** Image RGBA { width, height, data } posée à la place des couleurs de biomes, ou null. */
-  setSurface(image) {
-    if (image === this.shownSurface) return;
-    this.shownSurface = image;
-    const { surface, textured } = this.material.uniforms;
-    surface.value?.dispose();
-    surface.value = image && new DataTexture(image.data, image.width, image.height, RGBAFormat);
-    if (image) Object.assign(surface.value, { minFilter: LinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping, needsUpdate: true });
-    textured.value = image ? 1 : 0;
+  setSurface(image) { this.setImage('surface', 'textured', image); }
+  /** Visuel montré, assombri, sous les zones voilées ; null : teinte unie. */
+  setGround(image) { this.setImage('ground', 'grounded', image); }
+  shown = {};
+  setImage(name, flag, image) {
+    if (image === this.shown[name]) return;
+    this.shown[name] = image;
+    const texture = this.material.uniforms[name];
+    texture.value?.dispose();
+    texture.value = image && new DataTexture(image.data, image.width, image.height, RGBAFormat);
+    if (image) Object.assign(texture.value, { minFilter: LinearFilter, magFilter: LinearFilter, wrapS: RepeatWrapping, needsUpdate: true });
+    this.material.uniforms[flag].value = image ? 1 : 0;
     this.dirty = true;
   }
 
@@ -312,7 +316,7 @@ export class Globe {
 }
 
 /** Vignette 2D d'un astre pour le sélecteur. */
-export function drawThumb(canvas, map, colors, { covered = null, levels = null, image = null } = {}, lon0 = -90) {
+export function drawThumb(canvas, map, colors, { covered = null, levels = null, image = null, ground = null } = {}, lon0 = -90) {
   const s = canvas.width, ctx = canvas.getContext('2d'), img = ctx.createImageData(s, s);
   for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
     const px = ((x + 0.5) / s) * 2 - 1, py = 1 - ((y + 0.5) / s) * 2, d = px * px + py * py;
@@ -322,7 +326,7 @@ export function drawThumb(canvas, map, colors, { covered = null, levels = null, 
     const lat = Math.asin(py) / RAD;
     const i = image ? 0 : biomeAt(map, lon, lat), at = image && pixelAt(image, lon, lat) * 4;
     let c = image ? image.data.subarray(at, at + 3) : colors[i] ?? colors[0];
-    if (covered && !covered(lon, lat)) c = [46, 82, 96];
+    if (covered && !covered(lon, lat)) c = ground ? dimmed(ground.data.subarray(pixelAt(ground, lon, lat) * 4)) : [46, 82, 96];
     else if (levels) c = hasInk(levels[i] ?? levels[0], x / 10, y / 10) ? INK : BLANK;
     const shade = 0.62 + 0.38 * Math.sqrt(pz);
     img.data.set([c[0] * shade, c[1] * shade, c[2] * shade, Math.min(255, (1 - Math.sqrt(d)) * s * 255)], (y * s + x) * 4);
