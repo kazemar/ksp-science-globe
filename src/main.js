@@ -281,9 +281,10 @@ const VIEW = {
     placeAxis();
     const { x, y, r, w, h } = globe.disc(), now = [x, y, r, w, h].map((v) => v.toFixed(2)).join();
     if (now === settled) return;
+    const fresh = !settled; // après touch() : tailles et images à relire ; pendant un zoom, non
     settled = now;
-    placeAltitudes();
-    placeMoons();
+    placeAltitudes(fresh);
+    placeMoons(fresh);
   },
 };
 /** Carte plane (2D) ou globe (3D), créés au besoin : le navigateur n'a pas à savoir faire de la 3D pour la vue 2D. */
@@ -400,11 +401,13 @@ function renderAltitudes() {
     ...sums.map((s) => choice(s.id, s, el('b', { textContent: sitName(s.id) }), el('span', { textContent: bandText(b, s.id) || t('onGround') }))));
   touch();
 }
-function placeAltitudes() {
+let tallest = 0; // hauteur de la plus haute étiquette d'altitude, mesurée une fois pour toutes les images d'un zoom
+function placeAltitudes(fresh) {
   const disc = globe.disc();
+  if (fresh) tallest = Math.max(0, ...[...$('altitudes').children].map((label) => label.offsetHeight));
   $('altitudes').style.opacity = wide.matches && disc ? nearness(disc, scaleOf(body())) : '';
   $('altitudes').style.visibility = $('altitudes').style.opacity === '0' ? 'hidden' : '';
-  if (disc && mode === 'progress') placeRings($('rings'), disc, disc.room, scaleOf(body()), wide.matches ? [...$('altitudes').children] : []);
+  if (disc && mode === 'progress') placeRings($('rings'), disc, disc.room, scaleOf(body()), wide.matches ? [...$('altitudes').children] : [], tallest);
 }
 
 /** Zone masquée par le choix de ne pas dévoiler les biomes. */
@@ -458,7 +461,7 @@ function placeAxis() {
   const disc = globe.disc(), d = disc && disc.r > 2 * DOT ? globe.axis().map((run) => `M${run.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`).join('') : '';
   for (const path of $('axis').children) path.setAttribute('d', d);
 }
-function placeMoons() {
+function placeMoons(fresh) {
   const disc = globe.disc();
   if (!disc || !moons.length) return;
   const { x, y, r, w, h, room } = disc, b = body();
@@ -474,13 +477,15 @@ function placeMoons() {
     // Un astre glisse sur son orbite s'il en cache un autre ; à l'étroit, il perd son nom, puis attend qu'on se rapproche.
     const roomy = self ? r <= DOT && places[0] : free(true), at = roomy || (!self && free(false));
     node.hidden = !at;
+    if (fresh) {
+      canvas.getContext('2d').clearRect(0, 0, 96, 96);
+      canvas.getContext('2d').drawImage(document.querySelector(`[data-body=${m.name}] canvas`), 0, 0, 96, 96);
+    }
     if (!at) continue;
     taken.push(box(at, !!roomy));
     node.lastChild.hidden = !roomy;
     const px = x + at.x * r, py = y + at.y * r;
     canvas.style.width = canvas.style.height = `${size}px`;
-    canvas.getContext('2d').clearRect(0, 0, 96, 96);
-    canvas.getContext('2d').drawImage(document.querySelector(`[data-body=${m.name}] canvas`), 0, 0, 96, 96);
     node.style.transform = `translate(${px}px, ${py}px) translate(-50%, -${5 + size / 2}px)`;
   }
   placeOverview();

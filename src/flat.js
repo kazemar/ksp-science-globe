@@ -1,6 +1,6 @@
 // Carte plane de la vue 2D, pour les ordinateurs peu puissants : mêmes méthodes que Globe (globe.js), sans WebGL.
 // La carte n'est peinte que si son contenu change ; la déplacer ou la zoomer ne fait que recopier l'image.
-import { biomeAt, isFrame } from './globe.js';
+import { biomeAt, ease, isFrame, wheelStep } from './globe.js';
 import { BLANK, INK, hasInk } from './palettes.js';
 import { dimmed, pixelAt } from './relief.js';
 
@@ -26,10 +26,11 @@ export class FlatMap {
     const fingers = new Map();
     let down = null, moved = false;
     const spread = () => { const [a, b] = [...fingers.values()]; return { at: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], gap: Math.hypot(a[0] - b[0], a[1] - b[1]) }; };
-    canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.zoomAt(this.spot(e), this.zoomed * 1.0015 ** -e.deltaY); }, { passive: false });
+    canvas.addEventListener('wheel', (e) => { e.preventDefault(); this.wheel(e); }, { passive: false });
     canvas.addEventListener('pointerdown', (e) => {
       fingers.set(e.pointerId, [e.clientX, e.clientY]);
       canvas.setPointerCapture(e.pointerId);
+      this.goal = null;
       if (fingers.size === 1) { down = [e.clientX, e.clientY]; moved = false; } else moved = true;
     });
     canvas.addEventListener('pointermove', (e) => {
@@ -62,7 +63,13 @@ export class FlatMap {
   /** Demande une image, dessinée au prochain rafraîchissement de l'écran. */
   set dirty(on) {
     if (!on || this.waiting || this.asleep) return;
-    this.waiting = requestAnimationFrame(() => { this.waiting = 0; if (!this.asleep && this.placed) { this.draw(); this.onView(); } });
+    this.waiting = requestAnimationFrame((now) => {
+      this.waiting = 0;
+      if (this.asleep || !this.placed) return;
+      if (this.goal) this.approach(now);
+      this.draw();
+      this.onView();
+    });
   }
   sleep() { this.asleep = true; }
   wake() { this.asleep = false; this.resize(); }
@@ -90,6 +97,18 @@ export class FlatMap {
     this.pan = [clamp(this.pan[0] + dx, Math.max(0, (wide - box.w) / 2)), clamp(this.pan[1] + dy, Math.max(0, (wide / 2 - box.h) / 2))];
     this.dirty = true;
   }
+  goal = null; // zoom demandé à la molette, pas encore atteint : { to, at, tick }
+  /** Chaque cran ne change que le but, rejoint en douceur. */
+  wheel(e) {
+    const to = Math.max(1, Math.min(CLOSEST, (this.goal?.to ?? this.zoomed) * 1.16 ** -wheelStep(e)));
+    this.goal = { to, at: this.spot(e), tick: this.goal?.tick };
+    this.dirty = true;
+  }
+  approach(now) {
+    const { to, at, tick = now - 16 } = this.goal, next = ease(this.zoomed, to, now - tick);
+    this.goal = next === to ? null : { to, at, tick: now };
+    this.zoomAt(at, next);
+  }
   /** Zoome en gardant en place le point [x, y] du cadre. */
   zoomAt([x, y], zoomed) {
     if (!this.placed) return;
@@ -107,9 +126,10 @@ export class FlatMap {
   faceNorth() {}
   isFar() { return false; }
   /** Revient à la carte entière. */
-  zoom() { this.zoomed = 1; this.move(0, 0); }
+  zoom() { this.goal = null; this.zoomed = 1; this.move(0, 0); }
   /** Amène un point au centre, autant que les bords le permettent. */
   turnTo(lon, lat) {
+    this.goal = null;
     const { k } = this.frame();
     this.pan = [-lon * k, lat * k];
     this.move(0, 0);
@@ -130,7 +150,7 @@ export class FlatMap {
   }
 
   repaint() { this.stale = true; this.dirty = true; }
-  setMap(map) { Object.assign(this, { map, borders: null, selected: null }); this.repaint(); }
+  setMap(map) { Object.assign(this, { map, goal: null, borders: null, selected: null }); this.repaint(); }
   setColors(colors, levels = null, outline = 0xf08a24) { Object.assign(this, { colors, levels, outline: `#${outline.toString(16).padStart(6, '0')}` }); this.repaint(); }
   setImage(name, image) { if (this.images[name] !== image) { this.images[name] = image; this.repaint(); } }
   setSurface(image) { this.setImage('surface', image); }

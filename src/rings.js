@@ -57,14 +57,14 @@ export function drawRings(svg, { levels, scale: { rings }, selected }) {
   }
 }
 
-/** Suit le globe : { x, y, r } en pixels, `room` la demi-place libre autour. `labels` : boutons à relier aux anneaux, ou [] s'ils sont rangés ailleurs. */
-export function placeRings(svg, { x, y, r }, room, { rings, outer: last }, labels) {
+/** Suit le globe : { x, y, r } en pixels, `room` la demi-place libre autour. `labels` : boutons à relier aux anneaux, ou [] s'ils sont rangés ailleurs ; `tallest` : hauteur du plus haut. */
+export function placeRings(svg, { x, y, r }, room, { rings, outer: last }, labels, tallest) {
   const [group, leaders] = svg.children;
   if (!group) return;
   group.setAttribute('transform', `translate(${x} ${y}) scale(${r})`);
   svg.style.opacity = r > DOT ? fade(r, last, room) : 0;
   leaders.style.opacity = nearness({ r, room }, { outer: last });
-  const outer = Math.min(r * last, room * 0.95), step = Math.max(66, outer * 0.22, ...[...labels].map((label) => label.offsetHeight + 2)); // un nom long prend deux lignes
+  const outer = Math.min(r * last, room * 0.95), step = Math.max(66, outer * 0.22, tallest + 2); // un nom long prend deux lignes
   const top = Math.min(-0.78 * outer, (-step * (labels.length - 1)) / 2); // liste serrée : centrée sur le globe
   leaders.style.display = labels.length ? '' : 'none';
   // Du plus haut (anneau extérieur) au sol.
@@ -159,13 +159,15 @@ export function placeOrbits(svg, { x, y, r, w, h }, room, { outer }, facing) {
   svg.style.opacity = seen;
   svg.style.visibility = seen < 0.2 ? 'hidden' : '';
   if (seen < 0.2) return;
-  const place = `translate(${x} ${y}) scale(${r})`;
+  const place = `translate(${x} ${y}) scale(${r})`, side = facing.map((v) => v.toFixed(3)).join();
   for (const group of svg.children) {
     const { firstChild: lines, lastChild: badge } = group, shape = shapes.get(group), { legs, here, far } = shape;
     if (shape.place !== place) lines.setAttribute('transform', (shape.place = place)); // inchangé tant qu'on ne fait que tourner
     const lost = far * r < 16; // de loin, une orbite basse se perd sous l'astre
     lines.style.display = lost ? 'none' : '';
-    for (const { paths, points } of lost ? [] : legs) {
+    const turned = !lost && shape.side !== side; // tracé inchangé tant qu'on ne fait que zoomer
+    if (turned) shape.side = side;
+    for (const { paths, points } of turned ? legs : []) {
       const d = visibleRuns(points.map(view)).map((run) => `M${run.map((p) => `${p[0].toFixed(3)} ${p[1].toFixed(3)}`).join('L')}`).join('');
       for (const path of paths) path.setAttribute('d', d);
     }
