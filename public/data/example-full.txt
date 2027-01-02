@@ -7896,6 +7896,56 @@ GAME
 			sci = 90
 			cap = 90
 		}
+		Science
+		{
+			id = seismicScan@MunSrfLandedMidlands
+			title = seismicScan
+			dsc = 1
+			scv = 1
+			sbv = 4
+			sci = 0
+			cap = 88
+		}
+		Science
+		{
+			id = surfaceSample@IkeSrfLandedLowlands
+			title = surfaceSample
+			dsc = 1
+			scv = 1
+			sbv = 8
+			sci = 0
+			cap = 320
+		}
+		Science
+		{
+			id = evaReport@DunaSrfLandedNorthernBasin
+			title = evaReport
+			dsc = 1
+			scv = 1
+			sbv = 8
+			sci = 0
+			cap = 64
+		}
+		Science
+		{
+			id = crewReport@DunaSrfLandedPoles
+			title = crewReport
+			dsc = 1
+			scv = 1
+			sbv = 8
+			sci = 0
+			cap = 40
+		}
+		Science
+		{
+			id = infraredTelescope@DunaInSpaceHigh
+			title = infraredTelescope
+			dsc = 1
+			scv = 1
+			sbv = 5
+			sci = 0
+			cap = 110
+		}
 	}
 	SCENARIO
 	{
@@ -7963,6 +8013,33 @@ GAME
 			celestialName = Duna
 			latitude = -42.546
 			longitude = -139.856
+		}
+	}
+	ROSTER
+	{
+		KERBAL
+		{
+			name = Valentina Kerman
+			type = Crew
+			trait = Pilot
+		}
+		KERBAL
+		{
+			name = Bill Kerman
+			type = Crew
+			trait = Engineer
+		}
+		KERBAL
+		{
+			name = Bob Kerman
+			type = Crew
+			trait = Scientist
+		}
+		KERBAL
+		{
+			name = Jebediah Kerman
+			type = Crew
+			trait = Pilot
 		}
 	}
 	FLIGHTSTATE
@@ -8064,6 +8141,64 @@ GAME
 				ECC = 0
 				IDENT = Squad/Mun
 			}
+			PART
+			{
+				name = probeStackSmall
+				MODULE
+				{
+					name = ModuleScienceContainer
+					ScienceData
+					{
+						data = 8
+						subjectID = temperatureScan@MunSrfLandedMidlands
+						xmit = 1
+					}
+					ScienceData
+					{
+						data = 22
+						subjectID = seismicScan@MunSrfLandedMidlands
+						xmit = 1
+					}
+					ScienceData
+					{
+						data = 22
+						subjectID = gravityScan@MunSrfLandedMidlands
+						xmit = 1
+					}
+				}
+			}
+			PART
+			{
+				name = sensorThermometer
+				MODULE
+				{
+					name = ModuleScienceExperiment
+				}
+			}
+			PART
+			{
+				name = sensorAccelerometer
+				MODULE
+				{
+					name = ModuleScienceExperiment
+				}
+			}
+			PART
+			{
+				name = sensorGravimeter
+				MODULE
+				{
+					name = ModuleScienceExperiment
+				}
+			}
+			PART
+			{
+				name = RobotArmScanner.S2
+				MODULE
+				{
+					name = ModuleScienceExperiment
+				}
+			}
 		}
 		VESSEL
 		{
@@ -8077,6 +8212,67 @@ GAME
 				SMA = 60000
 				ECC = 0
 				IDENT = Squad/Minmus
+			}
+			PART
+			{
+				name = mk1-3pod
+				crew = Jebediah Kerman
+				MODULE
+				{
+					name = ModuleScienceContainer
+					ScienceData
+					{
+						data = 13
+						subjectID = mysteryGoo@MinmusSrfLandedHighlands
+						xmit = 1
+					}
+					ScienceData
+					{
+						data = 32
+						subjectID = mobileMaterialsLab@MinmusSrfLandedHighlands
+						xmit = 1
+					}
+				}
+			}
+			PART
+			{
+				name = sensorThermometer
+				MODULE
+				{
+					name = ModuleScienceExperiment
+				}
+			}
+			PART
+			{
+				name = sensorBarometer
+				MODULE
+				{
+					name = ModuleScienceExperiment
+				}
+			}
+			PART
+			{
+				name = GooExperiment
+				MODULE
+				{
+					name = ModuleScienceExperiment
+				}
+			}
+			PART
+			{
+				name = GooExperiment
+				MODULE
+				{
+					name = ModuleScienceExperiment
+				}
+			}
+			PART
+			{
+				name = science.module
+				MODULE
+				{
+					name = ModuleScienceExperiment
+				}
 			}
 		}
 		VESSEL
@@ -8092,6 +8288,26 @@ GAME
 				ECC = 0.0013869625520110957
 				IDENT = Squad/Kerbin
 			}
+			PART
+			{
+				name = mk1-3pod
+				crew = Bill Kerman
+				crew = Bob Kerman
+				MODULE
+				{
+					name = ModuleScienceContainer
+				}
+			}
+			PART
+			{
+				name = Large.Crewed.Lab
+				MODULE
+				{
+					name = ModuleScienceLab
+					dataStored = 240
+					storedScience = 36.5
+				}
+			}
 		}
 		VESSEL
 		{
@@ -8105,6 +8321,14 @@ GAME
 				SMA = 3465000
 				ECC = 0.001443001443001443
 				IDENT = Squad/Kerbin
+			}
+			PART
+			{
+				name = probeStackSmall
+				MODULE
+				{
+					name = ModuleScienceContainer
+				}
 			}
 		}
 		VESSEL
@@ -8120,6 +8344,30 @@ GAME
 				ECC = 0.002932551319648094
 				IDENT = Squad/Kerbin
 			}
+			PART
+			{
+				name = probeStackSmall
+				MODULE
+				{
+					name = ModuleScienceContainer
+				}
+			}
+			PART
+			{
+				name = scansat-radar-seasat-1
+				MODULE
+				{
+					name = SCANsat
+				}
+			}
+			PART
+			{
+				name = scansat-multi-abi-1
+				MODULE
+				{
+					name = SCANsat
+				}
+			}
 		}
 		VESSEL
 		{
@@ -8133,6 +8381,30 @@ GAME
 				SMA = 272500
 				ECC = 0.009174311926605505
 				IDENT = Squad/Mun
+			}
+			PART
+			{
+				name = probeStackSmall
+				MODULE
+				{
+					name = ModuleScienceContainer
+				}
+			}
+			PART
+			{
+				name = scansat-radar-seasat-1
+				MODULE
+				{
+					name = SCANsat
+				}
+			}
+			PART
+			{
+				name = scansat-multi-abi-1
+				MODULE
+				{
+					name = SCANsat
+				}
 			}
 		}
 		VESSEL
@@ -8148,6 +8420,31 @@ GAME
 				ECC = 0.038202247191011236
 				IDENT = Squad/Mun
 			}
+			PART
+			{
+				name = mk1-3pod
+				crew = Valentina Kerman
+				MODULE
+				{
+					name = ModuleScienceContainer
+				}
+			}
+			PART
+			{
+				name = sensorThermometer
+				MODULE
+				{
+					name = ModuleScienceExperiment
+				}
+			}
+			PART
+			{
+				name = GooExperiment
+				MODULE
+				{
+					name = ModuleScienceExperiment
+				}
+			}
 		}
 		VESSEL
 		{
@@ -8161,6 +8458,30 @@ GAME
 				SMA = 600000
 				ECC = 0.21666666666666667
 				IDENT = Squad/Duna
+			}
+			PART
+			{
+				name = probeStackSmall
+				MODULE
+				{
+					name = ModuleScienceContainer
+				}
+			}
+			PART
+			{
+				name = sensorThermometer
+				MODULE
+				{
+					name = ModuleScienceExperiment
+				}
+			}
+			PART
+			{
+				name = scansat-radar-seasat-1
+				MODULE
+				{
+					name = SCANsat
+				}
 			}
 		}
 		VESSEL
@@ -8176,33 +8497,42 @@ GAME
 			}
 			PART
 			{
+				name = probeStackSmall
 				MODULE
 				{
 					name = ModuleScienceContainer
 					ScienceData
 					{
-						data = 25
+						data = 40
 						subjectID = surfaceSample@IkeSrfLandedLowlands
 						xmit = 1
 					}
 					ScienceData
 					{
-						data = 25
+						data = 8
 						subjectID = evaReport@DunaSrfLandedNorthernBasin
 						xmit = 1
 					}
 					ScienceData
 					{
-						data = 25
+						data = 5
 						subjectID = crewReport@DunaSrfLandedPoles
 						xmit = 1
 					}
 					ScienceData
 					{
-						data = 25
+						data = 22
 						subjectID = infraredTelescope@DunaInSpaceHigh
 						xmit = 1
 					}
+				}
+			}
+			PART
+			{
+				name = InfraredTelescope
+				MODULE
+				{
+					name = ModuleScienceExperiment
 				}
 			}
 		}

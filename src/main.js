@@ -1,6 +1,6 @@
 import { Globe, drawThumb } from './globe.js';
 import { bodySheet } from './checklist.js';
-import { LANGUAGES, biomeName, experimentName, hasText, kscName, language, longDate, num, pct, pointsParams, preferredLanguage, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
+import { LANGUAGES, biomeName, experimentName, hasText, kscName, language, longDate, num, partName, pct, pointsParams, preferredLanguage, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
 import { KSC, RECOVERY, SITUATIONS, altitudeBand } from './experiments.js';
 import { OTHER_MODS, buildState, coverageOf, gathered, mergeDefinitions, planOf, tally } from './model.js';
 import { drawMapSheet } from './mapsheet.js';
@@ -234,6 +234,8 @@ const globe = new Globe($('globe'), {
     tip.style.transform = `translate(${left}px, ${Math.max(8, e.clientY - stage.top - tip.offsetHeight - 12)}px)`;
   },
   onPick(hit, e) {
+    const near = siteNear(e);
+    if (near?.type) return showVessel(near, { x: e.clientX, y: e.clientY });
     if (!hit) {
       const r = $('globe').getBoundingClientRect(), { x, y, r: size } = globe.disc();
       const id = mode === 'progress' && $('rings').style.opacity > 0 && ringAt(e.clientX - r.left - x, e.clientY - r.top - y, size, altitudes(), body().atmosphere);
@@ -342,6 +344,31 @@ function showSites() {
   $('sites').replaceChildren(...shownSites().map((s) => el('div', { className: `site ${s.kind ?? ''}`, data: { lon: s.lon, lat: s.lat } }, el('span', { textContent: siteName(s) }))));
   globe.dirty = true;
 }
+const altitude = (km) => num(Math.abs(km) < 100 ? km : Math.round(km));
+const orbitText = (v) => `${altitude(v.low)} × ${altitude(v.high)} km`;
+/** Fiche d'un véhicule : équipage, instruments, science à bord. `at` : point de l'écran à côté duquel la poser ; centrée sur téléphone. */
+function showVessel(v, at) {
+  const part = (title, rows, none) => [el('h3', { textContent: title }), rows.length ? el('ul', {}, ...rows) : el('p', { className: 'auto', textContent: none })];
+  const row = (name, note) => el('li', {}, name, ...(note ? [' ', el('span', { className: 'auto', textContent: note })] : []));
+  const trait = (id) => (hasText(`trait.${id}`) ? t(`trait.${id}`) : id);
+  const sum = (n) => t('points', { n: Math.round(n * 10) / 10 });
+  $('vessel-name').textContent = v.name || t('vessel');
+  $('vessel-body').replaceChildren(
+    el('p', { className: 'auto', textContent: [t(`vessel.${v.type}`), v.kind === 'orbiting' ? `${t('inOrbit')} ${orbitText(v)}` : t('onGround')].join(' · ') }),
+    ...(v.crew ? [
+      ...part(`${t('crew')}${v.crew.length ? ` (${v.crew.length})` : ''}`, v.crew.map((k) => row(k.name, trait(k.trait))), t('noCrew')),
+      ...part(t('instruments'), v.gear.map((g) => row(partName(g.part), g.count > 1 ? `× ${num(g.count)}` : '')), t('noInstruments')),
+      ...part(t('scienceAboard'), [
+        ...(v.reports ? [row(sum(v.science), t('ifRecovered', { readings: t('readings', { n: v.reports }) }))] : []),
+        ...(v.lab ? [row(t('labScience', { points: sum(v.lab.science) })), row('', t('labData', { n: num(Math.round(v.lab.data)) }))] : []),
+      ], t('noScience')),
+    ] : [el('p', { textContent: t('vesselReload') })]));
+  const dialog = $('vessel');
+  Object.assign(dialog.style, { margin: '', left: '', top: '' });
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  if (wide.matches) Object.assign(dialog.style, { margin: '0', left: `${Math.max(16, Math.min(at.x + 14, innerWidth - dialog.offsetWidth - 16))}px`, top: `${Math.max(16, Math.min(at.y, innerHeight - dialog.offsetHeight - 16))}px` });
+}
 /** Menu « Artefacts » de l'astre affiché : bases ou sites cachés (en groupe, puis un par un), drapeaux, repères, véhicules. */
 function renderSites() {
   const home = current === 'Kerbin', known = knownSites(current, store.spoilers, state.veiled), left = sitesOf(current).length - known.length;
@@ -362,13 +389,14 @@ function renderSites() {
       input.indeterminate = !input.checked && on.some(Boolean);
     }
   }
-  /** Base, drapeau ou repère : un clic l'amène face à l'écran, et l'affiche s'il était masqué. */
+  /** Base, drapeau, repère ou véhicule posé : un clic l'amène face à l'écran, et l'affiche s'il était masqué. Un véhicule ouvre aussi sa fiche. */
   const goTo = (m) => {
     const button = el('button', { className: 'go', textContent: siteName(m), title: t('turnTo', { name: siteName(m) }) });
     button.addEventListener('click', () => {
       if (!isShown(m, store.sites)) { store.sites = { ...store.sites, [m.id]: true }; persist(); update(); showSites(); }
       globe.turnTo(m.lon, m.lat);
       if (!wide.matches) $('sites-panel').open = false; // sur téléphone, la liste cache le globe
+      if (m.type) showVessel(m, { x: $('globe').getBoundingClientRect().left + globe.disc().x + 10, y: besideList().y }); // à droite du véhicule, amené au centre
     });
     return button;
   };
@@ -387,14 +415,19 @@ function renderSites() {
     });
     return el('div', {}, el('div', { className: 'group' }, head, arrow), list);
   };
-  const orbiters = orbitersOf(store.save, body()), altitude = (km) => num(Math.abs(km) < 100 ? km : Math.round(km));
+  const orbiters = orbitersOf(store.save, body()), besideList = () => { const r = $('sites-list').getBoundingClientRect(); return { x: r.right, y: r.top }; };
+  const openOrbiter = (v) => {
+    const button = el('button', { className: 'go', textContent: v.name || t('vessel') });
+    button.addEventListener('click', () => showVessel(v, besideList()));
+    return button;
+  };
   const ids = known.map((s) => s.id), veiled = left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : [], present = kinds.filter((k) => k.of.length).map((k) => k.id);
   $('sites-list').replaceChildren(
     ...(ids.length + present.length ? [box(t('sitesAll'), '', [...ids, ...present], 'all')] : []),
     ...(ids.length ? [group('sites', t(home ? 'sites' : 'hiddenSites'), ids, ids.length, [...known.map((s) => el('div', { className: 'one' }, check([s.id], siteName(s)), goTo(s), el('span', { className: 'auto', textContent: s.dlc ?? (home && s.hidden ? t('siteHidden') : '') }))), ...veiled])] : veiled),
     ...kinds.map(({ id, of }) => group(id, t(id), of.length ? [id] : [], of.length, of.map((m) => el('div', { className: 'one' }, goTo(m), ...(m.type ? [el('span', { className: 'auto', textContent: t(`vessel.${m.type}`) })] : []))))),
-    group('orbiting', t('orbiting'), null, orbiters.length, orbiters.map((v) => el('div', { className: 'one orbit' }, el('span', { textContent: v.name || t('vessel') }),
-      el('span', { className: 'auto', textContent: `${t(`vessel.${v.type}`)} · ${altitude(v.low)} × ${altitude(v.high)} km` })))));
+    group('orbiting', t('orbiting'), null, orbiters.length, orbiters.map((v) => el('div', { className: 'one orbit' }, openOrbiter(v),
+      el('span', { className: 'auto', textContent: `${t(`vessel.${v.type}`)} · ${orbitText(v)}` })))));
   update();
 }
 

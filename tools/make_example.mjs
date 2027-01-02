@@ -53,16 +53,42 @@ for (const [label, body, biome] of [['Alpha', 'Mun', 'Highlands'], ['Beta', 'Min
 // Véhicules : posés là où un échantillon a été pris, et en orbite (altitudes en km).
 const vessels = [];
 for (const [name, type, label] of [['Mun', 'Rover', 'Mun Rover 1'], ['Minmus', 'Lander', 'Minmus Lander 1']]) {
-  const spot = sampled.filter((s) => s.body === name).map((s) => spotIn(name, s.biome, [...flags, ...waypoints])).find(Boolean);
+  const spot = sampled.filter((s) => s.body === name).map((s) => { const at = spotIn(name, s.biome, [...flags, ...waypoints]); return at && { ...at, biome: s.biome.replace(/\s/g, '') }; }).find(Boolean);
   if (spot) vessels.push({ ...spot, type, name: label, sit: 'LANDED' });
 }
 for (const [body, type, name, low, high] of [['Kerbin', 'Station', 'Kerbin Station', 120, 122], ['Kerbin', 'Relay', 'Kerbin Relay 1', 2860, 2870], ['Kerbin', 'Probe', 'Kerbin Mapper', 250, 255],
   ['Mun', 'Probe', 'Mun Orbiter 1', 70, 75], ['Mun', 'Ship', 'Mun Explorer 2', 14, 31], ['Duna', 'Probe', 'Duna Orbiter 1', 150, 410]]) vessels.push({ body, type, name, low, high, sit: 'ORBITING' });
+// Équipage, pièces et relevés à bord : ceux qu'un tel véhicule peut porter.
+const CREW = { 'Valentina Kerman': 'Pilot', 'Bill Kerman': 'Engineer', 'Bob Kerman': 'Scientist', 'Jebediah Kerman': 'Pilot' };
+const satellite = scansat ? ['scansat-radar-seasat-1', 'scansat-multi-abi-1'] : [];
+const LOADS = {
+  'Mun Rover 1': { parts: ['sensorThermometer', 'sensorAccelerometer', 'sensorGravimeter', ...(dlc ? ['RobotArmScanner.S2'] : [])], reports: ['temperatureScan', 'seismicScan', 'gravityScan'] },
+  'Minmus Lander 1': { crew: ['Jebediah Kerman'], parts: ['sensorThermometer', 'sensorBarometer', 'GooExperiment', 'GooExperiment', 'science.module'], reports: ['mysteryGoo', 'mobileMaterialsLab'] },
+  'Kerbin Station': { crew: ['Bill Kerman', 'Bob Kerman'], parts: ['Large.Crewed.Lab'], lab: true },
+  'Kerbin Mapper': { parts: satellite }, 'Mun Orbiter 1': { parts: satellite }, 'Duna Orbiter 1': { parts: ['sensorThermometer', ...satellite.slice(0, 1)] },
+  'Mun Explorer 2': { crew: ['Valentina Kerman'], parts: ['sensorThermometer', 'GooExperiment'] },
+};
+const catalog = new Map(bodies.flatMap((b) => bodySubjects(b, experiments).map((s) => [s.id, { s, mult: b.multipliers[s.sit] ?? 1 }])));
+/** Relevé à bord. Le jeu l'inscrit aussi dans la recherche, à zéro point, tant qu'il n'est pas rapporté. */
+const data = (id) => {
+  const { s, mult } = catalog.get(id);
+  if (!nodes.some((n) => n.includes(`id = ${id}\n`))) nodes.push(`\t\tScience\n\t\t{\n\t\t\tid = ${id}\n\t\t\ttitle = ${s.exp.id}\n\t\t\tdsc = 1\n\t\t\tscv = 1\n\t\t\tsbv = ${round(mult)}\n\t\t\tsci = 0\n\t\t\tcap = ${round(s.cap)}\n\t\t}`);
+  return `\t\t\t\t\tScienceData\n\t\t\t\t\t{\n\t\t\t\t\t\tdata = ${round(s.cap / mult)}\n\t\t\t\t\t\tsubjectID = ${id}\n\t\t\t\t\t\txmit = 1\n\t\t\t\t\t}`;
+};
+const partNode = (name, module, inside = '', crew = []) => `\t\t\tPART\n\t\t\t{\n\t\t\t\tname = ${name}\n${crew.map((k) => `\t\t\t\tcrew = ${k}\n`).join('')}\t\t\t\tMODULE\n\t\t\t\t{\n\t\t\t\t\tname = ${module}\n${inside && `${inside}\n`}\t\t\t\t}\n\t\t\t}`;
+const loadNodes = ({ name, body, biome }) => {
+  const { crew = [], parts = [], reports = [], lab } = LOADS[name] ?? {};
+  const ids = reports.map((id) => [`${id}@${body}SrfLanded${biome}`, `${id}@${body}SrfLanded`].find((x) => catalog.has(x))).filter(Boolean);
+  return [partNode(crew.length ? 'mk1-3pod' : 'probeStackSmall', 'ModuleScienceContainer', ids.map(data).join('\n'), crew),
+    ...parts.map((p) => (lab ? partNode(p, 'ModuleScienceLab', '\t\t\t\t\tdataStored = 240\n\t\t\t\t\tstoredScience = 36.5') : partNode(p, p.startsWith('scansat') ? 'SCANsat' : 'ModuleScienceExperiment')))].join('\n');
+};
+const rosterNodes = Object.entries(CREW).map(([name, trait]) => `\t\tKERBAL\n\t\t{\n\t\t\tname = ${name}\n\t\t\ttype = Crew\n\t\t\ttrait = ${trait}\n\t\t}`).join('\n');
 const orbitNode = ({ body, low = 0, high = 0 }) => {
   const radius = bodies.find((b) => b.name === body).radius, a = radius + low * 1000, b = radius + high * 1000;
   return `\t\t\tORBIT\n\t\t\t{\n\t\t\t\tSMA = ${round((a + b) / 2)}\n\t\t\t\tECC = ${(b - a) / (b + a)}\n\t\t\t\tIDENT = Squad/${body}\n\t\t\t}`;
 };
-const vesselNodes = vessels.map((v) => `\t\tVESSEL\n\t\t{\n\t\t\tname = ${v.name}\n\t\t\ttype = ${v.type}\n\t\t\tsit = ${v.sit}\n\t\t\tlat = ${round(v.lat ?? 0)}\n\t\t\tlon = ${round(v.lon ?? 0)}\n${orbitNode(v)}\n\t\t}`).join('\n');
+const vesselNodes = vessels.map((v) => `\t\tVESSEL\n\t\t{\n\t\t\tname = ${v.name}\n\t\t\ttype = ${v.type}\n\t\t\tsit = ${v.sit}\n\t\t\tlat = ${round(v.lat ?? 0)}\n\t\t\tlon = ${round(v.lon ?? 0)}\n${orbitNode(v)}\n${loadNodes(v)}\n\t\t}`).join('\n');
+const probeData = ['surfaceSample@IkeSrfLandedLowlands', 'evaReport@DunaSrfLandedNorthernBasin', 'crewReport@DunaSrfLandedPoles', 'infraredTelescope@DunaInSpaceHigh'].map(data).join('\n');
 const flagNodes = flags.map((f) => `\t\tVESSEL\n\t\t{\n\t\t\tname = ${f.name}\n\t\t\ttype = Flag\n\t\t\tsit = LANDED\n\t\t\tlat = ${round(f.lat)}\n\t\t\tlon = ${round(f.lon)}\n\t\t\tORBIT\n\t\t\t{\n\t\t\t\tIDENT = Squad/${f.body}\n\t\t\t}\n\t\t}`).join('\n');
 const waypointNodes = `\tSCENARIO\n\t{\n\t\tname = ScenarioCustomWaypoints\n${waypoints.map((w) => `\t\tWAYPOINT\n\t\t{\n\t\t\tname = ${w.name}\n\t\t\tcelestialName = ${w.body}\n\t\t\tlatitude = ${round(w.lat)}\n\t\t\tlongitude = ${round(w.lon)}\n\t\t}`).join('\n')}\n\t}`;
 // Bandes balayées par un satellite fictif, pour montrer une cartographie incomplète.
@@ -75,7 +101,6 @@ const scans = { Kerbin: both(strips(1, 1, 0), strips(8, 0.8, 0.4)), Mun: both(st
 const progress = Object.entries(scans).map(([name, cells]) => `\t\t\tBody\n\t\t\t{\n\t\t\t\tName = ${name}\n\t\t\t\tDisabled = False\n\t\t\t\tMap = ${encodeCoverage(cells)}\n\t\t\t}`).join('\n');
 const seismic = `\tSCENARIO\n\t{\n\t\tname = DeployedScience\n\t\tSEISMICENERGY\n\t\t{\n\t\t\tENTRY\n\t\t\t{\n\t\t\t\tBodyName = Mun\n\t\t\t\tEnergy = 782000000\n\t\t\t}\n\t\t}\n\t}`;
 const mapped = `\tSCENARIO\n\t{\n\t\tname = SCANcontroller\n\t\tProgress\n\t\t{\n${progress}\n\t\t}\n\t}`;
-const data = (id) => `\t\t\t\t\tScienceData\n\t\t\t\t\t{\n\t\t\t\t\t\tdata = 25\n\t\t\t\t\t\tsubjectID = ${id}\n\t\t\t\t\t\txmit = 1\n\t\t\t\t\t}`;
 writeFileSync(new URL(`${file}.txt`, root), `GAME
 {
 \tversion = 1.12.5
@@ -88,6 +113,10 @@ ${nodes.join('\n')}
 \t}
 ${dlc ? seismic : `\tSCENARIO\n\t{\n\t\tname = DeployedScience\n\t}`}${scansat ? `\n${mapped}` : ''}
 ${waypointNodes}
+\tROSTER
+\t{
+${rosterNodes}
+\t}
 \tFLIGHTSTATE
 \t{
 ${flagNodes}
@@ -98,14 +127,8 @@ ${vesselNodes}
 \t\t\ttype = Probe
 \t\t\tsit = ORBITING
 ${orbitNode({ body: 'Ike', low: 20, high: 24 })}
-\t\t\tPART
-\t\t\t{
-\t\t\t\tMODULE
-\t\t\t\t{
-\t\t\t\t\tname = ModuleScienceContainer
-${['surfaceSample@IkeSrfLandedLowlands', 'evaReport@DunaSrfLandedNorthernBasin', 'crewReport@DunaSrfLandedPoles', 'infraredTelescope@DunaInSpaceHigh'].map(data).join('\n')}
-\t\t\t\t}
-\t\t\t}
+${partNode('probeStackSmall', 'ModuleScienceContainer', probeData)}
+${partNode('InfraredTelescope', 'ModuleScienceExperiment')}
 \t\t}
 \t}
 }

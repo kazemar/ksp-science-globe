@@ -261,3 +261,26 @@ test('véhicules : posés ou en orbite, sans débris, kerbals, vols ni départs'
   assert.deepEqual(marksOf(s, 'Mun').map((m) => m.type), ['Lander']);
   assert.deepEqual(orbitersOf(null, body('Mun')), []);
 });
+
+test('fiche de véhicule : équipage, instruments et science à bord', () => {
+  const node = (name, ...lines) => `${name}\n{\n${lines.join('\n')}\n}`;
+  const module = (name, ...lines) => node('MODULE', `name = ${name}`, ...lines);
+  const report = (id, data, ...more) => node('ScienceData', `data = ${data}`, `subjectID = ${id}`, ...more);
+  const subject = (id, sci, cap, dsc) => node('Science', `id = ${id}`, `dsc = ${dsc}`, 'sbv = 2', `sci = ${sci}`, `cap = ${cap}`);
+  const text = node('GAME', 'version = 1.12.5',
+    node('ROSTER', node('KERBAL', 'name = Ann Kerman', 'trait = Scientist')),
+    node('FLIGHTSTATE', node('VESSEL', 'name = Labo', 'type = Station', 'sit = ORBITING', node('ORBIT', 'SMA = 700000', 'ECC = 0', 'IDENT = Squad/Kerbin'),
+      node('PART', 'name = cabine', 'crew = Ann Kerman', 'crew = Zed Kerman', module('ModuleScienceExperiment'), module('ModuleScienceContainer', report('a@Mun', 10), report('a@Mun', 10), report('b@Mun', 30, 'scienceValueRatio = 0.5'), report('inconnu@Mun', 5)),
+        module('ModuleInventoryPart', node('STOREDPARTS', node('STOREDPART', 'partName = evaScienceKit', 'quantity = 2', node('PART', 'name = evaScienceKit', module('Autre'))), node('STOREDPART', 'partName = evaChute', 'quantity = 1')))),
+      node('PART', 'name = science_module', module('ModuleScienceExperiment')), node('PART', 'name = sensorThermometer', module('ModuleScienceExperiment')), node('PART', 'name = sensorThermometer', module('ModuleScienceExperiment')),
+      node('PART', 'name = mod-telescope', module('ModuleScienceExperiment')), node('PART', 'name = reservoir', module('ModuleFuel')),
+      node('PART', 'name = mod-lab', module('ModuleScienceContainer'), module('ModuleScienceLab', 'dataStored = 120', 'storedScience = 4.5'))),
+    node('VESSEL', 'name = Vide', 'type = Probe', 'sit = ORBITING', node('ORBIT', 'SMA = 700000', 'ECC = 0', 'IDENT = Squad/Kerbin'), node('PART', 'name = reservoir'))),
+    node('SCENARIO', 'name = ResearchAndDevelopment', subject('a@Mun', 0, 40, 1), subject('b@Mun', 30, 60, 1)));
+  const [lab, bare] = parseSave(text).vessels;
+  assert.deepEqual(lab.crew, [{ name: 'Ann Kerman', trait: 'Scientist' }, { name: 'Zed Kerman', trait: '' }]);
+  assert.deepEqual(lab.gear, [['sensorThermometer', 2], ['science.module', 1], ['evaScienceKit', 2], ['lab', 1], ['mod-telescope', 1]].map(([part, count]) => ({ part, count })));
+  // a : 20 points, puis la moitié pour le second ; b : 30 points, réduits de moitié par les 30 déjà obtenus.
+  assert.deepEqual([lab.reports, lab.science, lab.lab], [4, 20 + 10 + 15, { science: 4.5, data: 120 }]);
+  assert.deepEqual([bare.crew, bare.gear, bare.reports, bare.science, bare.lab], [[], [], 0, 0, undefined]);
+});

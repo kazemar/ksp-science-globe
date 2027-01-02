@@ -1,4 +1,5 @@
 // Lecture des fichiers de KSP (ConfigNode) et de l'export JSON du plugin. Aucune dépendance au DOM.
+import PARTS from './locales/parts.js';
 
 /**
  * Parcourt un ConfigNode ligne à ligne sans construire l'arbre complet : une sauvegarde
@@ -29,6 +30,7 @@ export function scan(text, wanted, onClose) {
         const { values } = stack[stack.length - 1];
         const key = line.slice(0, eq).trim();
         if (!(key in values)) values[key] = line.slice(eq + 1).trim();
+        else if (key === 'crew') values.crew += `\n${line.slice(eq + 1).trim()}`; // un kerbal par ligne, seule clé répétée utile
       }
     }
   }
@@ -51,6 +53,29 @@ function vesselAt({ type, sit, name, lat, lon }, orbit) {
   if (['LANDED', 'SPLASHED', 'PRELAUNCH'].includes(sit)) { const mark = markAt('landed', body, name, lat, lon); return mark && { ...mark, type }; }
   return sit === 'ORBITING' && body && sma > 0 && ecc >= 0 && ecc < 1 ? { kind: 'orbiting', body, name: name || '', type, sma, ecc } : null;
 }
+const dotted = (part) => part.replaceAll('_', '.');
+/** Instrument de science que représente une pièce (clé de locales/parts.js, ou son nom si un mod l'ajoute) ; null si ce n'en est pas un. */
+function instrumentOf(part, modules) {
+  const name = dotted(part);
+  if (Object.hasOwn(PARTS, name)) return name;
+  if (modules.includes('ModuleScienceLab')) return 'lab';
+  // Une cabine sait aussi faire un relevé (rapport d'équipage), mais elle sert de stockage : ce n'est pas un instrument.
+  const cabin = modules.includes('ModuleScienceContainer') || name.startsWith('kerbalEVA');
+  return name && (modules.includes('SCANsat') || (modules.includes('ModuleScienceExperiment') && !cabin)) ? name : null;
+}
+/** Points que rapporteraient ces relevés ramenés ensemble sur Kerbin : chacun vaut moins si le même a déjà été fait. */
+function worth(reports, subjects) {
+  const got = new Map();
+  let sum = 0;
+  for (const { id, data, ratio } of reports) {
+    const s = subjects.get(id);
+    if (!s?.cap) continue;
+    const sci = got.get(id) ?? s.sci, gain = Math.min((data / s.scale) * s.mult * ratio, s.cap) * Math.max(0, 1 - sci / s.cap);
+    got.set(id, sci + gain);
+    sum += gain;
+  }
+  return sum;
+}
 /** Drapeau ou repère de navigation ; null si la position est illisible. Longitude ramenée entre -180 et 180. */
 function markAt(kind, body, name, lat, lon) {
   const [y, x] = [parseFloat(lat), parseFloat(lon)];
@@ -58,26 +83,30 @@ function markAt(kind, body, name, lat, lon) {
 }
 
 /** Sauvegarde .sfs vers { title, subjects: Map(id vers {sci, cap, mult}), aboard: Map(id vers [vaisseaux]),
- *  coverage: Map(astre vers carte SCANsat encodée), marks: [{ kind: 'flags' ou 'waypoints', body, name, lat, lon }], vessels: véhicules posés ({ kind: 'landed', type, body, name, lat, lon }) ou en orbite ({ kind: 'orbiting', type, body, name, sma, ecc }), version, installed: contenu détecté (voir detect) } */
+ *  coverage: Map(astre vers carte SCANsat encodée), marks: [{ kind: 'flags' ou 'waypoints', body, name, lat, lon }], vessels: véhicules posés ({ kind: 'landed', type, body, name, lat, lon }) ou en orbite ({ kind: 'orbiting', type, body, name, sma, ecc }), avec crew: [{ name, trait }], gear: [{ part, count }], reports: nombre de relevés à bord, science: leurs points, lab: { science, data } s'il y a un laboratoire, version, installed: contenu détecté (voir detect) } */
 export function parseSave(text) {
   const subjects = new Map();
   const aboard = new Map();
   let title = '';
   const coverage = new Map();
-  const marks = [], vessels = [];
+  const marks = [], vessels = [], traits = new Map(), worths = new Map();
+  const empty = () => ({ orbit: null, modules: [], crew: [], gear: new Map(), reports: [], lab: null });
+  let here = empty(); // véhicule en cours de lecture
+  const carry = (part, count = 1) => { if (part) here.gear.set(part, (here.gear.get(part) ?? 0) + count); };
   let scanScenario = false;
   let deployed = false; // scénario DeployedScience présent : KSP 1.7.1 ou plus
   let seismic = false;
   let loaded = null;
   let version = '';
   let isSave = false;
-  scan(text, new Set(['GAME', 'Science', 'ScienceData', 'SCENARIO', 'Body', 'ENTRY', 'LoaderInfo', 'ORBIT', 'WAYPOINT']), (name, v, stack) => {
+  scan(text, new Set(['GAME', 'Science', 'ScienceData', 'SCENARIO', 'Body', 'ENTRY', 'LoaderInfo', 'ORBIT', 'WAYPOINT', 'KERBAL', 'VESSEL', 'PART', 'MODULE', 'STOREDPART']), (name, v, stack) => {
     if (name === 'GAME') {
       isSave = true;
       version = v.version || '';
       title = (v.Title || '').replace(/\s*\((CAREER|SCIENCE|SANDBOX)[^)]*\)\s*$/, '');
     } else if (name === 'Science' && v.id) {
       subjects.set(v.id, { sci: num(v.sci), cap: num(v.cap), mult: num(v.sbv) });
+      worths.set(v.id, { sci: num(v.sci), cap: num(v.cap), mult: num(v.sbv), scale: num(v.dsc) || 1 });
     } else if (name === 'SCENARIO') {
       if (v.name === 'SCANcontroller') scanScenario = true;
       if (v.name === 'DeployedScience') deployed = true;
@@ -86,9 +115,25 @@ export function parseSave(text) {
       // Breaking Ground (Serenity/Resources/DeployedScience.cfg) est installé, même sur une partie neuve.
       if (v.BodyName && stack.at(-1)?.name === 'SEISMICENERGY') seismic = true;
     } else if (name === 'ORBIT') {
-      const vessel = stack.at(-1); // un drapeau planté est un « vaisseau », et seule son orbite nomme l'astre
-      if (vessel?.name === 'VESSEL' && vessel.values.type === 'Flag') marks.push(markAt('flags', bodyOf(v), vessel.values.name, vessel.values.lat, vessel.values.lon));
-      else if (vessel?.name === 'VESSEL') vessels.push(vesselAt(vessel.values, v));
+      if (stack.at(-1)?.name === 'VESSEL') here.orbit = v;
+    } else if (name === 'MODULE') {
+      if (stack.at(-1)?.name !== 'PART' || stack.at(-2)?.name !== 'VESSEL') return;
+      here.modules.push(v.name);
+      if (v.name === 'ModuleScienceLab') here.lab = { science: (here.lab?.science ?? 0) + num(v.storedScience), data: (here.lab?.data ?? 0) + num(v.dataStored) };
+    } else if (name === 'PART') {
+      if (stack.at(-1)?.name !== 'VESSEL') return; // pièce rangée dans un inventaire : voir STOREDPART
+      if (v.crew) here.crew.push(...v.crew.split('\n').filter(Boolean));
+      carry(instrumentOf(v.name ?? '', here.modules));
+      here.modules = [];
+    } else if (name === 'STOREDPART') {
+      if (stack.some((n) => n.name === 'VESSEL')) carry(instrumentOf(v.partName ?? '', []), num(v.quantity) || 1);
+    } else if (name === 'KERBAL') {
+      if (v.name) traits.set(v.name, v.trait || '');
+    } else if (name === 'VESSEL') {
+      // Un drapeau planté est un « vaisseau », et seule son orbite nomme l'astre.
+      if (here.orbit && v.type === 'Flag') marks.push(markAt('flags', bodyOf(here.orbit), v.name, v.lat, v.lon));
+      else if (here.orbit) { const vessel = vesselAt(v, here.orbit); if (vessel) vessels.push({ ...vessel, ...here }); }
+      here = empty();
     } else if (name === 'WAYPOINT') {
       if (stack.at(-1)?.values.name === 'ScenarioCustomWaypoints') marks.push(markAt('waypoints', v.celestialName, v.name, v.latitude, v.longitude));
     } else if (name === 'LoaderInfo') {
@@ -97,12 +142,19 @@ export function parseSave(text) {
       if (v.Name && v.Map && stack.some((n) => n.values.name === 'SCANcontroller')) coverage.set(v.Name, v.Map);
     } else if (name === 'ScienceData' && v.subjectID) {
       const vessel = stack.find((n) => n.name === 'VESSEL')?.values.name || '';
+      here.reports.push({ id: v.subjectID, data: num(v.data), ratio: 'scienceValueRatio' in v ? num(v.scienceValueRatio) : 1 });
       if (!aboard.has(v.subjectID)) aboard.set(v.subjectID, new Set());
       aboard.get(v.subjectID).add(vessel);
     }
   });
   if (!isSave) throw failure('errNotSave', "Ce fichier n'est pas une sauvegarde KSP (nœud GAME absent).");
-  return { title, subjects, aboard: new Map([...aboard].map(([k, s]) => [k, [...s]])), coverage, marks: marks.filter(Boolean), vessels: vessels.filter(Boolean), version, installed: detect() };
+  const order = Object.keys(PARTS), rank = (part) => (order.includes(part) ? order.indexOf(part) : order.length);
+  const described = vessels.map(({ orbit, modules, crew, gear, reports, lab, ...vessel }) => ({
+    ...vessel, crew: crew.map((kerbal) => ({ name: kerbal, trait: traits.get(kerbal) ?? '' })),
+    gear: [...gear].map(([part, count]) => ({ part, count })).sort((a, b) => rank(a.part) - rank(b.part) || a.part.localeCompare(b.part)),
+    reports: reports.length, science: worth(reports, worths), ...(lab && { lab }),
+  }));
+  return { title, subjects, aboard: new Map([...aboard].map(([k, s]) => [k, [...s]])), coverage, marks: marks.filter(Boolean), vessels: described, version, installed: detect() };
 
   /** true = présent, false = absent, clé manquante = la sauvegarde ne permet pas de savoir. */
   function detect() {

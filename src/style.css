@@ -121,7 +121,8 @@ h1 { font: 700 clamp(44px, 4.4vw, 66px)/1 var(--title); margin: 0; }
 #sites-list .one, #sites-list p { margin-inline-start: 26px; }
 #sites-list label:has(:disabled) { opacity: .5; }
 #sites-list .group .bare { flex: 1; margin-inline-start: 33px; }
-#sites-list .one.orbit { flex-wrap: wrap; gap: 0 8px; padding: 4px; overflow-wrap: anywhere; }
+#sites-list .one.orbit { flex-wrap: wrap; gap: 0 8px; padding-bottom: 4px; overflow-wrap: anywhere; }
+#sites-list .one.orbit .auto { padding-inline: 4px; }
 #sites-list .one { display: flex; align-items: center; gap: 4px; min-height: 32px; }
 #sites-list .go { min-height: 32px; padding: 3px 4px; border: 0; background: none; color: inherit; text-align: start; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 #sites-list button:hover { background: #17292f14; }
@@ -155,6 +156,15 @@ dialog .links { position: static; text-shadow: none; display: flex; gap: 18px; m
 dialog .links [aria-current] { font-weight: 700; text-decoration: none; }
 .licence { display: flex; align-items: center; gap: 16px; }
 .licence img { flex: none; width: 74px; height: auto; }
+/* Fiche d'un véhicule : petite fenêtre à côté de l'endroit cliqué, le globe reste visible. */
+#vessel { width: min(330px, calc(100vw - 32px)); padding: 16px 18px; font-size: 15px; box-shadow: 0 8px 30px #0008; }
+#vessel::backdrop { background: #0a1d2440; }
+#vessel h2 { margin: 0; font-size: 21px; overflow-wrap: anywhere; }
+#vessel h3 { margin: 14px 0 4px; font-size: 15px; }
+#vessel p { margin: 2px 0; }
+#vessel ul { margin: 0; padding: 0; list-style: none; }
+#vessel li { margin: 0; padding: 2px 0; overflow-wrap: anywhere; }
+#vessel .buttons { margin-top: 16px; }
 dialog p { margin: 10px 0; }
 dialog ul { margin: 0 0 18px; padding-inline-start: 20px; }
 dialog li { margin-bottom: 8px; }

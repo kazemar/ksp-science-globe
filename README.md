@@ -37,7 +37,7 @@ Sur onze autres astres, ce menu fait de même pour les easter eggs du jeu (arche
 
 Les drapeaux plantés et les points de navigation de la partie sont lus dans la sauvegarde et placés sur le globe (drapeau orange, losange violet) et dans l'export PDF (points des mêmes couleurs). Le menu « Artefacts » permet de les masquer, et liste leurs noms : comme pour les bases et les sites cachés, un clic tourne le globe vers l'endroit choisi. Ils ne figurent jamais dans un lien de partage, mais le fichier de configuration les contient, avec leur nom.
 
-Le menu liste aussi les véhicules de chaque astre. Ceux qui sont au sol (posés, amerris ou sur l'aire de lancement) sont placés sur le globe, carré bleu. Ceux qui sont en orbite sont donnés avec leur type et les altitudes de leur périastre et de leur apoastre. Les débris, les astéroïdes, les kerbals en AEV et les véhicules en vol ou en train de quitter l'astre n'y figurent pas. Le partage suit la même règle que pour les drapeaux.
+Le menu liste aussi les véhicules de chaque astre. Ceux qui sont au sol (posés, amerris ou sur l'aire de lancement) sont placés sur le globe, carré bleu. Ceux qui sont en orbite sont donnés avec leur type et les altitudes de leur périastre et de leur apoastre. Les débris, les astéroïdes, les kerbals en AEV et les véhicules en vol ou en train de quitter l'astre n'y figurent pas. Un clic sur un véhicule, dans le menu ou sur le globe, ouvre sa fiche : équipage et métiers, instruments de science, points que rapporteraient les relevés à bord si on récupérait le véhicule, et contenu d'un éventuel laboratoire. Le partage suit la même règle que pour les drapeaux : rien dans un lien, tout dans le fichier de configuration, équipage compris.
 
 ## Spoilers
 

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DEFAULT_LANGUAGE, LANGUAGES, biomeName, experimentName, language, pct, preferredLanguage, setLanguage, stamp, t, tallyParams } from '../src/i18n.js';
 import biomes from '../src/locales/biomes.js';
+import parts from '../src/locales/parts.js';
 import { DEFAULT_EXPERIMENTS, KITS, KSC, RECOVERY, SITUATIONS } from '../src/experiments.js';
 import { VEHICLES } from '../src/sfs.js';
 import { PALETTES } from '../src/palettes.js';
@@ -44,6 +45,10 @@ test('chaque identifiant du catalogue et de la page a un nom', () => {
     ...[...html.matchAll(/data-i18n(?:-label|-title)?="([^"]+)"/g)].map((m) => m[1]),
   ];
   for (const key of keys) assert.ok(key in en, key);
+});
+
+test('instruments : un nom dans chaque langue', () => {
+  for (const [id, names] of Object.entries(parts)) { assert.deepEqual(Object.keys(names), ['en', 'fr', 'de', 'es', 'zh'], id); assert.ok(Object.values(names).every(Boolean), id); }
 });
 
 test('biomes : un nom dans chaque langue, anglais pour un biome inconnu du jeu', () => {

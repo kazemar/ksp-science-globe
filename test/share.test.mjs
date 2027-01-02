@@ -93,6 +93,6 @@ test('drapeaux et repères : gardés dans le fichier de configuration, jamais da
   const got = await decodeShare(`#Mun${await encodeShare(view, { bodies, state, experiments, title: 'x', version: '', example: false })}`, bodies);
   assert.equal(got.data.save.marks, undefined);
   assert.equal(got.data.save.vessels, undefined); // ni nom ni position de véhicule dans un lien
-  const vessels = [{ kind: 'landed', type: 'Rover', body: 'Mun', name: 'R', lat: 1, lon: 2 }, { kind: 'orbiting', type: 'Probe', body: 'Mun', name: 'P', sma: 250000, ecc: 0 }];
+  const vessels = [{ kind: 'landed', type: 'Rover', body: 'Mun', name: 'R', lat: 1, lon: 2, crew: [{ name: 'K', trait: 'Pilot' }], gear: [{ part: 'sensorThermometer', count: 2 }], reports: 1, science: 2.5, lab: { science: 1, data: 3 } }, { kind: 'orbiting', type: 'Probe', body: 'Mun', name: 'P', sma: 250000, ecc: 0 }];
   assert.deepEqual(parseConfig(makeConfig({ save: { ...full, vessels: [...vessels, { kind: 'orbiting', type: '<b>' }, null] } })).save.vessels, vessels);
 });

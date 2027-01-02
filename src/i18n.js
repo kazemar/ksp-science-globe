@@ -5,6 +5,7 @@ import de from './locales/de.js';
 import es from './locales/es.js';
 import zh from './locales/zh.js';
 import biomes from './locales/biomes.js';
+import parts from './locales/parts.js';
 
 export const DEFAULT_LANGUAGE = 'en';
 // `locale` règle nombres, heures et pluriels.
@@ -32,6 +33,8 @@ setLanguage(DEFAULT_LANGUAGE);
 export const language = () => current;
 /** Nom d'un biome dans la langue courante ; l'anglais si le jeu ne le traduit pas. */
 export const biomeName = (biome) => biomes[biome.display]?.[current.id] ?? biome.display;
+/** Nom d'un instrument ; pour une pièce de mod inconnue, son identifiant. */
+export const partName = (part) => (Object.hasOwn(parts, part) ? parts[part][current.id] : part);
 export const num = (n) => numbers.format(n);
 /** Pourcentage déjà sur 100. */
 export const pct = (n) => percents.format(n / 100);
