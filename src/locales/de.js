@@ -161,7 +161,6 @@ export default {
   experiment: 'Experiment',
   layerTitle: 'Anzeige nach Höhe (Ansicht „Fortschritt“)',
   layerEvery: 'Alle',
-  hideBodies: 'Himmelskörper ausblenden',
   north: 'Ansicht nach Norden ausrichten',
   influence: 'Einflusssphäre: {n} km',
   overviewInfluence: 'Ganze Einflusssphäre zeigen',

@@ -161,7 +161,6 @@ export default {
   experiment: 'Experimento',
   layerTitle: 'Visualización según la altitud (vista Progreso)',
   layerEvery: 'Todo',
-  hideBodies: 'Ocultar los astros',
   north: 'Reorientar la vista al norte',
   influence: 'Esfera de influencia: {n} km',
   overviewInfluence: 'Ver toda la esfera de influencia',

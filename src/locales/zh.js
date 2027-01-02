@@ -161,7 +161,6 @@ export default {
   experiment: '实验',
   layerTitle: '按高度显示（进度视图）',
   layerEvery: '全部',
-  hideBodies: '隐藏天体',
   north: '视图重新朝北',
   influence: '引力影响范围：{n} km',
   overviewInfluence: '显示整个引力影响范围',

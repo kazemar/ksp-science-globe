@@ -1438,7 +1438,6 @@ const layMenus = () => tabs.forEach((tab) => openMenu(tab, !tabbed.matches || ta
 tabbed.addEventListener('change', layMenus);
 layMenus();
 $('bodies-toggle').addEventListener('click', () => showBodies($('bodies').hidden));
-$('bodies-close').addEventListener('click', closeBodies);
 $('north').addEventListener('click', () => globe.faceNorth());
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;

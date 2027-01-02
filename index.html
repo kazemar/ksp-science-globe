@@ -54,14 +54,11 @@
     <details id="biome-legend" hidden><summary data-i18n="legend">Legend</summary><div id="biome-list"></div></details>
     <button id="north" data-i18n-label="north" data-i18n-title="north"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 9.5 16 22l-4-2.6L8 22z" fill="currentColor"/><path d="M9.3 7.5V1.5l5.4 6v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
     <button id="overview" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-dasharray="3 2.6"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><circle cx="17.2" cy="8.4" r="1.5" fill="currentColor" stroke="none"/></svg></button>
-    <div class="tools">
-      <button id="bodies-toggle" class="pill" aria-expanded="false" aria-controls="bodies"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/></svg><span data-i18n="bodies">Celestial bodies</span></button>
-    </div>
     <p id="ore-note" data-i18n="oreNote" hidden></p>
     <div class="ramp" id="ramp"></div>
     <div id="tip" hidden></div>
+    <button id="bodies-toggle" class="tab" aria-expanded="false" aria-controls="bodies"><span data-i18n="bodies">Celestial bodies</span><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
     <nav id="bodies" data-i18n-label="bodies" hidden></nav>
-    <button id="bodies-close" data-i18n-label="hideBodies" data-i18n-title="hideBodies" aria-controls="bodies"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
   </section>
   <aside class="sheet">
     <div id="guest" role="status" hidden>
