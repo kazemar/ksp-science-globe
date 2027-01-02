@@ -24,7 +24,7 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - `src/share.js` : lien de partage et fichier de configuration ; contenu reçu, donc relu champ par champ
 - `src/rings.js` : anneaux d'altitude autour du globe (SVG), placés d'après `globe.disc()`, et orbites des véhicules, qui tournent avec le globe (`placeOrbits`) ; échelle de l'astre commune aux deux (`ringScale`), trait continu là où un instrument peut encore rapporter (`gainsIn` dans `model.js`) ; vue éloignée jusqu'à la sphère d'influence (`reachOf`, `drawSystem`, `nearness` ; `showMoons` dans `main.js`) ; teintes par `data-sit` dans `style.css`
 - `src/flat.js` : vue 2D (`store.flat`), mêmes méthodes que `Globe` : toute nouvelle méthode appelée par `main.js` va dans les deux ; `globe` désigne la vue ouverte, `isFlat` dit laquelle
-- Fluidité : `onView` passe à chaque image, n'y rien mesurer dans la page (`offsetWidth`…) ; ce qui change autour du globe appelle `touch()`
+- Fluidité : `onView` passe à chaque image, n'y rien mesurer dans la page (`offsetWidth`…) ; ce qui change autour du globe appelle `touch()` ; la molette ne fixe qu'un but (`goal`), rejoint en douceur par `approach`, dans les deux vues
 - `src/orbits.js` : orientation d'une orbite par rapport au sol et position du véhicule à la date de la sauvegarde (`courseOf`), projection et partie cachée par le globe. Ne pas se servir des `lat` et `lon` d'un véhicule en orbite : KSP ne les met pas à jour hors de sa portée
 - `src/globe.js` : rendu ; `src/sources.js` : accès aux fichiers et au serveur ; `src/main.js` : interface
 - `sfs.js` et `model.js` ne touchent pas au DOM : toute règle de jeu y va, avec un test

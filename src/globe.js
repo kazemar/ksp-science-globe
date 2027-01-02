@@ -28,6 +28,13 @@ export const isFrame = (a, b) => (Math.abs(a[0]) === 180 && a[0] === b[0]) || (M
 
 const START = [-74.5, 12]; // vue d'ouverture : longitude du KSC, un peu au nord de l'équateur
 const HALF_VIEW = Math.tan((32 / 2) * RAD); // demi-champ vertical de la caméra
+/** Crans de molette d'un évènement, positifs pour reculer. Certains navigateurs comptent en lignes ou en pages ; `ctrlKey` : pincement sur un pavé tactile. */
+export const wheelStep = (e) => (e.deltaY * [1, 16, 100][e.deltaMode] * (e.ctrlKey ? 10 : 1)) / 100;
+/** Une image de plus vers le zoom voulu, après `gap` millisecondes : même durée quel que soit le nombre d'images par seconde. */
+export function ease(from, to, gap) {
+  if (Math.abs(Math.log(to / from)) < 0.001 || matchMedia('(prefers-reduced-motion: reduce)').matches) return to;
+  return from * (to / from) ** (1 - Math.exp(-Math.min(gap, 100) / 80));
+}
 export class Globe {
   constructor(canvas, { onHover, onPick, onView }) {
     this.canvas = canvas;
@@ -35,6 +42,8 @@ export class Globe {
     this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
     this.scene = new Scene();
     this.camera = new PerspectiveCamera(32, 1, 0.1, 50);
+    // Avant OrbitControls, dont le zoom à la molette se fait d'un coup : ici chaque cran ne change que le but, rejoint en douceur.
+    canvas.addEventListener('wheel', (e) => { e.preventDefault(); e.stopImmediatePropagation(); this.wheel(e); }, { passive: false });
     this.controls = new OrbitControls(this.camera, canvas);
     Object.assign(this.controls, { enablePan: false, enableDamping: true, dampingFactor: 0.12, minDistance: 1.4, maxDistance: 16 });
     this.palette = new DataTexture(new Uint8Array(32 * 4), 32, 1, RGBAFormat);
@@ -81,8 +90,7 @@ export class Globe {
     this.look(...START);
 
     let down = null;
-    canvas.addEventListener('wheel', () => { this.flight = null; }, { passive: true });
-    canvas.addEventListener('pointerdown', (e) => { this.flight = null; down = [e.clientX, e.clientY]; });
+    canvas.addEventListener('pointerdown', (e) => { this.flight = this.goal = null; down = [e.clientX, e.clientY]; });
     canvas.addEventListener('pointermove', (e) => onHover(e.buttons ? null : this.hit(e), e));
     canvas.addEventListener('pointerleave', (e) => onHover(null, e));
     canvas.addEventListener('pointerup', (e) => {
@@ -101,9 +109,8 @@ export class Globe {
     this.loop = () => {
       const now = performance.now(), gap = now - this.tick;
       this.tick = now;
-      if (this.flight) this.fly();
-      // De loin, chaque cran de molette compte davantage : jusqu'à cent fois la distance d'ouverture à parcourir.
-      if (this.placed) this.controls.zoomSpeed = 1 + 3.5 * Math.max(0, Math.min(1, Math.log2(this.camera.position.length() / this.fit()) / 2));
+      if (this.flight) this.fly(); else if (this.goal) this.approach(gap);
+      if (this.placed) this.controls.zoomSpeed = this.zoomSpeed(this.camera.position.length()); // zoom à deux doigts
       this.controls.update();
       if (!this.dirty) { this.rest(now); return; }
       this.dirty = false;
@@ -131,10 +138,28 @@ export class Globe {
   distance(r) { return 1 / Math.sin(Math.atan(((r * 2) / this.placed.h) * HALF_VIEW)); }
   limit() { if (this.placed) this.controls.maxDistance = this.distance((0.93 * this.placed.room) / this.reach); }
 
+  /** De loin, chaque cran de molette compte davantage : jusqu'à cent fois la distance d'ouverture à parcourir. */
+  zoomSpeed(distance) { return 1 + 3.5 * Math.max(0, Math.min(1, Math.log2(distance / this.fit()) / 2)); }
+  goal = null; // distance demandée à la molette, pas encore atteinte
+  wheel(e) {
+    if (!this.placed) return;
+    this.flight = null;
+    const from = this.goal ?? this.camera.position.length();
+    this.goal = this.within(from * 0.95 ** (-this.zoomSpeed(from) * wheelStep(e)));
+  }
+  within(distance) { return Math.max(this.controls.minDistance, Math.min(this.controls.maxDistance, distance)); }
+  approach(gap) {
+    const from = this.camera.position.length(), to = this.within(this.goal), next = ease(from, to, gap);
+    this.camera.position.setLength(next);
+    if (next === to) this.goal = null;
+    this.dirty = true;
+  }
+
   /** Vue éloignée : le globe est nettement plus petit qu'à l'ouverture. */
   isFar() { return !!this.placed && this.camera.position.length() > this.fit() * 1.8; }
   /** Recule jusqu'à montrer ce rayon, en rayons du globe, ou revient à la taille d'ouverture s'il est nul ; `now` : sans mouvement. */
   zoom(reach, now = matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    this.goal = null;
     const from = this.camera.position.length(), to = reach ? this.distance((0.93 * this.placed.room) / reach) : this.fit(), [lon0, lat0] = toLonLat(this.camera.position.clone().normalize());
     if (now) { this.camera.position.setLength(to); this.look(lon0, lat0); } else this.flight = { lon0, lat0, east: 0, north: 0, from, to, start: performance.now(), time: 1100 };
   }
@@ -170,6 +195,7 @@ export class Globe {
   resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
     if (!w || !h) return;
+    this.goal = null;
     this.sharpen(1);
     this.renderer.setSize(w, h, false);
     // Le zoom choisi est gardé quand la place change, à l'ouverture de la frise des astres par exemple.
@@ -189,6 +215,7 @@ export class Globe {
   /** Part de la place libre occupée par le globe ; le zoom choisi est gardé. */
   setFill(fill) {
     if (fill === this.fill) return;
+    this.goal = null;
     const zoom = this.placed ? this.camera.position.length() / this.fit() : 1;
     this.fill = fill;
     if (this.placed) this.camera.position.setLength(zoom * this.fit());
@@ -207,6 +234,7 @@ export class Globe {
 
   /** Tourne vers un point sans à-coup : de 0,9 à 2 secondes selon la distance. Toucher le globe interrompt le mouvement. */
   turnTo(lon, lat) {
+    this.goal = null;
     const from = this.camera.position.length(), to = this.isFar() ? this.fit() : from; // de loin, il faut aussi s'approcher
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { this.camera.position.setLength(to); return this.look(lon, lat); }
     const [lon0, lat0] = toLonLat(this.camera.position.clone().normalize());
@@ -274,7 +302,7 @@ export class Globe {
 
   setMap(map) {
     this.settle();
-    this.flight = null;
+    this.flight = this.goal = null;
     if (this.material.uniforms.index.value !== this.blank) this.material.uniforms.index.value.dispose();
     this.material.uniforms.index.value = map ? this.indexTexture(map) : this.blank;
     this.map = map;
