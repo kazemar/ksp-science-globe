@@ -845,6 +845,8 @@ function drawVisual(canvas, b) {
 function showParent() {
   const b = body(), above = bodies.find((x) => x.name === b.parent), button = $('parent-body');
   button.hidden = !above;
+  Object.assign($('current-body'), { title: b.display, ariaLabel: b.display });
+  drawSmall($('current-body').firstChild, b);
   showChildren(b);
   if (!above) return;
   const label = t('parentBody', { body: b.display, parent: above.display });
