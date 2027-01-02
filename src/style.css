@@ -145,9 +145,9 @@ h1 { font: 700 clamp(44px, 4.4vw, 66px)/1 var(--title); margin: 0; }
 .p5 { background: var(--dot) !important; }
 .sample { display: flex; border: 1px solid #0006; }
 .sample i { width: 18px; height: 18px; }
-.palette { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.palette button { flex: none; border: 0; background: none; text-decoration: underline; min-height: 32px; font-size: 14px; }
-.palette label { flex: 1; }
+/* Nom sur toute la largeur ; ses boutons dessous, alignés sur lui. */
+.palette .actions { display: flex; flex-wrap: wrap; gap: 0 10px; margin: -4px 0 4px 154px; }
+.palette button { border: 0; padding: 0; background: none; text-decoration: underline; min-height: 32px; font-size: 14px; }
 .palette .name { overflow-wrap: anywhere; }
 #options .palette input[type=text] { flex: 1; width: 100%; height: 32px; font: inherit; border: 1px solid #8b9c9b; border-radius: 4px; padding: 0 6px; }
 #options .palette input[type=radio], .sample { flex: none; }
