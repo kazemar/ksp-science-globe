@@ -106,7 +106,7 @@ export function drawOrbits(svg, crafts, scale) {
     const at = (anomaly) => pointAt(groundAt(craft.course, anomaly), orbitRadius((craft.sma * (1 - craft.ecc ** 2)) / (1 + craft.ecc * Math.cos(anomaly * RAD)) - scale.radius, scale));
     const group = node('g', { class: craft.off ? 'craft off' : 'craft' }, svg), lines = node('g', {}, group), legs = [];
     for (const { sit, from, to } of orbitLegs(craft, scale)) {
-      const steps = Math.ceil((to - from) / 3), works = craft.works.includes(sit);
+      const steps = Math.ceil((to - from) / 4), works = craft.works.includes(sit);
       const paths = [...(works ? ['pad', 'orbit works'] : ['orbit'])].map((name) => node('path', { class: name, 'data-leg': sit }, lines));
       legs.push({ paths, points: Array.from({ length: steps + 1 }, (_, k) => at(from + ((to - from) * k) / steps)) });
     }
@@ -153,17 +153,20 @@ export function drawTilt(svg, inc) {
 const shapes = new WeakMap();
 /** Les orbites tournent avec le globe, vu d'au-dessus de `facing` [lon, lat], passent derrière lui, et s'effacent avec les anneaux quand il est agrandi.
  *  Véhicule hors de l'écran : il reste au bord du cadre avec une flèche. Derrière le globe : il est caché. */
-export function placeOrbits(svg, { x, y, r }, room, { outer }, facing) {
-  const seen = fade(r, outer, room), view = viewFrom(...facing), { clientWidth: w, clientHeight: h } = svg;
+export function placeOrbits(svg, { x, y, r, w, h }, room, { outer }, facing) {
+  const seen = fade(r, outer, room), view = viewFrom(...facing);
   const low = Math.max(EDGE, h * 0.1); // au-dessus des boutons du bas
   svg.style.opacity = seen;
   svg.style.visibility = seen < 0.2 ? 'hidden' : '';
+  if (seen < 0.2) return;
+  const place = `translate(${x} ${y}) scale(${r})`;
   for (const group of svg.children) {
-    const { firstChild: lines, lastChild: badge } = group, { legs, here, far } = shapes.get(group);
-    lines.setAttribute('transform', `translate(${x} ${y}) scale(${r})`);
-    lines.style.display = far * r < 16 ? 'none' : ''; // de loin, une orbite basse se perd sous l'astre
-    for (const { paths, points } of legs) {
-      const d = visibleRuns(points.map(view)).map((run) => `M${run.map((p) => `${p[0].toFixed(4)} ${p[1].toFixed(4)}`).join('L')}`).join('');
+    const { firstChild: lines, lastChild: badge } = group, shape = shapes.get(group), { legs, here, far } = shape;
+    if (shape.place !== place) lines.setAttribute('transform', (shape.place = place)); // inchangé tant qu'on ne fait que tourner
+    const lost = far * r < 16; // de loin, une orbite basse se perd sous l'astre
+    lines.style.display = lost ? 'none' : '';
+    for (const { paths, points } of lost ? [] : legs) {
+      const d = visibleRuns(points.map(view)).map((run) => `M${run.map((p) => `${p[0].toFixed(3)} ${p[1].toFixed(3)}`).join('L')}`).join('');
       for (const path of paths) path.setAttribute('d', d);
     }
     const spot = view(here), [dx, dy] = spot, k = Math.min(1, (dx < 0 ? x - EDGE : w - EDGE - x) / Math.abs(dx * r), (dy < 0 ? y - low : h - low - y) / Math.abs(dy * r));

@@ -243,6 +243,9 @@ function placeTip(e) {
   const left = Math.min(e.clientX - stage.left + 16, $('globe').clientWidth - tip.offsetWidth - 8);
   tip.style.transform = `translate(${left}px, ${Math.max(8, e.clientY - stage.top - tip.offsetHeight - 12)}px)`;
 }
+let settled = ''; // place et taille du globe pour lesquelles anneaux, altitudes et satellites sont posés
+/** À appeler quand ce qui entoure le globe a changé. */
+function touch() { settled = ''; globe.dirty = true; }
 const globe = new Globe($('globe'), {
   onHover(hit, e) {
     const tip = $('tip');
@@ -268,7 +271,18 @@ const globe = new Globe($('globe'), {
     const x = hit && !isHidden(body(), hit) && body().biomes[hit.index];
     select(x ? { biome: x.name } : null);
   },
-  onView: () => { placeSites(); placeAltitudes(); placeCrafts(); placeMoons(); placeAxis(); },
+  /** À chaque image : ce qui tourne avec le globe. Le reste seulement si le globe a changé de place ou de taille, ou après touch(). Ne rien mesurer dans la page ici : cela ferait refaire la mise en page à chaque image. */
+  onView() {
+    if (!globe.disc()) return; // page pas encore mise en place
+    placeSites();
+    placeCrafts();
+    placeAxis();
+    const { x, y, r, w, h } = globe.disc(), now = [x, y, r, w, h].map((v) => v.toFixed(2)).join();
+    if (now === settled) return;
+    settled = now;
+    placeAltitudes();
+    placeMoons();
+  },
 });
 /** Grand écran : fiche à droite du globe. Sinon, elle glisse par-dessus. */
 const wide = matchMedia('(min-width: 901px)');
@@ -336,7 +350,7 @@ function renderAltitudes() {
   };
   $('altitudes').replaceChildren(choice(null, tally(all), el('b', { textContent: t('layerEvery') })),
     ...sums.map((s) => choice(s.id, s, el('b', { textContent: sitName(s.id) }), el('span', { textContent: bandText(b, s.id) || t('onGround') }))));
-  globe.dirty = true;
+  touch();
 }
 function placeAltitudes() {
   const disc = globe.disc();
@@ -356,16 +370,18 @@ const wanted = (v) => !v.type || !store.sites?.scienceOnly || hasInstrument(v);
 const marksHere = () => marksOf(store.save, current).filter(wanted);
 const orbitersHere = () => orbitersOf(store.save, body()).filter(wanted);
 const shownSites = () => [...marksHere(), ...knownSites(current, store.spoilers, state.veiled)].filter((s) => isShown(s, store.sites));
+let siteWidths = {}; // largeur de chaque nom, mesurée une fois
+document.fonts.ready.then(() => { siteWidths = {}; touch(); });
 /** Points et étiquettes posés sur le globe, recalculés à chaque image dessinée. */
 function placeSites() {
   $('sites').style.visibility = isNear() ? '' : 'hidden';
-  const marks = [...$('sites').children].map((node) => ({ node, at: globe.project(Number(node.dataset.lon), Number(node.dataset.lat)) }));
+  const marks = [...$('sites').children].map((node) => ({ node, width: (siteWidths[node.textContent] ??= node.firstChild.offsetWidth), at: globe.project(Number(node.dataset.lon), Number(node.dataset.lat)) }));
   for (const { node, at } of marks) {
     node.hidden = !at;
     if (at) node.style.transform = `translate(${at.x}px, ${at.y}px)`;
   }
   const seen = marks.filter((m) => m.at);
-  const sides = placeLabels(seen.map(({ node, at }) => ({ ...at, width: node.firstChild.offsetWidth })), { gap: 11, height: 18, right: $('globe').clientWidth });
+  const sides = placeLabels(seen.map(({ at, width }) => ({ ...at, width })), { gap: 11, height: 18, right: globe.disc()?.w });
   seen.forEach(({ node }, i) => { node.classList.toggle('left', sides[i] < 0); node.classList.toggle('bare', !sides[i]); });
 }
 /** Globe assez grand pour lire ses repères et ses anneaux ; sinon, place aux satellites. */
@@ -387,7 +403,7 @@ function showMoons() {
   const family = Math.max(0, ...places.flat().map(({ x, y }) => Math.hypot(x, y))) * 1.15;
   steps = b.soi && family && family < reach / 3 ? [family, reach] : [reach];
   globe.setReach(reach);
-  globe.dirty = true;
+  touch();
 }
 /** Axe de rotation, effacé quand le globe n'est plus qu'une pastille. */
 function placeAxis() {
@@ -397,7 +413,7 @@ function placeAxis() {
 function placeMoons() {
   const disc = globe.disc();
   if (!disc || !moons.length) return;
-  const { x, y, r, room } = disc, { clientWidth: w, clientHeight: h } = $('system'), b = body();
+  const { x, y, r, w, h, room } = disc, b = body();
   placeSystem($('system-lines'), disc);
   const note = $('system').lastChild, edge = globe.reach * r;
   note.hidden = !b.soi || edge > room || r * scaleOf(b).outer > edge * 0.8;
@@ -448,7 +464,7 @@ function showCrafts() {
     badge.addEventListener('pointerleave', () => { tip.hidden = true; });
     badge.addEventListener('click', (e) => { tip.hidden = true; showVessel(v, { x: e.clientX, y: e.clientY }); });
   });
-  globe.dirty = true;
+  touch();
 }
 /** Teinte d'un relevé encore possible : la même dans la bulle de l'instrument et sur la portion d'orbite. Sans situation (SCANsat), toute l'orbite. */
 const chanceTint = (sit) => (sit === 'InSpaceHigh' ? '#e8500a' : '#ff9a1f');
@@ -475,7 +491,7 @@ function siteNear(e) {
 }
 function showSites() {
   $('sites').replaceChildren(...shownSites().map((s) => el('div', { className: `site ${s.kind ?? ''}`, data: { lon: s.lon, lat: s.lat } }, el('span', { textContent: siteName(s) }))));
-  globe.dirty = true;
+  touch();
 }
 const altitude = (km) => num(Math.abs(km) < 100 ? km : Math.round(km));
 /** Inclinaison, absente des parties lues avant qu'elle soit relevée. */
@@ -792,7 +808,7 @@ $('parent-body').addEventListener('click', () => openBody(body().parent));
 function thumb(b) {
   const canvas = document.querySelector(`[data-body=${b.name}] canvas`);
   if (showsVisual(b) || isBare(b)) {
-    globe.dirty = true;
+    touch();
     drawVisual(canvas, b);
     return;
   }
@@ -801,7 +817,7 @@ function thumb(b) {
   const none = !inLayer(state.subjects.get(b.name)).length;
   drawThumb(canvas, maps[b.name], none ? [ABSENT] : colorsFor(b),
     { covered, levels: none ? null : levelsFor(b), ground: small[b.name]?.data ? small[b.name] : null });
-  globe.dirty = true; // la vue éloignée reprend ces vignettes
+  touch(); // la vue éloignée reprend ces vignettes
 }
 
 /** Altitudes d'une situation sur un astre, « 18–70 km » ; vide au sol. */
@@ -837,6 +853,7 @@ function limitModes() {
   }
 }
 function render() {
+  touch();
   limitModes();
   const b = body();
   $('body-name').textContent = b.display;

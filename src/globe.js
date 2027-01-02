@@ -59,8 +59,7 @@ export class Globe {
           float i = texture2D(index, uv).r * 255.;
           vec4 entry = texture2D(palette, vec2((i + .5) / 32., .5));
           vec3 c = entry.rgb;
-          float drawn = pattern(floor(entry.a * 5. + .5), n);
-          if (patterned > .5) c = mix(vec3(1.), vec3(0.), drawn);
+          if (patterned > .5) c = vec3(1. - pattern(floor(entry.a * 5. + .5), n));
           if (textured > .5) c = texture2D(surface, uv).rgb;
           if (masked > .5) {
             // Grille SCANsat : la texture est rangée par longitude, donc axes échangés ; sud en premier.
@@ -97,12 +96,15 @@ export class Globe {
     new ResizeObserver(() => this.resize()).observe(canvas);
     this.controls.addEventListener('change', () => { this.dirty = true; });
     this.renderer.setAnimationLoop(() => {
+      const now = performance.now(), gap = now - this.tick;
+      this.tick = now;
       if (this.flight) this.fly();
       // De loin, chaque cran de molette compte davantage : jusqu'à cent fois la distance d'ouverture à parcourir.
       if (this.placed) this.controls.zoomSpeed = 1 + 3.5 * Math.max(0, Math.min(1, Math.log2(this.camera.position.length() / this.fit()) / 2));
       this.controls.update();
-      if (!this.dirty) return;
+      if (!this.dirty) { this.rest(now); return; }
       this.dirty = false;
+      this.keepPace(now, gap);
       this.material.uniforms.eye.value.copy(this.camera.position);
       // Motif plus fin quand on s'approche, par paliers, pour garder une taille lisible à l'écran.
       this.material.uniforms.grain.value = 14 * 2 ** Math.max(0, Math.round(Math.log2(3.6 / (this.camera.position.length() - 1))));
@@ -130,17 +132,43 @@ export class Globe {
     if (now) { this.camera.position.setLength(to); this.look(lon0, lat0); } else this.flight = { lon0, lat0, east: 0, north: 0, from, to, start: performance.now(), time: 1100 };
   }
 
+  // Netteté : pleine à l'arrêt, réduite pendant les mouvements si l'ordinateur ne suit pas.
+  detail = 1; // part de la netteté gardée en mouvement
+  pace = 16; // durée moyenne d'une image en mouvement, en millisecondes
+  tick = 0; // dernier passage de la boucle, qu'il y ait eu quelque chose à dessiner ou non
+  last = 0; // dernière image dessinée
+  calm = 0; // pas de mesure avant cette date : charger une carte ralentit un instant n'importe quel ordinateur
+  settle() { Object.assign(this, { detail: 1, pace: 16, calm: performance.now() + 1500 }); }
+  sharpen(part) {
+    const ratio = Math.min(devicePixelRatio, 2) * part;
+    if (ratio === this.renderer.getPixelRatio()) return false;
+    this.renderer.setPixelRatio(ratio); // refait aussi la taille du canvas
+    return true;
+  }
+  keepPace(now, gap) {
+    this.last = now;
+    if (now < this.calm) return;
+    this.pace += (Math.min(gap, 60) - this.pace) * 0.1; // un à-coup isolé, au chargement d'une carte par exemple, ne compte guère
+    if (this.pace > 24 && this.detail > 0.5) { this.detail = Math.max(0.5, this.detail * 0.8); this.pace = 16; }
+    this.sharpen(this.detail);
+  }
+  /** À l'arrêt depuis un moment : une dernière image, nette. */
+  rest(now) {
+    if (this.detail === 1 || now - this.last < 400 || !this.sharpen(1)) return;
+    this.renderer.render(this.scene, this.camera);
+  }
+
   fill = 0.62; // de quoi loger les anneaux d'altitude
 
   resize() {
     const { clientWidth: w, clientHeight: h } = this.canvas;
     if (!w || !h) return;
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    this.sharpen(1);
     this.renderer.setSize(w, h, false);
     // Le zoom choisi est gardé quand la place change, à l'ouverture de la frise des astres par exemple.
     const zoom = this.placed ? this.camera.position.length() / this.fit() : 1;
     const { left, right } = this.inset;
-    this.placed = { h, room: Math.min(h, w - left - right) / 2, x: (left + w - right) / 2, y: h / 2 };
+    this.placed = { w, h, room: Math.min(h, w - left - right) / 2, x: (left + w - right) / 2, y: h / 2 };
     this.camera.aspect = w / h;
     this.camera.setViewOffset(w, h, (right - left) / 2, 0, w, h); // met à jour la projection
     this.limit();
@@ -163,11 +191,11 @@ export class Globe {
   /** Distance qui laisse autour du globe la place des anneaux d'altitude. */
   fit() { return this.distance(this.fill * this.placed.room); }
 
-  /** Globe à l'écran, en pixels depuis le coin du canvas : centre, rayon et demi-place libre ; null avant le premier affichage. */
+  /** Globe à l'écran, en pixels depuis le coin du canvas : centre, rayon, demi-place libre et taille du canvas ; null avant le premier affichage. */
   disc() {
     if (!this.placed) return null;
-    const { x, y, h, room } = this.placed;
-    return { x, y, room, r: ((h / 2) * Math.tan(Math.asin(1 / this.camera.position.length()))) / HALF_VIEW };
+    const { x, y, w, h, room } = this.placed;
+    return { x, y, w, h, room, r: ((h / 2) * Math.tan(Math.asin(1 / this.camera.position.length()))) / HALF_VIEW };
   }
 
   /** Tourne vers un point sans à-coup : de 0,9 à 2 secondes selon la distance. Toucher le globe interrompt le mouvement. */
@@ -201,7 +229,7 @@ export class Globe {
     const v = toVector(lon, lat);
     if (v.dot(this.camera.position) < 1.03) return null; // horizon, avec une petite marge
     v.project(this.camera);
-    return { x: ((v.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - v.y) / 2) * this.canvas.clientHeight };
+    return { x: ((v.x + 1) / 2) * this.placed.w, y: ((1 - v.y) / 2) * this.placed.h };
   }
 
   /** Point du globe face à l'œil : [lon, lat]. */
@@ -215,7 +243,7 @@ export class Globe {
     const pole = (sign) => Array.from({ length: 21 }, (_, i) => new Vector3(0, sign * (1 + i * 0.01), 0));
     const turn = Array.from({ length: 46 }, (_, i) => around(from + ((to - from) * i) / 45, 0.085));
     const head = [around(to - 34, 0.118), around(to, 0.085), around(to - 34, 0.052)];
-    const { clientWidth: w, clientHeight: h } = this.canvas, eye = this.camera.position;
+    const { w, h } = this.placed, eye = this.camera.position;
     return [pole(1), pole(-1), turn, head].flatMap((points) => {
       const runs = [[]];
       for (const p of points) {
@@ -238,6 +266,7 @@ export class Globe {
   }
 
   setMap(map) {
+    this.settle();
     this.flight = null;
     if (this.material.uniforms.index.value !== this.blank) this.material.uniforms.index.value.dispose();
     this.material.uniforms.index.value = map ? this.indexTexture(map) : this.blank;
@@ -254,6 +283,7 @@ export class Globe {
   setImage(name, flag, image) {
     if (image === this.shown[name]) return;
     this.shown[name] = image;
+    this.settle();
     const texture = this.material.uniforms[name];
     texture.value?.dispose();
     texture.value = image && new DataTexture(image.data, image.width, image.height, RGBAFormat);
