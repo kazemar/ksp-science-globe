@@ -49,9 +49,9 @@ export const VEHICLES = ['Station', 'Ship', 'Lander', 'Base', 'Rover', 'Plane', 
 /** Véhicule posé ou en orbite ; null s'il vole, quitte l'astre ou n'est pas un véhicule. `sma` en mètres, depuis le centre de l'astre. */
 function vesselAt({ type, sit, name, lat, lon }, orbit) {
   if (!VEHICLES.includes(type)) return null;
-  const body = bodyOf(orbit), sma = parseFloat(orbit.SMA), ecc = parseFloat(orbit.ECC);
+  const body = bodyOf(orbit), sma = parseFloat(orbit.SMA), ecc = parseFloat(orbit.ECC), inc = parseFloat(orbit.INC);
   if (['LANDED', 'SPLASHED', 'PRELAUNCH'].includes(sit)) { const mark = markAt('landed', body, name, lat, lon); return mark && { ...mark, type, ...(sit === 'SPLASHED' && { splashed: true }) }; }
-  return sit === 'ORBITING' && body && sma > 0 && ecc >= 0 && ecc < 1 ? { kind: 'orbiting', body, name: name || '', type, sma, ecc } : null;
+  return sit === 'ORBITING' && body && sma > 0 && ecc >= 0 && ecc < 1 ? { kind: 'orbiting', body, name: name || '', type, sma, ecc, ...(Number.isFinite(inc) && { inc }) } : null;
 }
 const dotted = (part) => part.replaceAll('_', '.');
 /** Instrument de science que représente une pièce (clé de locales/parts.js, ou son nom si un mod l'ajoute) ; null si ce n'en est pas un. */
@@ -83,7 +83,7 @@ function markAt(kind, body, name, lat, lon) {
 }
 
 /** Sauvegarde .sfs vers { title, subjects: Map(id vers {sci, cap, mult}), aboard: Map(id vers [vaisseaux]),
- *  coverage: Map(astre vers carte SCANsat encodée), marks: [{ kind: 'flags' ou 'waypoints', body, name, lat, lon }], vessels: véhicules posés ({ kind: 'landed', type, body, name, lat, lon }) ou en orbite ({ kind: 'orbiting', type, body, name, sma, ecc }), avec crew: [{ name, trait }], gear: [{ part, count }], reports: nombre de relevés à bord, science: leurs points, lab: { science, data } s'il y a un laboratoire, version, installed: contenu détecté (voir detect) } */
+ *  coverage: Map(astre vers carte SCANsat encodée), marks: [{ kind: 'flags' ou 'waypoints', body, name, lat, lon }], vessels: véhicules posés ({ kind: 'landed', type, body, name, lat, lon }) ou en orbite ({ kind: 'orbiting', type, body, name, sma, ecc, inc en degrés }), avec crew: [{ name, trait }], gear: [{ part, count }], reports: nombre de relevés à bord, science: leurs points, lab: { science, data } s'il y a un laboratoire, version, installed: contenu détecté (voir detect) } */
 export function parseSave(text) {
   const subjects = new Map();
   const aboard = new Map();

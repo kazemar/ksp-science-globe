@@ -275,13 +275,14 @@ test('fiche de véhicule : équipage, instruments et science à bord', () => {
       node('PART', 'name = science_module', module('ModuleScienceExperiment')), node('PART', 'name = sensorThermometer', module('ModuleScienceExperiment')), node('PART', 'name = sensorThermometer', module('ModuleScienceExperiment')),
       node('PART', 'name = mod-telescope', module('ModuleScienceExperiment')), node('PART', 'name = reservoir', module('ModuleFuel')),
       node('PART', 'name = mod-lab', module('ModuleScienceContainer'), module('ModuleScienceLab', 'dataStored = 120', 'storedScience = 4.5'))),
-    node('VESSEL', 'name = Vide', 'type = Probe', 'sit = ORBITING', node('ORBIT', 'SMA = 700000', 'ECC = 0', 'IDENT = Squad/Kerbin'), node('PART', 'name = reservoir'))),
+    node('VESSEL', 'name = Vide', 'type = Probe', 'sit = ORBITING', node('ORBIT', 'INC = 87.25', 'SMA = 700000', 'ECC = 0', 'IDENT = Squad/Kerbin'), node('PART', 'name = reservoir'))),
     node('SCENARIO', 'name = ResearchAndDevelopment', subject('a@Mun', 0, 40, 1), subject('b@Mun', 30, 60, 1)));
   const [lab, bare] = parseSave(text).vessels;
   assert.deepEqual(lab.crew, [{ name: 'Ann Kerman', trait: 'Scientist' }, { name: 'Zed Kerman', trait: '' }]);
   assert.deepEqual(lab.gear, [['sensorThermometer', 2], ['science.module', 1], ['evaScienceKit', 2], ['lab', 1], ['mod-telescope', 1]].map(([part, count]) => ({ part, count })));
   // a : 20 points, puis la moitié pour le second ; b : 30 points, réduits de moitié par les 30 déjà obtenus.
   assert.deepEqual([lab.reports, lab.science, lab.lab], [4, 20 + 10 + 15, { science: 4.5, data: 120 }]);
+  assert.deepEqual([lab.inc, bare.inc], [undefined, 87.25]);
   assert.deepEqual([bare.crew, bare.gear, bare.reports, bare.science, bare.lab], [[], [], 0, 0, undefined]);
 });
 

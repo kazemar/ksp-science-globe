@@ -91,6 +91,21 @@ export function drawOrbits(svg, crafts, bounds, radius) {
     return group;
   });
 }
+/** Schéma d'une orbite vue de côté : équateur à plat, orbite penchée de `inc` degrés ; la flèche, sur la moitié avant, donne le sens de parcours. */
+export function drawTilt(svg, inc) {
+  svg.replaceChildren();
+  svg.setAttribute('viewBox', '-56 -48 112 96');
+  const turn = { transform: `rotate(${-inc})` };
+  node('path', { class: 'behind', d: 'M-44 0A44 9 0 0 1 44 0', ...turn }, svg);
+  node('path', { class: 'axis', d: 'M0 -26V26' }, svg);
+  node('circle', { class: 'ball', r: 18 }, svg);
+  node('path', { class: 'equator', d: 'M-54 0H54' }, svg);
+  const end = inc * RAD;
+  if (inc >= 3) node('path', { class: 'angle', d: `M31 0A31 31 0 0 0 ${(31 * Math.cos(end)).toFixed(2)} ${(-31 * Math.sin(end)).toFixed(2)}` }, svg);
+  const front = node('g', { class: 'front', ...turn }, svg);
+  node('path', { d: 'M-44 0A44 9 0 0 0 44 0' }, front);
+  node('path', { d: 'M-3 4.500L3 9L-3 13.500' }, front);
+}
 /** Les orbites suivent le globe, et s'effacent avec les anneaux quand il est agrandi. */
 export function placeOrbits(svg, { x, y, r }, room) {
   const seen = Math.max(0, Math.min(1, (1.6 - (r * OUTER) / room) / 0.5));

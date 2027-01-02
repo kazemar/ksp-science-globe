@@ -8,7 +8,7 @@ import { makePdf } from './pdf.js';
 import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
-import { drawOrbits, drawRings, placeOrbits, placeRings, ringAt } from './rings.js';
+import { drawOrbits, drawRings, drawTilt, placeOrbits, placeRings, ringAt } from './rings.js';
 import { BIOME_BIT, ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
@@ -347,7 +347,7 @@ function showCrafts() {
     badge.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
       tip.hidden = false;
-      tip.replaceChildren(el('b', { textContent: v.name || t('vessel') }), `${t(`vessel.${v.type}`)} · ${orbitText(v)}`, el('br'), join(situationsOf(v, b).map((id) => t(`sit.${id}`))));
+      tip.replaceChildren(el('b', { textContent: v.name || t('vessel') }), `${t(`vessel.${v.type}`)} · ${orbitText(v)}`, el('br'), ...tiltText(v).flatMap((x) => [x, el('br')]), join(situationsOf(v, b).map((id) => t(`sit.${id}`))));
       placeTip(e);
     });
     badge.addEventListener('pointerleave', () => { tip.hidden = true; });
@@ -369,6 +369,8 @@ function showSites() {
   globe.dirty = true;
 }
 const altitude = (km) => num(Math.abs(km) < 100 ? km : Math.round(km));
+/** Inclinaison, absente des parties lues avant qu'elle soit relevée. */
+const tiltText = (v) => (Number.isFinite(v.inc) ? [t('inclination', { n: num(Math.round(v.inc * 10) / 10) })] : []);
 const orbitText = (v) => `${altitude(v.low)} × ${altitude(v.high)} km`;
 /** Dessin de chaque type de véhicule (attribut `d` d'un tracé, dans un carré de 24). */
 const VESSEL_ICONS = {
@@ -415,6 +417,11 @@ function showVessel(v, at) {
   $('vessel-icon').firstElementChild.setAttribute('d', VESSEL_ICONS[v.type]);
   $('vessel-name').textContent = v.name || t('vessel');
   $('vessel-place').textContent = [t(`vessel.${v.type}`), v.kind === 'orbiting' ? `${t('inOrbit')} ${orbitText(v)}` : v.splashed ? t('sit.SrfSplashed') : t('onGround')].join(' · ');
+  $('vessel-tilt').hidden = v.kind !== 'orbiting' || !Number.isFinite(v.inc);
+  if (!$('vessel-tilt').hidden) {
+    drawTilt($('vessel-tilt').firstElementChild, v.inc);
+    $('vessel-inc').textContent = `${num(Math.round(v.inc * 10) / 10)}°`;
+  }
   $('vessel-body').replaceChildren(...(v.crew ? [
     el('h3', { textContent: t('scienceAboard') }),
     ...(v.reports ? [gain(v.science, t('ifRecovered', { readings: t('readings', { n: v.reports }) }))] : []),

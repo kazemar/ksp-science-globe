@@ -56,8 +56,8 @@ for (const [name, type, label] of [['Mun', 'Rover', 'Mun Rover 1'], ['Minmus', '
   const spot = sampled.filter((s) => s.body === name).map((s) => { const at = spotIn(name, s.biome, [...flags, ...waypoints]); return at && { ...at, biome: s.biome.replace(/\s/g, '') }; }).find(Boolean);
   if (spot) vessels.push({ ...spot, type, name: label, sit: 'LANDED' });
 }
-for (const [body, type, name, low, high] of [['Kerbin', 'Station', 'Kerbin Station', 120, 122], ['Kerbin', 'Relay', 'Kerbin Relay 1', 2860, 2870], ['Kerbin', 'Probe', 'Kerbin Mapper', 250, 255],
-  ['Mun', 'Probe', 'Mun Orbiter 1', 70, 75], ['Mun', 'Ship', 'Mun Explorer 2', 14, 31], ['Duna', 'Probe', 'Duna Orbiter 1', 150, 410]]) vessels.push({ body, type, name, low, high, sit: 'ORBITING' });
+for (const [body, type, name, low, high, inc] of [['Kerbin', 'Station', 'Kerbin Station', 120, 122, 0.4], ['Kerbin', 'Relay', 'Kerbin Relay 1', 2860, 2870, 0.1], ['Kerbin', 'Probe', 'Kerbin Mapper', 250, 255, 89.8],
+  ['Mun', 'Probe', 'Mun Orbiter 1', 70, 75, 88.5], ['Mun', 'Ship', 'Mun Explorer 2', 14, 31, 6.2], ['Duna', 'Probe', 'Duna Orbiter 1', 150, 410, 72]]) vessels.push({ body, type, name, low, high, inc, sit: 'ORBITING' });
 // Équipage, pièces et relevés à bord : ceux qu'un tel véhicule peut porter.
 const CREW = { 'Valentina Kerman': 'Pilot', 'Bill Kerman': 'Engineer', 'Bob Kerman': 'Scientist', 'Jebediah Kerman': 'Pilot' };
 const satellite = scansat ? ['scansat-radar-seasat-1', 'scansat-multi-abi-1'] : [];
@@ -83,9 +83,9 @@ const loadNodes = ({ name, body, biome }) => {
     ...parts.map((p) => (lab ? partNode(p, 'ModuleScienceLab', '\t\t\t\t\tdataStored = 240\n\t\t\t\t\tstoredScience = 36.5') : partNode(p, p.startsWith('scansat') ? 'SCANsat' : 'ModuleScienceExperiment')))].join('\n');
 };
 const rosterNodes = Object.entries(CREW).map(([name, trait]) => `\t\tKERBAL\n\t\t{\n\t\t\tname = ${name}\n\t\t\ttype = Crew\n\t\t\ttrait = ${trait}\n\t\t}`).join('\n');
-const orbitNode = ({ body, low = 0, high = 0 }) => {
+const orbitNode = ({ body, low = 0, high = 0, inc = 0 }) => {
   const radius = bodies.find((b) => b.name === body).radius, a = radius + low * 1000, b = radius + high * 1000;
-  return `\t\t\tORBIT\n\t\t\t{\n\t\t\t\tSMA = ${round((a + b) / 2)}\n\t\t\t\tECC = ${(b - a) / (b + a)}\n\t\t\t\tIDENT = Squad/${body}\n\t\t\t}`;
+  return `\t\t\tORBIT\n\t\t\t{\n\t\t\t\tSMA = ${round((a + b) / 2)}\n\t\t\t\tECC = ${(b - a) / (b + a)}\n\t\t\t\tINC = ${inc}\n\t\t\t\tIDENT = Squad/${body}\n\t\t\t}`;
 };
 const vesselNodes = vessels.map((v) => `\t\tVESSEL\n\t\t{\n\t\t\tname = ${v.name}\n\t\t\ttype = ${v.type}\n\t\t\tsit = ${v.sit}\n\t\t\tlat = ${round(v.lat ?? 0)}\n\t\t\tlon = ${round(v.lon ?? 0)}\n${orbitNode(v)}\n${loadNodes(v)}\n\t\t}`).join('\n');
 const probeData = ['surfaceSample@IkeSrfLandedLowlands', 'evaReport@DunaSrfLandedNorthernBasin', 'crewReport@DunaSrfLandedPoles', 'infraredTelescope@DunaInSpaceHigh'].map(data).join('\n');
