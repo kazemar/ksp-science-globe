@@ -246,7 +246,7 @@ const globe = new Globe($('globe'), {
     const x = hit && !isHidden(body(), hit) && body().biomes[hit.index];
     select(x ? { biome: x.name } : null);
   },
-  onView: () => { placeSites(); placeAltitudes(); placeCrafts(); placeMoons(); },
+  onView: () => { placeSites(); placeAltitudes(); placeCrafts(); placeMoons(); placeAxis(); },
 });
 /** Grand écran : fiche à droite du globe. Sinon, elle glisse par-dessus. */
 const wide = matchMedia('(min-width: 901px)');
@@ -366,6 +366,11 @@ function showMoons() {
   steps = b.soi && family && family < reach / 3 ? [family, reach] : [reach];
   globe.setReach(reach);
   globe.dirty = true;
+}
+/** Axe de rotation, effacé quand le globe n'est plus qu'une pastille. */
+function placeAxis() {
+  const disc = globe.disc(), d = disc && disc.r > 2 * DOT ? globe.axis().map((run) => `M${run.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L')}`).join('') : '';
+  for (const path of $('axis').children) path.setAttribute('d', d);
 }
 function placeMoons() {
   const disc = globe.disc();

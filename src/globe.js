@@ -204,6 +204,27 @@ export class Globe {
     return { x: ((v.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - v.y) / 2) * this.canvas.clientHeight };
   }
 
+  /** Axe de rotation en pixels : suites de points [x, y], sans ce que le globe cache. Dans KSP, aucun axe n'est penché et tous les astres tournent vers l'est. */
+  axis() {
+    const [front, lat] = toLonLat(this.camera.position.clone().normalize()), tilt = 0.5 * Math.max(0, 1 - Math.max(0, lat) / 50); // boucle penchée vers l'œil : vue par la tranche, elle serait illisible
+    const [from, to] = [front - 215, front + 55];
+    const around = (lon, r) => new Vector3(r * Math.cos(lon * RAD), 1.13 - tilt * r * Math.cos((lon - front) * RAD), -r * Math.sin(lon * RAD));
+    const pole = (sign) => Array.from({ length: 21 }, (_, i) => new Vector3(0, sign * (1 + i * 0.01), 0));
+    const turn = Array.from({ length: 46 }, (_, i) => around(from + ((to - from) * i) / 45, 0.085));
+    const head = [around(to - 34, 0.118), around(to, 0.085), around(to - 34, 0.052)];
+    const { clientWidth: w, clientHeight: h } = this.canvas, eye = this.camera.position;
+    return [pole(1), pole(-1), turn, head].flatMap((points) => {
+      const runs = [[]];
+      for (const p of points) {
+        const d = p.clone().sub(eye), s = -eye.dot(d) / d.lengthSq(); // point du rayon œil-point le plus proche du centre
+        if (s < 1 && eye.clone().addScaledVector(d, s).length() < 1) { runs.push([]); continue; }
+        const v = p.clone().project(this.camera);
+        runs.at(-1).push([((v.x + 1) / 2) * w, ((1 - v.y) / 2) * h]);
+      }
+      return runs.filter((run) => run.length > 1);
+    });
+  }
+
   indexTexture(map) {
     const t = new DataTexture(map.data, map.width, map.height, RedFormat);
     t.minFilter = t.magFilter = NearestFilter;

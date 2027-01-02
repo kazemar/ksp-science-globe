@@ -61,6 +61,8 @@ Dans la vue « Avancement », des anneaux entourent le globe, un par altitude : 
 
 Le bouton « Astres » ouvre la frise des planètes et des lunes, masquée au départ. Des lignes y montrent l'arborescence : Kerbol et ses planètes, chaque planète et ses lunes.
 
+Un trait à chaque pôle du globe rappelle l'axe de rotation, et une flèche autour du pôle nord donne le sens. Dans KSP, aucun axe n'est penché et tous les astres tournent vers l'est.
+
 Dézoomer va jusqu'à la limite de la sphère d'influence de l'astre ; un bouton, à côté de la boussole, y mène et en revient, avec un arrêt sur les satellites quand ils sont serrés au centre (Jool, Duna). Les satellites naturels apparaissent sur leur orbite, à l'échelle, et un clic ouvre leur page. Pour Kerbol, qui n'a pas de limite, la vue va jusqu'à l'astre le plus lointain. La place d'un satellite sur son orbite n'est pas celle de la partie, et les plus petits astres sont grossis pour rester visibles.
 
 Choisir une altitude ouvre aussi « Que faire à cette altitude » dans la fiche : toutes les expériences possibles à cet endroit, groupées selon ce qu'il faut (équipage, sortie en AEV, instruments, science déployée, bras d'analyse, satellite SCANsat), avec la pièce à emporter ou le geste à faire et les points qui restent.
