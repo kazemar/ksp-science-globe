@@ -1257,7 +1257,8 @@ function showSource(note = null) {
   const count = store.save?.subjects.size;
   info(note ?? (() => (store.example ? t('exampleInfo') : store.save ? t('inSave', { count, readings: t('readings', { n: count }) }) : t('noSaveInfo'))));
 }
-function accept(text, { example = false, note = null, modified = 0, file = '' } = {}) {
+/** `live` : nouvelle version d'une partie déjà suivie, et non un choix du joueur ; les options restent alors comme elles sont. */
+function accept(text, { example = false, note = null, modified = 0, file = '', live = false } = {}) {
   const result = parseAny(text);
   if (readOnly()) leaveGuest(false); // ouvrir sa propre partie quitte la partie partagée
   if (result.experiments?.length) {
@@ -1283,13 +1284,19 @@ function accept(text, { example = false, note = null, modified = 0, file = '' } 
   refresh();
   render();
   showSource(result.kind === 'defs' ? () => t('defsLoaded', { n: result.experiments.length }) : result.kind === 'names' ? () => t('namesLoaded') : note);
+  if (result.kind === 'state' && !live) closeOptions();
   return result.kind;
 }
 const fail = (e) => info(() => (e.key ? t(e.key, e.params) : e.message || String(e)), true);
 
-const follow = (handle) => sources.watch(handle,
-  (text, file) => !readOnly() && accept(text, { modified: file.lastModified, file: file.name, note: () => t('live', { time: time(file.lastModified) }) }),
-  (e) => { if (e.name !== 'NotReadableError') { sources.stopWatching(); fail(e); } });
+function follow(handle) {
+  let live = false;
+  return sources.watch(handle, (text, file) => {
+    if (readOnly()) return;
+    accept(text, { modified: file.lastModified, file: file.name, live, note: () => t('live', { time: time(file.lastModified) }) });
+    live = true;
+  }, (e) => { if (e.name !== 'NotReadableError') { sources.stopWatching(); fail(e); } });
+}
 
 async function readFiles(files) {
   try {
@@ -1352,6 +1359,13 @@ function showPanel(id, open) {
     $(button).setAttribute('aria-expanded', String(!$(panel).hidden));
   }
   showHint();
+}
+/** Partie ou exemple chargé : les options ont servi. Au clavier, on revient sur la prise. */
+function closeOptions() {
+  if ($('options').hidden) return;
+  const inside = $('options').contains(document.activeElement);
+  showPanel('more', false);
+  if (inside) $('open').focus({ preventScroll: true });
 }
 for (const [id, panel] of Object.entries(PANELS)) $(id).addEventListener('click', () => showPanel(id, $(panel).hidden));
 $('add-defs').addEventListener('click', () => $('file').click());
@@ -1667,8 +1681,8 @@ function startServer() {
   last = '';
   if (followSaves) return followSaves();
   let known = [];
-  const load = async (save) => {
-    try { const text = await sources.serverSave(save.name); if (!readOnly()) accept(text, { modified: save.modified, file: `${save.name}/persistent.sfs`, note: () => t('live', { time: time(save.modified) }) }); } catch (e) { fail(e); }
+  const load = async (save, live = false) => {
+    try { const text = await sources.serverSave(save.name); if (!readOnly()) accept(text, { modified: save.modified, file: `${save.name}/persistent.sfs`, live, note: () => t('live', { time: time(save.modified) }) }); } catch (e) { fail(e); }
   };
   followSaves = (saves = known) => {
     known = saves;
@@ -1680,7 +1694,7 @@ function startServer() {
     list.value = chosen.name;
     list.onchange = () => { last = ''; load(saves.find((s) => s.name === list.value)); };
     const stamp = chosen.name + chosen.modified;
-    if (stamp !== last) { last = stamp; load(chosen); }
+    if (stamp !== last) { last = stamp; load(chosen, true); }
   };
   sources.followServer(followSaves);
 }
