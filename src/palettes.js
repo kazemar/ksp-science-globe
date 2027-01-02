@@ -58,6 +58,13 @@ export function orbitColorFor(palette) {
   return score.yellow >= 0.12 ? 'yellow' : ids.reduce((best, id) => (score[id] > score[best] ? id : best));
 }
 
+/** Cases et barres, dans le même sens que la légende. `light` : la case faite est trop claire pour une coche blanche, et se confondrait avec celle cochée à la main, blanche. */
+export function boxColors(palette, reversed) {
+  const at = (ratio) => shade(palette, reversed ? 1 - ratio : ratio), done = at(1);
+  const [r, g, b] = linear(done), contrast = 1.05 / (0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05); // avec le blanc, selon WCAG
+  return { done, part: at(palette.patterns && !reversed ? 0.3 : 0.4), light: contrast < 3 };
+}
+
 export const isGpl = (text) => /^\s*GIMP Palette/.test(text);
 /** Palette GIMP (.gpl), le format d'export de ColorBrewer, vers { id, name, stops }. Avec six couleurs, chaque tranche
  *  reçoit la sienne ; sinon les tranches sont interpolées. */

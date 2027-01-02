@@ -8,7 +8,7 @@ import { drawMapSheet } from './mapsheet.js';
 import { makePdf } from './pdf.js';
 import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
-import { CLASSES, ORBIT_COLORS, PALETTES, classColor, classOf, isGpl, isSequential, orbitColorFor, paletteById, parseGpl, shade, shownClass } from './palettes.js';
+import { CLASSES, ORBIT_COLORS, PALETTES, classColor, classOf, isGpl, isSequential, boxColors, orbitColorFor, paletteById, parseGpl, shownClass } from './palettes.js';
 import { courseOf, groundAt } from './orbits.js';
 import { drawOrbits, drawRings, drawTilt, placeOrbits, placeTracks, drawSystem, nearness, placeRings, placeSystem, DOT, reachOf, ringAt, ringScale } from './rings.js';
 import { BIOME_BIT, ORE_COLOR, altitudeAt, dimmed, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
@@ -123,12 +123,12 @@ const swatchStep = (label, color) => {
 const heightLegend = (relief) => heightSteps(relief.scale, relief.ocean).map((s) => ({ label: s.sea ? t('sea') : t(s.more ? 'metersMore' : 'meters', { n: num(s.meters) }), color: s.color }));
 const VEIL = [33, 74, 89]; // teinte des zones non scannées tant que le visuel n'est pas chargé, comme dans le shader de globe.js
 const oreLegend = () => [{ label: t('ore'), color: ORE_COLOR }];
-/** Légende, barres et cases suivent le jeu de couleurs choisi. L'inversion ne touche que le globe, les vignettes et la
- *  légende : cases cochées et barres gardent la teinte foncée, sinon la coche blanche disparaît. */
+/** Légende, barres et cases suivent le jeu de couleurs choisi, et son inversion. */
 function applyPalette() {
-  const p = palette(), css = (c) => `rgb(${c})`, root = document.documentElement.style;
-  root.setProperty('--done', css(p.stops.at(-1)));
-  root.setProperty('--part', css(shade(p, p.patterns ? 0.3 : 0.4)));
+  const p = palette(), css = (c) => `rgb(${c})`, root = document.documentElement.style, { done, part, light } = boxColors(p, store.reversed);
+  root.setProperty('--done', css(done));
+  root.setProperty('--part', css(part));
+  document.documentElement.classList.toggle('pale', light);
   root.setProperty('--craft', css(ORBIT_COLORS[store.orbitColor] ?? ORBIT_COLORS[orbitColorFor(p)]));
   root.setProperty('--craft-auto', css(ORBIT_COLORS[orbitColorFor(p)]));
   renderRamp();
