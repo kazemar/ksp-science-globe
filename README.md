@@ -192,8 +192,7 @@ Rien de la partie, des réglages ou d'un lien partagé n'est transmis (`src/visi
 
 ## Licence
 
-[Beerware](LICENSE) : fais ce que tu veux du code en gardant la mention, et offre une bière à l'auteur si l'occasion se présente.
+[MIT](LICENSE) : le code peut être utilisé, modifié et redistribué librement, à condition de garder la mention de l'auteur et le texte de la licence.
 
 La licence couvre le code de ce dépôt. Elle ne couvre pas les cartes et noms de biomes de `public/data/`, tirés de Kerbal Space Program,
 ni les bibliothèques installées par npm (Three.js sous MIT, police Barlow sous SIL OFL), qui gardent leur propre licence.
-Le logo Beerware (`src/images/beerware.svg`) est de [Kita59](https://commons.wikimedia.org/wiki/File:BeerWare_Logo.svg).
