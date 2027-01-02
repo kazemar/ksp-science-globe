@@ -764,14 +764,34 @@ const ABSENT = [120, 138, 144]; // astre sans la couche choisie, un vol sans atm
 /** Vue Visuel, ou sans sauvegarde. Dans ce cas, rien à montrer de la partie : la vignette prend le visuel de l'astre, sauf relevés cochés à la main ou biomes dévoilés. */
 const showsVisual = (b) => mode === 'visual' || (!store.save && (mode === 'progress' ? !Object.keys(manual()).length : picture(mode, b) !== 'biomes'));
 const small = {}; // visuels réduits, chargés au besoin
-function loadSmall(b) { small[b.name] ??= readImage(`data/maps/${b.name}_visual.webp`, 256).then((image) => { small[b.name] = image; thumb(b); }).catch(() => { delete small[b.name]; }); }
+function loadSmall(b) { small[b.name] ??= readImage(`data/maps/${b.name}_visual.webp`, 256).then((image) => { small[b.name] = image; thumb(b); showParent(); }).catch(() => { delete small[b.name]; }); }
+/** Vignette du visuel de l'astre ; rend faux s'il reste à charger. */
+function drawVisual(canvas, b) {
+  if (!b.biomes.length) return drawThumb(canvas, null, colorsFor(b, 'biomes')) ?? true;
+  if (small[b.name]?.data) return drawThumb(canvas, null, [], { image: small[b.name] }) ?? true;
+  loadSmall(b);
+  return false;
+}
+/** Bouton de l'astre parent, avec l'astre affiché en orbite autour de lui ; rien pour Kerbol. */
+function showParent() {
+  const b = body(), above = bodies.find((x) => x.name === b.parent), button = $('parent-body');
+  button.hidden = !above;
+  if (!above) return;
+  const label = t('parentBody', { body: b.display, parent: above.display });
+  Object.assign(button, { title: label, ariaLabel: label });
+  button.lastChild.textContent = above.display;
+  button.querySelectorAll('canvas').forEach((canvas, i) => {
+    const shown = [above, b][i];
+    canvas.className = shown.biomes.length ? 'dark' : '';
+    if (!drawVisual(canvas, shown)) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+  });
+}
+$('parent-body').addEventListener('click', () => openBody(body().parent));
 function thumb(b) {
   const canvas = document.querySelector(`[data-body=${b.name}] canvas`);
   if (showsVisual(b) || isBare(b)) {
-    if (!b.biomes.length) return drawThumb(canvas, null, colorsFor(b, 'biomes'));
     globe.dirty = true;
-    if (small[b.name]?.data) return drawThumb(canvas, null, [], { image: small[b.name] });
-    loadSmall(b);
+    drawVisual(canvas, b);
     return;
   }
   const covered = visible(b);
@@ -818,6 +838,7 @@ function render() {
   limitModes();
   const b = body();
   $('body-name').textContent = b.display;
+  showParent();
   $('body-sum').textContent = t('bodySum', tallyParams(tally(state.subjects.get(current))));
   globe.setColors(colorsFor(b), levelsFor(b), mode === 'progress' ? palette().outline : undefined);
   const cover = coverageOf(store.save, current);

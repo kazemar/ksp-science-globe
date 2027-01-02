@@ -167,6 +167,7 @@ export default {
   overviewSystem: 'Voir tout le système',
   overviewMoons: 'Voir les satellites naturels',
   overviewBack: 'Revenir au globe',
+  parentBody: '{body} tourne autour de {parent} : ouvrir {parent}',
   enlargeMap: 'Agrandir la carte',
   sampleData: 'Échantillon',
   onGround: 'au sol',
