@@ -346,23 +346,34 @@ function showSites() {
 }
 const altitude = (km) => num(Math.abs(km) < 100 ? km : Math.round(km));
 const orbitText = (v) => `${altitude(v.low)} × ${altitude(v.high)} km`;
+/** Dessin de chaque type de véhicule (attribut `d` d'un tracé, dans un carré de 24). */
+const VESSEL_ICONS = {
+  Station: 'M9 8h6v8H9zM9 12H7M17 12h-2M2 7h5v10H2zM17 7h5v10h-5zM12 8V4M12 20v-4',
+  Ship: 'M12 2c3 2.5 4 6 4 9v6H8v-6c0-3 1-6.500 4-9zM8 12l-4 5v3l4-3M16 12l4 5v3l-4-3M12 20v2M12 8v2',
+  Lander: 'M8 4h8l2 5v5H6V9zM6 13l-3 7M18 13l3 7M1.500 20h4M18.500 20h4M10 14l-1 4h6l-1-4M10 8h4',
+  Base: 'M2 19h20M4 19v-4a8 8 0 0 1 16 0v4M10 19v-4h4v4M12 7V3',
+  Rover: 'M3 11h15l3 4H3zM7 11V6h5M9 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM19 18a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',
+  Plane: 'M12 2c1 1 1.500 2.500 1.500 4v3.500L22 14v2l-8.500-2v4l2.500 2v1.500L12 21l-4 .5V20l2.500-2v-4L2 16v-2l8.500-4.500V6c0-1.500.5-3 1.500-4z',
+  Relay: 'M4 8a9 9 0 0 0 12 12zM10 14l5-5M15 9h.01M15 4a5 5 0 0 1 5 5M5 21h6',
+  Probe: 'M9 9h6v6H9zM9 12H7M17 12h-2M2 9h5v6H2zM17 9h5v6h-5zM12 9V6M9 4a4 4 0 0 0 6 0M12 15v4',
+};
 /** Fiche d'un véhicule : équipage, instruments, science à bord. `at` : point de l'écran à côté duquel la poser ; centrée sur téléphone. */
 function showVessel(v, at) {
-  const part = (title, rows, none) => [el('h3', { textContent: title }), rows.length ? el('ul', {}, ...rows) : el('p', { className: 'auto', textContent: none })];
-  const row = (name, note) => el('li', {}, name, ...(note ? [' ', el('span', { className: 'auto', textContent: note })] : []));
+  const part = (title, rows, none) => [el('h3', { textContent: title }), rows.length ? el('ul', {}, ...rows) : el('p', { textContent: none })];
+  const row = (name, note) => el('li', {}, name, ...(note ? [el('span', { textContent: note })] : []));
+  const gain = (n, note) => el('p', { className: 'gain' }, el('strong', { textContent: t('points', { n: Math.round(n * 10) / 10 }) }), el('span', { textContent: note }));
   const trait = (id) => (hasText(`trait.${id}`) ? t(`trait.${id}`) : id);
-  const sum = (n) => t('points', { n: Math.round(n * 10) / 10 });
+  $('vessel-icon').firstElementChild.setAttribute('d', VESSEL_ICONS[v.type]);
   $('vessel-name').textContent = v.name || t('vessel');
-  $('vessel-body').replaceChildren(
-    el('p', { className: 'auto', textContent: [t(`vessel.${v.type}`), v.kind === 'orbiting' ? `${t('inOrbit')} ${orbitText(v)}` : t('onGround')].join(' · ') }),
-    ...(v.crew ? [
-      ...part(`${t('crew')}${v.crew.length ? ` (${v.crew.length})` : ''}`, v.crew.map((k) => row(k.name, trait(k.trait))), t('noCrew')),
-      ...part(t('instruments'), v.gear.map((g) => row(partName(g.part), g.count > 1 ? `× ${num(g.count)}` : '')), t('noInstruments')),
-      ...part(t('scienceAboard'), [
-        ...(v.reports ? [row(sum(v.science), t('ifRecovered', { readings: t('readings', { n: v.reports }) }))] : []),
-        ...(v.lab ? [row(t('labScience', { points: sum(v.lab.science) })), row('', t('labData', { n: num(Math.round(v.lab.data)) }))] : []),
-      ], t('noScience')),
-    ] : [el('p', { textContent: t('vesselReload') })]));
+  $('vessel-place').textContent = [t(`vessel.${v.type}`), v.kind === 'orbiting' ? `${t('inOrbit')} ${orbitText(v)}` : t('onGround')].join(' · ');
+  $('vessel-body').replaceChildren(...(v.crew ? [
+    el('h3', { textContent: t('scienceAboard') }),
+    ...(v.reports ? [gain(v.science, t('ifRecovered', { readings: t('readings', { n: v.reports }) }))] : []),
+    ...(v.lab ? [gain(v.lab.science, t('labNote', { n: num(Math.round(v.lab.data)) }))] : []),
+    ...(v.reports || v.lab ? [] : [el('p', { textContent: t('noScience') })]),
+    ...part(`${t('crew')}${v.crew.length ? ` (${v.crew.length})` : ''}`, v.crew.map((k) => row(k.name, trait(k.trait))), t('noCrew')),
+    ...part(t('instruments'), v.gear.map((g) => row(partName(g.part), g.count > 1 ? `× ${num(g.count)}` : '')), t('noInstruments')),
+  ] : [el('p', { textContent: t('vesselReload') })]));
   const dialog = $('vessel');
   Object.assign(dialog.style, { margin: '', left: '', top: '' });
   dialog.showModal();

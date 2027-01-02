@@ -158,14 +158,25 @@ dialog .links [aria-current] { font-weight: 700; text-decoration: none; }
 .licence { display: flex; align-items: center; gap: 16px; }
 .licence img { flex: none; width: 74px; height: auto; }
 /* Fiche d'un véhicule : petite fenêtre à côté de l'endroit cliqué, le globe reste visible. */
-#vessel { width: min(330px, calc(100vw - 32px)); padding: 16px 18px; font-size: 15px; box-shadow: 0 8px 30px #0008; }
+#vessel { --ink: #eef5f4; --soft: #b3cace; --line: #ffffff24; width: min(350px, calc(100vw - 32px)); padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #0b2029fe; color: var(--ink); font-size: 15px; box-shadow: 0 16px 48px #000a; scrollbar-color: #ffffff59 transparent; color-scheme: dark; }
 #vessel::backdrop { background: #0a1d2440; }
-#vessel h2 { margin: 0; font-size: 21px; overflow-wrap: anywhere; }
-#vessel h3 { margin: 14px 0 4px; font-size: 15px; }
+#vessel .head { display: flex; align-items: center; gap: 12px; }
+#vessel .head > div { flex: 1; }
+#vessel-icon { flex: none; box-sizing: content-box; padding: 9px; border-radius: 12px; background: #0b6a9c; color: #fff; } /* bleu des véhicules sur le globe */
+#vessel h2 { margin: 0; font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
+#vessel-place { color: var(--soft); font-size: 14px; }
+#vessel form { align-self: flex-start; margin: -6px -8px 0 0; }
+#vessel form button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--soft); }
+#vessel form button:hover { background: #ffffff1f; color: var(--ink); }
+#vessel h3 { margin: 18px 0 6px; color: var(--soft); font-size: 14px; }
 #vessel p { margin: 2px 0; }
+#vessel .gain { margin-top: 8px; padding: 10px 14px; border-radius: 12px; background: #ffffff14; line-height: 1.35; }
+#vessel .gain strong { display: block; font: 700 25px/1.2 var(--title); }
+#vessel .gain span { color: var(--soft); font-size: 14px; }
 #vessel ul { margin: 0; padding: 0; list-style: none; }
-#vessel li { margin: 0; padding: 2px 0; overflow-wrap: anywhere; }
-#vessel .buttons { margin-top: 16px; }
+#vessel li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+#vessel li:first-child { border-top: 0; }
+#vessel li span { flex: none; color: var(--soft); font-size: 14px; }
 dialog p { margin: 10px 0; }
 dialog ul { margin: 0 0 18px; padding-inline-start: 20px; }
 dialog li { margin-bottom: 8px; }
