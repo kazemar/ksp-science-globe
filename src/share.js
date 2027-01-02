@@ -30,9 +30,10 @@ const cleanSave = (s) => (s && typeof s === 'object' ? {
   subjects: new Map(list(s.subjects).filter((e) => typeof e?.[0] === 'string').map(([id, x]) => [id, { sci: number(x?.sci), cap: number(x?.cap), mult: number(x?.mult) }])),
   aboard: new Map(list(s.aboard).filter((e) => typeof e?.[0] === 'string').map(([id, v]) => [id, list(v).map((x) => text(x))])),
   coverage: new Map(list(s.coverage).filter((e) => typeof e?.[0] === 'string' && typeof e[1] === 'string')),
+  ...(Number.isFinite(s.time) && { time: s.time }),
   marks: list(s.marks).filter((m) => ['flags', 'waypoints'].includes(m?.kind)).map((m) => ({ kind: m.kind, body: text(m.body), name: text(m.name), lat: number(m.lat), lon: number(m.lon) })),
   vessels: list(s.vessels).filter((v) => ['landed', 'orbiting'].includes(v?.kind) && VEHICLES.includes(v.type)).map((v) => ({
-    kind: v.kind, type: v.type, body: text(v.body), name: text(v.name), ...(v.kind === 'landed' ? { lat: number(v.lat), lon: number(v.lon), ...(v.splashed === true && { splashed: true }) } : { sma: number(v.sma), ecc: number(v.ecc), ...(Number.isFinite(v.inc) && { inc: v.inc }) }),
+    kind: v.kind, type: v.type, body: text(v.body), name: text(v.name), ...(v.kind === 'landed' ? { lat: number(v.lat), lon: number(v.lon), ...(v.splashed === true && { splashed: true }) } : { sma: number(v.sma), ecc: number(v.ecc), ...(Number.isFinite(v.inc) && { inc: v.inc }), ...(v.turn && { turn: { lan: number(v.turn.lan), lpe: number(v.turn.lpe), mean: number(v.turn.mean), epoch: number(v.turn.epoch) } }) }),
     ...(Array.isArray(v.crew) && { // absent des fichiers plus anciens
       crew: v.crew.map((k) => ({ name: text(k?.name), trait: text(k?.trait, 40) })), gear: list(v.gear).map((g) => ({ part: text(g?.part), count: number(g?.count) })).filter((g) => g.part),
       reports: number(v.reports), science: number(v.science), ...(v.lab && { lab: { science: number(v.lab.science), data: number(v.lab.data) } }),

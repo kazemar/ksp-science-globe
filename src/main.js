@@ -8,6 +8,7 @@ import { makePdf } from './pdf.js';
 import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
+import { courseOf, groundAt } from './orbits.js';
 import { drawOrbits, drawRings, drawTilt, placeOrbits, drawSystem, nearness, placeRings, placeSystem, DOT, reachOf, ringAt, ringScale } from './rings.js';
 import { BIOME_BIT, ORE_COLOR, altitudeAt, dimmed, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
@@ -426,12 +427,14 @@ const nextStep = () => { const { r, room } = globe.disc(); return steps.find((s)
 for (const id of ['system', 'orbits']) $(id).addEventListener('wheel', (e) => { e.preventDefault(); $('globe').dispatchEvent(new WheelEvent('wheel', e)); }, { passive: false });
 $('overview').addEventListener('click', () => globe.disc() && globe.zoom(nextStep()));
 /** Orbites autour du globe, dans toutes les vues. Une altitude choisie estompe les véhicules qui n'y passent pas. */
-let traces = []; // [{ v, group }] : orbites dessinées
+let traces = []; // [{ v, group, course }] : orbites dessinées
+const traceOf = (v) => traces.find((x) => x.v.name === v.name && x.v.sma === v.sma && x.v.ecc === v.ecc);
 function showCrafts() {
   const b = body(), crafts = isShown({ id: 'orbiting' }, store.sites) ? orbitersHere() : [];
   const off = (v) => mode === 'progress' && !!situation && !situationsOf(v, b).includes(situation);
-  const groups = drawOrbits($('orbits'), crafts.map((v) => ({ sma: v.sma / 1000, ecc: v.ecc, icon: VESSEL_ICONS[v.type], off: off(v), works: gainsIn(v, b, state.subjects.get(current)) })), scaleOf(b));
-  traces = groups.map((group, i) => ({ v: crafts[i], group }));
+  const courses = crafts.map((v, i) => courseOf(v, b, store.save.time, i));
+  const groups = drawOrbits($('orbits'), crafts.map((v, i) => ({ course: courses[i], sma: v.sma / 1000, ecc: v.ecc, icon: VESSEL_ICONS[v.type], off: off(v), works: gainsIn(v, b, state.subjects.get(current)) })), scaleOf(b));
+  traces = groups.map((group, i) => ({ v: crafts[i], group, course: courses[i] }));
   groups.forEach((group, i) => {
     const v = crafts[i], badge = group.lastChild, tip = $('tip');
     badge.addEventListener('pointermove', (e) => {
@@ -450,7 +453,7 @@ const chanceTint = (sit) => (sit === 'InSpaceHigh' ? '#e8500a' : '#ff9a1f');
 /** Fait clignoter les portions d'orbite où ces relevés se font ; sans relevé, tout s'éteint. */
 function lightOrbit(v, lines = []) {
   for (const leg of document.querySelectorAll('#orbits .lit')) { leg.classList.remove('lit'); leg.style.removeProperty('--orbit'); }
-  const trace = lines.length && traces.find((x) => x.v.name === v.name && x.v.sma === v.sma && x.v.ecc === v.ecc);
+  const trace = lines.length && traceOf(v);
   $('vessel').classList.toggle('lighting', !!trace); // le voile de la fiche ternirait la teinte
   for (const leg of trace ? trace.group.querySelectorAll('[data-leg]') : []) {
     const line = lines.find((l) => !l.sit || l.sit === leg.dataset.leg);
@@ -460,7 +463,7 @@ function lightOrbit(v, lines = []) {
 $('vessel').addEventListener('close', () => lightOrbit());
 function placeCrafts() {
   const disc = globe.disc();
-  if (disc) placeOrbits($('orbits'), disc, disc.room, scaleOf(body()));
+  if (disc) placeOrbits($('orbits'), disc, disc.room, scaleOf(body()), globe.facing());
 }
 function siteNear(e) {
   if (!isNear()) return null;
@@ -622,7 +625,12 @@ function renderSites() {
   const orbiters = orbitersHere(), besideList = () => { const r = $('sites-list').getBoundingClientRect(); return { x: r.right, y: r.top }; };
   const openOrbiter = (v) => {
     const button = el('button', { className: 'go', textContent: v.name || t('vessel') });
-    button.addEventListener('click', () => showVessel(v, besideList()));
+    button.addEventListener('click', () => {
+      // Véhicule caché derrière l'astre : on tourne le globe jusqu'à lui, un peu de côté pour que son orbite reste lisible.
+      const trace = traceOf(v);
+      if (trace?.group.lastChild.style.display === 'none') { const { lon, lat } = groundAt(trace.course, trace.course.now); globe.turnTo(lon - 30, lat > 0 ? lat - 20 : lat + 20); }
+      showVessel(v, besideList());
+    });
     return button;
   };
   const ids = known.map((s) => s.id), veiled = left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : [], present = [...kinds.filter((k) => k.of.length).map((k) => k.id), ...(orbiters.length ? ['orbiting'] : [])];
@@ -1084,7 +1092,7 @@ function accept(text, { example = false, note = null, modified = 0, file = '' } 
   }
   if (result.kind === 'state') {
     if (example) delete store.choices[result.title]; // les cases suivent le contenu de l'exemple, pas un choix fait sur un autre
-    store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, marks: result.marks, vessels: result.vessels, version: result.version, installed: result.installed, modified, file };
+    store.save = { title: result.title, subjects: result.subjects, aboard: result.aboard, coverage: result.coverage, marks: result.marks, vessels: result.vessels, time: result.time, version: result.version, installed: result.installed, modified, file };
     store.example = example;
   }
   persist();

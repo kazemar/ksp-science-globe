@@ -204,9 +204,12 @@ export class Globe {
     return { x: ((v.x + 1) / 2) * this.canvas.clientWidth, y: ((1 - v.y) / 2) * this.canvas.clientHeight };
   }
 
+  /** Point du globe face à l'œil : [lon, lat]. */
+  facing() { return toLonLat(this.camera.position.clone().normalize()); }
+
   /** Axe de rotation en pixels : suites de points [x, y], sans ce que le globe cache. Dans KSP, aucun axe n'est penché et tous les astres tournent vers l'est. */
   axis() {
-    const [front, lat] = toLonLat(this.camera.position.clone().normalize()), tilt = 0.5 * Math.max(0, 1 - Math.max(0, lat) / 50); // boucle penchée vers l'œil : vue par la tranche, elle serait illisible
+    const [front, lat] = this.facing(), tilt = 0.5 * Math.max(0, 1 - Math.max(0, lat) / 50); // boucle penchée vers l'œil : vue par la tranche, elle serait illisible
     const [from, to] = [front - 215, front + 55];
     const around = (lon, r) => new Vector3(r * Math.cos(lon * RAD), 1.13 - tilt * r * Math.cos((lon - front) * RAD), -r * Math.sin(lon * RAD));
     const pole = (sign) => Array.from({ length: 21 }, (_, i) => new Vector3(0, sign * (1 + i * 0.01), 0));

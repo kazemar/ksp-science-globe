@@ -4,6 +4,11 @@
   "display": "Kerbol",
   "parent": null,
   "radius": 261600000.0,
+  "gravity": 1.17233279483249e+18,
+  "rotation": {
+   "period": 432000.0,
+   "start": 0.0
+  },
   "atmosphere": false,
   "ocean": false,
   "multipliers": {
@@ -24,6 +29,11 @@
   "display": "Moho",
   "parent": "Sun",
   "radius": 250000.0,
+  "gravity": 168609378654.509,
+  "rotation": {
+   "period": 1210000.0,
+   "start": 190.0
+  },
   "soi": 9646663,
   "orbit": {
    "sma": 5263138304.0,
@@ -170,6 +180,11 @@
   "display": "Eve",
   "parent": "Sun",
   "radius": 700000.0,
+  "gravity": 8171730229210.87,
+  "rotation": {
+   "period": 80500.0,
+   "start": 0.0
+  },
   "soi": 85109365,
   "orbit": {
    "sma": 9832684544.0,
@@ -353,6 +368,11 @@
   "display": "Gilly",
   "parent": "Eve",
   "radius": 13000.0,
+  "gravity": 8289449.81471635,
+  "rotation": {
+   "period": 28255.0,
+   "start": 5.0
+  },
   "soi": 126123,
   "orbit": {
    "sma": 31500000.0,
@@ -409,6 +429,11 @@
   "display": "Kerbin",
   "parent": "Sun",
   "radius": 600000.0,
+  "gravity": 3531600000000.0,
+  "rotation": {
+   "period": 21549.4251830898,
+   "start": 90.0
+  },
   "soi": 84159286,
   "orbit": {
    "sma": 13599840256.0,
@@ -547,6 +572,11 @@
   "display": "Mun",
   "parent": "Kerbin",
   "radius": 200000.0,
+  "gravity": 65138397520.7807,
+  "rotation": {
+   "period": 138984.376574476,
+   "start": 230.0
+  },
   "soi": 2429559,
   "orbit": {
    "sma": 12000000.0,
@@ -743,6 +773,11 @@
   "display": "Minmus",
   "parent": "Kerbin",
   "radius": 60000.0,
+  "gravity": 1765800026.31247,
+  "rotation": {
+   "period": 40400.0,
+   "start": 230.0
+  },
   "soi": 2247428,
   "orbit": {
    "sma": 47000000.0,
@@ -859,6 +894,11 @@
   "display": "Duna",
   "parent": "Sun",
   "radius": 320000.0,
+  "gravity": 301363211975.098,
+  "rotation": {
+   "period": 65517.859375,
+   "start": 90.0
+  },
   "soi": 47921949,
   "orbit": {
    "sma": 20726155264.0,
@@ -1025,6 +1065,11 @@
   "display": "Ike",
   "parent": "Duna",
   "radius": 130000.0,
+  "gravity": 18568368573.144,
+  "rotation": {
+   "period": 65517.8621348081,
+   "start": 0.0
+  },
   "soi": 1049599,
   "orbit": {
    "sma": 3200000.0,
@@ -1131,6 +1176,11 @@
   "display": "Dres",
   "parent": "Sun",
   "radius": 138000.0,
+  "gravity": 21484488600.0,
+  "rotation": {
+   "period": 34800.0,
+   "start": 25.0
+  },
   "soi": 32832840,
   "orbit": {
    "sma": 40839348203.0,
@@ -1237,6 +1287,11 @@
   "display": "Jool",
   "parent": "Sun",
   "radius": 6000000.0,
+  "gravity": 282528004209995.0,
+  "rotation": {
+   "period": 36000.0,
+   "start": 0.0
+  },
   "soi": 2455985185,
   "orbit": {
    "sma": 68773560320.0,
@@ -1262,6 +1317,11 @@
   "display": "Laythe",
   "parent": "Jool",
   "radius": 500000.0,
+  "gravity": 1962000029236.08,
+  "rotation": {
+   "period": 52980.8790593796,
+   "start": 90.0
+  },
   "soi": 3723646,
   "orbit": {
    "sma": 27184000.0,
@@ -1394,6 +1454,11 @@
   "display": "Vall",
   "parent": "Jool",
   "radius": 300000.0,
+  "gravity": 207481499473.751,
+  "rotation": {
+   "period": 105962.088893924,
+   "start": 0.0
+  },
   "soi": 2406401,
   "orbit": {
    "sma": 43152000.0,
@@ -1510,6 +1575,11 @@
   "display": "Tylo",
   "parent": "Jool",
   "radius": 600000.0,
+  "gravity": 2825280042099.95,
+  "rotation": {
+   "period": 211926.35802123,
+   "start": 0.0
+  },
   "soi": 10856518,
   "orbit": {
    "sma": 68500000.0,
@@ -1626,6 +1696,11 @@
   "display": "Bop",
   "parent": "Jool",
   "radius": 65000.0,
+  "gravity": 2486834944.41491,
+  "rotation": {
+   "period": 544507.428516654,
+   "start": 230.0
+  },
   "soi": 1221061,
   "orbit": {
    "sma": 128500000.0,
@@ -1702,6 +1777,11 @@
   "display": "Pol",
   "parent": "Jool",
   "radius": 44000.0,
+  "gravity": 721702080.0,
+  "rotation": {
+   "period": 901902.623531173,
+   "start": 25.0
+  },
   "soi": 1042139,
   "orbit": {
    "sma": 179890000.0,
@@ -1768,6 +1848,11 @@
   "display": "Eeloo",
   "parent": "Sun",
   "radius": 210000.0,
+  "gravity": 74410814527.0496,
+  "rotation": {
+   "period": 19460.0,
+   "start": 25.0
+  },
   "soi": 119082942,
   "orbit": {
    "sma": 90118820000.0,

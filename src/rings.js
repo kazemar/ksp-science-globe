@@ -1,6 +1,8 @@
 // Anneaux d'avancement par altitude autour du globe. Unité : le rayon du globe. L'espace est à l'échelle de l'astre ;
 // le sol et l'atmosphère, trop minces pour être vus, sont épaissis.
 // Chaque anneau est le bord extérieur de sa situation : la bande colorée va de l'anneau précédent, ou du globe, jusqu'à lui.
+import { groundAt, isBehind, pointAt, viewFrom, visibleRuns } from './orbits.js';
+
 const NS = 'http://www.w3.org/2000/svg';
 const GROUND = 1.05, AIR = { FlyingLow: 1.1, FlyingHigh: 1.165 };
 const FAR = 0.11; // épaisseur de la bande de l'espace lointain, qui n'a pas de limite haute
@@ -95,34 +97,24 @@ export function orbitLegs({ sma, ecc }, { radius, space }) {
   const cut = Math.acos(Math.max(-1, Math.min(1, ((sma * (1 - ecc ** 2)) / limit - 1) / ecc))) / RAD;
   return [{ sit: 'InSpaceLow', from: -cut, to: cut }, { sit: 'InSpaceHigh', from: cut, to: 360 - cut }];
 }
-/** Orbites dessinées de façon générique : altitudes à l'échelle des anneaux, ni inclinaison ni position réelle.
- *  crafts : [{ sma, ecc, icon, off, works }], `works` étant les situations où un instrument du véhicule peut encore rapporter : trait continu et tampon, tirets ailleurs.
+/** Orbites des véhicules, dans leur plan, altitudes à l'échelle des anneaux.
+ *  crafts : [{ sma, ecc, icon, off, works, course }], `course` venant de `courseOf` et `works` étant les situations où un instrument du véhicule peut encore rapporter : trait continu et tampon, tirets ailleurs.
  *  Rend, pour chacune, son groupe, à placer par placeOrbits. */
 export function drawOrbits(svg, crafts, scale) {
   svg.replaceChildren();
-  // Véhicules répartis à gauche du globe, loin des noms d'altitudes ; plus largement s'ils sont nombreux.
-  const span = Math.min(330, Math.max(90, (crafts.length - 1) * 24));
-  return crafts.map((craft, i) => {
-    const where = crafts.length > 1 ? 250 - span / 2 + (span * i) / (crafts.length - 1) : 250, near = where + 90; // périastre à un quart de tour du véhicule
-    const at = (angle) => {
-      const km = (craft.sma * (1 - craft.ecc ** 2)) / (1 + craft.ecc * Math.cos((angle - near) * RAD)) - scale.radius, r = orbitRadius(km, scale);
-      return [r * Math.sin(angle * RAD), -r * Math.cos(angle * RAD)];
-    };
-    const group = node('g', { class: craft.off ? 'craft off' : 'craft' }, svg), lines = node('g', {}, group);
+  return crafts.map((craft) => {
+    const at = (anomaly) => pointAt(groundAt(craft.course, anomaly), orbitRadius((craft.sma * (1 - craft.ecc ** 2)) / (1 + craft.ecc * Math.cos(anomaly * RAD)) - scale.radius, scale));
+    const group = node('g', { class: craft.off ? 'craft off' : 'craft' }, svg), lines = node('g', {}, group), legs = [];
     for (const { sit, from, to } of orbitLegs(craft, scale)) {
-      const steps = Math.ceil((to - from) / 3);
-      const d = `M${Array.from({ length: steps + 1 }, (_, k) => at(near + from + ((to - from) * k) / steps).map((x) => x.toFixed(4)).join(' ')).join('L')}`;
-      const works = craft.works.includes(sit);
-      if (works) node('path', { class: 'pad', 'data-leg': sit, d }, lines);
-      node('path', { class: works ? 'orbit works' : 'orbit', 'data-leg': sit, d }, lines);
+      const steps = Math.ceil((to - from) / 3), works = craft.works.includes(sit);
+      const paths = [...(works ? ['pad', 'orbit works'] : ['orbit'])].map((name) => node('path', { class: name, 'data-leg': sit }, lines));
+      legs.push({ paths, points: Array.from({ length: steps + 1 }, (_, k) => at(from + ((to - from) * k) / steps)) });
     }
     const badge = node('g', { class: 'badge' }, group);
     node('path', { class: 'beyond', d: 'M14.5 -5L20.5 0L14.5 5' }, badge); // orbite hors du cadre : flèche vers elle
     node('circle', { r: 11 }, badge);
     node('path', { d: craft.icon, transform: 'translate(-7.2 -7.2) scale(.6)' }, badge);
-    // Places possibles du véhicule sur son orbite, de la plus proche de la place prévue à la plus éloignée.
-    const far = orbitRadius((craft.sma * (1 + craft.ecc)) - scale.radius, scale);
-    spots.set(badge, { far, places: Array.from({ length: 73 }, (_, k) => at(where + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 5)) });
+    shapes.set(group, { legs, here: at(craft.course.now), far: orbitRadius(craft.sma * (1 + craft.ecc) - scale.radius, scale) });
     return group;
   });
 }
@@ -158,24 +150,26 @@ export function drawTilt(svg, inc) {
   node('path', { d: 'M-44 0A44 9 0 0 0 44 0' }, front);
   node('path', { d: 'M-3 4.500L3 9L-3 13.500' }, front);
 }
-const spots = new WeakMap();
-/** Les orbites suivent le globe, et s'effacent avec les anneaux quand il est agrandi.
- *  Orbite trop large pour l'écran : le véhicule glisse sur la partie visible ou, s'il n'y en a pas, reste au bord du cadre avec une flèche. */
-export function placeOrbits(svg, { x, y, r }, room, { outer }) {
-  const seen = fade(r, outer, room), close = nearness({ r, room }, { outer }) > 0, right = close ? x + r * outer : Infinity, { clientWidth: w, clientHeight: h } = svg; // à droite des anneaux : les noms d'altitudes
-  const tall = h / 2 - Math.max(EDGE, h * 0.1); // au-dessus des boutons du bas
+const shapes = new WeakMap();
+/** Les orbites tournent avec le globe, vu d'au-dessus de `facing` [lon, lat], passent derrière lui, et s'effacent avec les anneaux quand il est agrandi.
+ *  Véhicule hors de l'écran : il reste au bord du cadre avec une flèche. Derrière le globe : il est caché. */
+export function placeOrbits(svg, { x, y, r }, room, { outer }, facing) {
+  const seen = fade(r, outer, room), view = viewFrom(...facing), { clientWidth: w, clientHeight: h } = svg;
+  const low = Math.max(EDGE, h * 0.1); // au-dessus des boutons du bas
   svg.style.opacity = seen;
   svg.style.visibility = seen < 0.2 ? 'hidden' : '';
-  for (const { firstChild: lines, lastChild: badge } of svg.children) {
+  for (const group of svg.children) {
+    const { firstChild: lines, lastChild: badge } = group, { legs, here, far } = shapes.get(group);
     lines.setAttribute('transform', `translate(${x} ${y}) scale(${r})`);
-    const { far, places } = spots.get(badge);
     lines.style.display = far * r < 16 ? 'none' : ''; // de loin, une orbite basse se perd sous l'astre
-    badge.style.display = far * r < 34 ? 'none' : '';
-    const inside = ([dx, dy]) => x + dx * r > EDGE && x + dx * r < Math.min(right, w - EDGE) && Math.abs(dy * r) < tall;
-    const on = places.find(inside), [dx, dy] = on ?? places[0];
-    const k = on ? 1 : Math.min(1, (dx < 0 ? x - EDGE : Math.min(right, w - EDGE) - x) / Math.abs(dx * r), tall / Math.abs(dy * r));
+    for (const { paths, points } of legs) {
+      const d = visibleRuns(points.map(view)).map((run) => `M${run.map((p) => `${p[0].toFixed(4)} ${p[1].toFixed(4)}`).join('L')}`).join('');
+      for (const path of paths) path.setAttribute('d', d);
+    }
+    const spot = view(here), [dx, dy] = spot, k = Math.min(1, (dx < 0 ? x - EDGE : w - EDGE - x) / Math.abs(dx * r), (dy < 0 ? y - low : h - low - y) / Math.abs(dy * r));
+    badge.style.display = far * r < 34 || isBehind(spot) ? 'none' : '';
     badge.setAttribute('transform', `translate(${x + dx * r * k} ${y + dy * r * k})`);
-    badge.classList.toggle('away', !on);
+    badge.classList.toggle('away', k < 1);
     badge.firstChild.setAttribute('transform', `rotate(${Math.atan2(dy, dx) / RAD})`);
   }
 }

@@ -8013,6 +8013,7 @@ GAME
 	}
 	FLIGHTSTATE
 	{
+		UT = 4000000
 		VESSEL
 		{
 			name = Kerbin 1
@@ -8109,6 +8110,10 @@ GAME
 				SMA = 200000
 				ECC = 0
 				INC = 0
+				LPE = 0
+				LAN = 0
+				MNA = 0
+				EPH = 4000000
 				IDENT = Squad/Mun
 			}
 			PART
@@ -8182,6 +8187,10 @@ GAME
 				SMA = 60000
 				ECC = 0
 				INC = 0
+				LPE = 70
+				LAN = 137
+				MNA = 1.7
+				EPH = 4000000
 				IDENT = Squad/Minmus
 			}
 			PART
@@ -8258,6 +8267,10 @@ GAME
 				SMA = 721000
 				ECC = 0.0013869625520110957
 				INC = 0.4
+				LPE = 140
+				LAN = 274
+				MNA = 3.4
+				EPH = 4000000
 				IDENT = Squad/Kerbin
 			}
 			PART
@@ -8293,6 +8306,10 @@ GAME
 				SMA = 3465000
 				ECC = 0.001443001443001443
 				INC = 0.1
+				LPE = 210
+				LAN = 51
+				MNA = 5.1
+				EPH = 4000000
 				IDENT = Squad/Kerbin
 			}
 			PART
@@ -8316,6 +8333,10 @@ GAME
 				SMA = 852500
 				ECC = 0.002932551319648094
 				INC = 89.8
+				LPE = 280
+				LAN = 188
+				MNA = 0.52
+				EPH = 4000000
 				IDENT = Squad/Kerbin
 			}
 			PART
@@ -8339,6 +8360,10 @@ GAME
 				SMA = 272500
 				ECC = 0.009174311926605505
 				INC = 88.5
+				LPE = 350
+				LAN = 325
+				MNA = 2.22
+				EPH = 4000000
 				IDENT = Squad/Mun
 			}
 			PART
@@ -8362,6 +8387,10 @@ GAME
 				SMA = 222500
 				ECC = 0.038202247191011236
 				INC = 6.2
+				LPE = 60
+				LAN = 102
+				MNA = 3.92
+				EPH = 4000000
 				IDENT = Squad/Mun
 			}
 			PART
@@ -8402,6 +8431,10 @@ GAME
 				SMA = 600000
 				ECC = 0.21666666666666667
 				INC = 72
+				LPE = 130
+				LAN = 239
+				MNA = 5.62
+				EPH = 4000000
 				IDENT = Squad/Duna
 			}
 			PART
@@ -8431,6 +8464,10 @@ GAME
 				SMA = 152000
 				ECC = 0.013157894736842105
 				INC = 0
+				LPE = 200
+				LAN = 16
+				MNA = 1.04
+				EPH = 4000000
 				IDENT = Squad/Ike
 			}
 			PART

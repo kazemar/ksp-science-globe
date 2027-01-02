@@ -51,7 +51,9 @@ function vesselAt({ type, sit, name, lat, lon }, orbit) {
   if (!VEHICLES.includes(type)) return null;
   const body = bodyOf(orbit), sma = parseFloat(orbit.SMA), ecc = parseFloat(orbit.ECC), inc = parseFloat(orbit.INC);
   if (['LANDED', 'SPLASHED', 'PRELAUNCH'].includes(sit)) { const mark = markAt('landed', body, name, lat, lon); return mark && { ...mark, type, ...(sit === 'SPLASHED' && { splashed: true }) }; }
-  return sit === 'ORBITING' && body && sma > 0 && ecc >= 0 && ecc < 1 ? { kind: 'orbiting', body, name: name || '', type, sma, ecc, ...(Number.isFinite(inc) && { inc }) } : null;
+  // Plan, sens et position à une date donnée ; `mean` en radians, `epoch` en secondes, le reste en degrés.
+  const turn = { lan: parseFloat(orbit.LAN), lpe: parseFloat(orbit.LPE), mean: parseFloat(orbit.MNA), epoch: parseFloat(orbit.EPH) };
+  return sit === 'ORBITING' && body && sma > 0 && ecc >= 0 && ecc < 1 ? { kind: 'orbiting', body, name: name || '', type, sma, ecc, ...(Number.isFinite(inc) && { inc }), ...(Object.values(turn).every(Number.isFinite) && { turn }) } : null;
 }
 const dotted = (part) => part.replaceAll('_', '.');
 /** Instrument de science que représente une pièce (clé de locales/parts.js, ou son nom si un mod l'ajoute) ; null si ce n'en est pas un. */
@@ -83,7 +85,7 @@ function markAt(kind, body, name, lat, lon) {
 }
 
 /** Sauvegarde .sfs vers { title, subjects: Map(id vers {sci, cap, mult}), aboard: Map(id vers [vaisseaux]),
- *  coverage: Map(astre vers carte SCANsat encodée), marks: [{ kind: 'flags' ou 'waypoints', body, name, lat, lon }], vessels: véhicules posés ({ kind: 'landed', type, body, name, lat, lon }) ou en orbite ({ kind: 'orbiting', type, body, name, sma, ecc, inc en degrés }), avec crew: [{ name, trait }], gear: [{ part, count }], reports: nombre de relevés à bord, science: leurs points, lab: { science, data } s'il y a un laboratoire, version, installed: contenu détecté (voir detect) } */
+ *  coverage: Map(astre vers carte SCANsat encodée), marks: [{ kind: 'flags' ou 'waypoints', body, name, lat, lon }], vessels: véhicules posés ({ kind: 'landed', type, body, name, lat, lon }) ou en orbite ({ kind: 'orbiting', type, body, name, sma, ecc, inc en degrés, turn: orientation et position, voir courseOf }), avec crew: [{ name, trait }], gear: [{ part, count }], reports: nombre de relevés à bord, science: leurs points, lab: { science, data } s'il y a un laboratoire, time: date de la partie en secondes, version, installed: contenu détecté (voir detect) } */
 export function parseSave(text) {
   const subjects = new Map();
   const aboard = new Map();
@@ -98,8 +100,9 @@ export function parseSave(text) {
   let seismic = false;
   let loaded = null;
   let version = '';
+  let time = null;
   let isSave = false;
-  scan(text, new Set(['GAME', 'Science', 'ScienceData', 'SCENARIO', 'Body', 'ENTRY', 'LoaderInfo', 'ORBIT', 'WAYPOINT', 'KERBAL', 'VESSEL', 'PART', 'MODULE', 'STOREDPART']), (name, v, stack) => {
+  scan(text, new Set(['GAME', 'Science', 'ScienceData', 'SCENARIO', 'FLIGHTSTATE', 'Body', 'ENTRY', 'LoaderInfo', 'ORBIT', 'WAYPOINT', 'KERBAL', 'VESSEL', 'PART', 'MODULE', 'STOREDPART']), (name, v, stack) => {
     if (name === 'GAME') {
       isSave = true;
       version = v.version || '';
@@ -110,6 +113,8 @@ export function parseSave(text) {
     } else if (name === 'SCENARIO') {
       if (v.name === 'SCANcontroller') scanScenario = true;
       if (v.name === 'DeployedScience') deployed = true;
+    } else if (name === 'FLIGHTSTATE') {
+      if (Number.isFinite(parseFloat(v.UT))) time = parseFloat(v.UT);
     } else if (name === 'ENTRY') {
       // Le jeu écrit toujours DeployedScience, mais ne le remplit que si le fichier de réglages de
       // Breaking Ground (Serenity/Resources/DeployedScience.cfg) est installé, même sur une partie neuve.
@@ -154,7 +159,7 @@ export function parseSave(text) {
     gear: [...gear].map(([part, count]) => ({ part, count })).sort((a, b) => rank(a.part) - rank(b.part) || a.part.localeCompare(b.part)),
     reports: reports.length, science: worth(reports, worths), ...(lab && { lab }),
   }));
-  return { title, subjects, aboard: new Map([...aboard].map(([k, s]) => [k, [...s]])), coverage, marks: marks.filter(Boolean), vessels: described, version, installed: detect() };
+  return { title, subjects, aboard: new Map([...aboard].map(([k, s]) => [k, [...s]])), coverage, marks: marks.filter(Boolean), vessels: described, ...(time !== null && { time }), version, installed: detect() };
 
   /** true = présent, false = absent, clé manquante = la sauvegarde ne permet pas de savoir. */
   function detect() {

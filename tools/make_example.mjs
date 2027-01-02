@@ -83,9 +83,11 @@ const loadNodes = ({ name, body, biome }) => {
     ...parts.map((p) => (lab ? partNode(p, 'ModuleScienceLab', '\t\t\t\t\tdataStored = 240\n\t\t\t\t\tstoredScience = 36.5') : partNode(p, p.startsWith('scansat') ? 'SCANsat' : 'ModuleScienceExperiment')))].join('\n');
 };
 const rosterNodes = Object.entries(CREW).map(([name, trait]) => `\t\tKERBAL\n\t\t{\n\t\t\tname = ${name}\n\t\t\ttype = Crew\n\t\t\ttrait = ${trait}\n\t\t}`).join('\n');
+let turned = 0; // chaque orbite a son orientation et sa position
 const orbitNode = ({ body, low = 0, high = 0, inc = 0 }) => {
+  const k = turned++;
   const radius = bodies.find((b) => b.name === body).radius, a = radius + low * 1000, b = radius + high * 1000;
-  return `\t\t\tORBIT\n\t\t\t{\n\t\t\t\tSMA = ${round((a + b) / 2)}\n\t\t\t\tECC = ${(b - a) / (b + a)}\n\t\t\t\tINC = ${inc}\n\t\t\t\tIDENT = Squad/${body}\n\t\t\t}`;
+  return `\t\t\tORBIT\n\t\t\t{\n\t\t\t\tSMA = ${round((a + b) / 2)}\n\t\t\t\tECC = ${(b - a) / (b + a)}\n\t\t\t\tINC = ${inc}\n\t\t\t\tLPE = ${(k * 70) % 360}\n\t\t\t\tLAN = ${(k * 137) % 360}\n\t\t\t\tMNA = ${round((k * 1.7) % 6.28)}\n\t\t\t\tEPH = 4000000\n\t\t\t\tIDENT = Squad/${body}\n\t\t\t}`;
 };
 const vesselNodes = vessels.map((v) => `\t\tVESSEL\n\t\t{\n\t\t\tname = ${v.name}\n\t\t\ttype = ${v.type}\n\t\t\tsit = ${v.sit}\n\t\t\tlat = ${round(v.lat ?? 0)}\n\t\t\tlon = ${round(v.lon ?? 0)}\n${orbitNode(v)}\n${loadNodes(v)}\n\t\t}`).join('\n');
 const probeData = ['surfaceSample@IkeSrfLandedLowlands', 'evaReport@DunaSrfLandedNorthernBasin', 'crewReport@DunaSrfLandedPoles', 'infraredTelescope@DunaInSpaceHigh'].map(data).join('\n');
@@ -119,6 +121,7 @@ ${rosterNodes}
 \t}
 \tFLIGHTSTATE
 \t{
+\t\tUT = 4000000
 ${flagNodes}
 ${vesselNodes}
 \t\tVESSEL
