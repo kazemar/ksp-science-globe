@@ -845,15 +845,33 @@ function drawVisual(canvas, b) {
 function showParent() {
   const b = body(), above = bodies.find((x) => x.name === b.parent), button = $('parent-body');
   button.hidden = !above;
+  showChildren(b);
   if (!above) return;
   const label = t('parentBody', { body: b.display, parent: above.display });
   Object.assign(button, { title: label, ariaLabel: label });
   button.lastChild.textContent = above.display;
   button.querySelectorAll('canvas').forEach((canvas, i) => {
-    const shown = [above, b][i];
-    canvas.className = shown.biomes.length ? 'dark' : '';
-    if (!drawVisual(canvas, shown)) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    drawSmall(canvas, [above, b][i]);
   });
+}
+/** Petite image d'un astre, vide tant que son visuel n'est pas chargé. */
+function drawSmall(canvas, b) {
+  canvas.className = b.biomes.length ? 'dark' : '';
+  if (!drawVisual(canvas, b)) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+}
+/** Satellites de l'astre affiché, à droite de son parent ; les planètes pour Kerbol. */
+function showChildren(b) {
+  const list = moonsOf(b), box = $('children');
+  box.hidden = !list.length;
+  if (box.dataset.of !== b.name) {
+    box.dataset.of = b.name;
+    box.replaceChildren(...list.map((m) => {
+      const button = el('button', {}, el('canvas', { width: 38, height: 38 }), m.display);
+      button.addEventListener('click', async () => { await openBody(m.name); $('parent-body').focus(); }); // ce bouton disparaît avec la liste
+      return button;
+    }));
+  }
+  list.forEach((m, i) => drawSmall(box.children[i].firstChild, m));
 }
 $('parent-body').addEventListener('click', () => openBody(body().parent));
 function thumb(b) {

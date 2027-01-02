@@ -174,6 +174,7 @@ export default {
   wholeMap: 'Ganze Karte zeigen',
   no3D: 'Dieser Browser kann kein 3D anzeigen: 2D-Ansicht bleibt',
   parentBody: '{body} umkreist {parent}: {parent} öffnen',
+  childBodies: 'Himmelskörper im Orbit',
   enlargeMap: 'Karte vergrößern',
   sampleData: 'Beispiel',
   onGround: 'am Boden',

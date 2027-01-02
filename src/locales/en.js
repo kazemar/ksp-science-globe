@@ -176,6 +176,7 @@ export default {
   wholeMap: 'See the whole map',
   no3D: '3D cannot be displayed by this browser: 2D view kept',
   parentBody: '{body} orbits {parent}: open {parent}',
+  childBodies: 'Bodies in orbit',
   enlargeMap: 'Enlarge the map',
   sampleData: 'Sample',
   onGround: 'on the ground',

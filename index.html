@@ -56,7 +56,10 @@
     <details id="biome-legend" hidden><summary data-i18n="legend">Legend</summary><div id="biome-list"></div></details>
     <button id="north" data-i18n-label="north" data-i18n-title="north"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 9.5 16 22l-4-2.6L8 22z" fill="currentColor"/><path d="M9.3 7.5V1.5l5.4 6v-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button>
     <button id="overview" aria-pressed="false"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9.5" stroke-dasharray="3 2.6"/><circle cx="12" cy="12" r="2.6" fill="currentColor"/><circle cx="17.2" cy="8.4" r="1.5" fill="currentColor" stroke="none"/></svg></button>
-    <button id="parent-body" hidden><span class="system"><svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.4 2.6" aria-hidden="true"><circle cx="20" cy="20" r="15"/></svg><canvas width="40" height="40"></canvas><canvas width="24" height="24"></canvas></span><b></b></button>
+    <div class="kin">
+      <button id="parent-body" hidden><span class="system"><svg viewBox="0 0 40 40" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.4 2.6" aria-hidden="true"><circle cx="20" cy="20" r="15"/></svg><canvas width="40" height="40"></canvas><canvas width="24" height="24"></canvas></span><b></b></button>
+      <div id="children" role="group" data-i18n-label="childBodies" hidden></div>
+    </div>
     <p id="ore-note" data-i18n="oreNote" hidden></p>
     <div class="ramp" id="ramp"></div>
     <div id="tip" hidden></div>

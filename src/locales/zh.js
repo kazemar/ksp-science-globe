@@ -174,6 +174,7 @@ export default {
   wholeMap: '查看整张地图',
   no3D: '此浏览器无法显示 3D：保留 2D 视图',
   parentBody: '{body} 环绕 {parent} 运行：打开 {parent}',
+  childBodies: '环绕的天体',
   enlargeMap: '放大地图',
   sampleData: '示例',
   onGround: '地面',

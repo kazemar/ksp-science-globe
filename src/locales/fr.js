@@ -174,6 +174,7 @@ export default {
   wholeMap: 'Voir toute la carte',
   no3D: 'ce navigateur ne peut pas afficher la 3D : vue 2D conservée',
   parentBody: '{body} tourne autour de {parent} : ouvrir {parent}',
+  childBodies: 'Astres en orbite',
   enlargeMap: 'Agrandir la carte',
   sampleData: 'Échantillon',
   onGround: 'au sol',
