@@ -167,6 +167,7 @@ export default {
   overviewSystem: '显示整个星系',
   overviewMoons: '显示天然卫星',
   overviewBack: '返回星球',
+  parentBody: '{body} 环绕 {parent} 运行：打开 {parent}',
   enlargeMap: '放大地图',
   sampleData: '示例',
   onGround: '地面',

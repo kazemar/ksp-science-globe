@@ -169,6 +169,7 @@ export default {
   overviewSystem: 'Show the whole system',
   overviewMoons: 'Show the natural satellites',
   overviewBack: 'Back to the globe',
+  parentBody: '{body} orbits {parent}: open {parent}',
   enlargeMap: 'Enlarge the map',
   sampleData: 'Sample',
   onGround: 'on the ground',
