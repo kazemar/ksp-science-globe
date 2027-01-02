@@ -217,7 +217,7 @@ export default {
   errRead: 'No se ha podido leer «{name}» ({status}).',
 
   paletteReverse: 'Invertir los colores: oscuro = nada hecho',
-  paletteHelp: 'Para usar tus propios colores, elige en ColorBrewer un esquema secuencial («sequential») de 6 clases («data classes»): una por tramo de progreso. Con 3 a 5, los tonos que faltan se calculan; con más de 6, el esquema se reduce a 6. Luego descarga «GIMP color palette» (`.gpl`) en «Export».',
+  paletteHelp: 'Carga tu paleta de colores (prevé 6 clases) desde ColorBrewer («GIMP color palette» en «Export»).',
   paletteLink: 'Abrir ColorBrewer',
   addPalette: 'Añadir una paleta (.gpl)',
   orbitColors: 'Trayectorias de las naves',
