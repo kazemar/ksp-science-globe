@@ -96,7 +96,7 @@ export function orbitLegs({ sma, ecc }, { radius, space }) {
   return [{ sit: 'InSpaceLow', from: -cut, to: cut }, { sit: 'InSpaceHigh', from: cut, to: 360 - cut }];
 }
 /** Orbites dessinées de façon générique : altitudes à l'échelle des anneaux, ni inclinaison ni position réelle.
- *  crafts : [{ sma, ecc, icon, off, works }], `works` étant les situations où un instrument du véhicule sert : trait continu et tampon, tirets ailleurs.
+ *  crafts : [{ sma, ecc, icon, off, works }], `works` étant les situations où un instrument du véhicule peut encore rapporter : trait continu et tampon, tirets ailleurs.
  *  Rend, pour chacune, son groupe, à placer par placeOrbits. */
 export function drawOrbits(svg, crafts, scale) {
   svg.replaceChildren();

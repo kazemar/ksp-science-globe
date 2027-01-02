@@ -2,7 +2,7 @@ import { Globe, drawThumb } from './globe.js';
 import { bodySheet } from './checklist.js';
 import { LANGUAGES, biomeName, experimentName, hasText, kscName, language, longDate, num, partName, pct, pointsParams, preferredLanguage, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
 import { ATMOSPHERE_TOP, KSC, RECOVERY, SITUATIONS, altitudeBand } from './experiments.js';
-import { OTHER_MODS, buildState, chancesOf, coverageOf, equippedFor, gathered, mergeDefinitions, planOf, situationsOf, tally } from './model.js';
+import { OTHER_MODS, buildState, chancesOf, coverageOf, gainsIn, gathered, mergeDefinitions, planOf, situationsOf, tally } from './model.js';
 import { drawMapSheet } from './mapsheet.js';
 import { makePdf } from './pdf.js';
 import { PROJECTIONS } from './projections.js';
@@ -429,7 +429,7 @@ $('overview').addEventListener('click', () => globe.disc() && globe.zoom(nextSte
 function showCrafts() {
   const b = body(), crafts = isShown({ id: 'orbiting' }, store.sites) ? orbitersHere() : [];
   const off = (v) => mode === 'progress' && !!situation && !situationsOf(v, b).includes(situation);
-  drawOrbits($('orbits'), crafts.map((v) => ({ sma: v.sma / 1000, ecc: v.ecc, icon: VESSEL_ICONS[v.type], off: off(v), works: equippedFor(v, b, state.subjects.get(current)) })), scaleOf(b)).forEach((group, i) => {
+  drawOrbits($('orbits'), crafts.map((v) => ({ sma: v.sma / 1000, ecc: v.ecc, icon: VESSEL_ICONS[v.type], off: off(v), works: gainsIn(v, b, state.subjects.get(current)) })), scaleOf(b)).forEach((group, i) => {
     const v = crafts[i], badge = group.lastChild, tip = $('tip');
     badge.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;

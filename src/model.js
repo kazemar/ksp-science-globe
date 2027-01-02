@@ -235,13 +235,6 @@ export function situationsOf(v, body) {
 const canWork = (v) => (v.crew ?? []).some((k) => k.trait !== 'Tourist');
 const byHand = (part) => part === 'evaScienceKit' || part.startsWith('Deployed'); // à sortir de la soute par un kerbal
 const measures = (part, exp) => (part.startsWith('RobotArmScanner') ? exp.roc : INSTRUMENTS[part]?.includes(exp.id));
-/** Situations de l'orbite où un instrument du véhicule sert, que la science y soit déjà prise ou non.
- *  Un laboratoire ne fait pas de relevé ; l'instrument d'un mod inconnu est supposé servir partout. */
-export function equippedFor(v, body, subjects) {
-  const parts = (v.gear ?? []).map(({ part }) => part).filter((part) => part !== 'lab' && (canWork(v) || !byHand(part)));
-  const serves = (part, sit) => (!INSTRUMENTS[part] && !part.startsWith('RobotArmScanner')) || subjects.some((s) => (s.exp.mod === SCANSAT || s.sit === sit) && measures(part, s.exp));
-  return situationsOf(v, body).filter((sit) => parts.some((part) => serves(part, sit)));
-}
 /** Science qu'un véhicule peut encore prendre là où il est : [{ source, left, lines: [{ exp, sit, biomes, left }] }].
  *  `source` : pièce, ou 'eva' et 'crewReport' si un kerbal est à bord (un touriste ne fait pas de relevé). `biome` : celui où il est posé.
  *  Un relevé déjà à bord d'un véhicule ne compte plus. SCANsat mesure depuis toute orbite, sans situation (`sit` nul). */
@@ -265,6 +258,12 @@ export function chancesOf(v, body, subjects, biome = null) {
     ...(v.gear ?? []).filter(({ part }) => able || !byHand(part)).map(({ part }) => find(part, (exp) => measures(part, exp))),
     ...(able ? [find('eva', (exp) => ['evaReport', 'surfaceSample'].includes(exp.id)), find('crewReport', (exp) => exp.id === 'crewReport')] : []),
   ].filter((c) => c.lines.length);
+}
+
+/** Situations de l'orbite où un instrument du véhicule peut encore rapporter de la science. SCANsat (`sit` nul) sert à toute altitude. */
+export function gainsIn(v, body, subjects) {
+  const lines = chancesOf(v, body, subjects).filter((c) => !['eva', 'crewReport'].includes(c.source)).flatMap((c) => c.lines);
+  return situationsOf(v, body).filter((sit) => lines.some((l) => !l.sit || l.sit === sit));
 }
 
 /** Points obtenus et plafond d'une liste. Un relevé coché à la main n'a pas de valeur connue : il compte pour son plafond. */
