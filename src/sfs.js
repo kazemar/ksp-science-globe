@@ -50,7 +50,7 @@ export const VEHICLES = ['Station', 'Ship', 'Lander', 'Base', 'Rover', 'Plane', 
 function vesselAt({ type, sit, name, lat, lon }, orbit) {
   if (!VEHICLES.includes(type)) return null;
   const body = bodyOf(orbit), sma = parseFloat(orbit.SMA), ecc = parseFloat(orbit.ECC);
-  if (['LANDED', 'SPLASHED', 'PRELAUNCH'].includes(sit)) { const mark = markAt('landed', body, name, lat, lon); return mark && { ...mark, type }; }
+  if (['LANDED', 'SPLASHED', 'PRELAUNCH'].includes(sit)) { const mark = markAt('landed', body, name, lat, lon); return mark && { ...mark, type, ...(sit === 'SPLASHED' && { splashed: true }) }; }
   return sit === 'ORBITING' && body && sma > 0 && ecc >= 0 && ecc < 1 ? { kind: 'orbiting', body, name: name || '', type, sma, ecc } : null;
 }
 const dotted = (part) => part.replaceAll('_', '.');

@@ -67,6 +67,7 @@ export default {
   noCrew: 'No crew',
   instruments: 'Science instruments',
   noInstruments: 'No science instrument',
+  chanceHint: 'In orange: science still to be earned here. Hover over or tap a line for details.',
   scienceAboard: 'Science aboard',
   noScience: 'No science aboard',
   ifRecovered: 'if you recover the vessel ({readings})',

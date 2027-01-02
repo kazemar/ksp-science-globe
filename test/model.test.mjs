@@ -5,7 +5,7 @@ import { parseAny, parseNames, parseSave, parseScienceDefs } from '../src/sfs.js
 import { decodeCoverage, isCovered, coveragePercent, readyPoints } from '../src/scansat.js';
 import { CLASSES, PALETTES, classColor, classOf, paletteById } from '../src/palettes.js';
 import { encodeCoverage } from '../tools/scansat_encode.mjs';
-import { bodySubjects, buildState, mergeDefinitions, planOf, tally } from '../src/model.js';
+import { bodySubjects, buildState, chancesOf, mergeDefinitions, planOf, situationsOf, tally } from '../src/model.js';
 import { knownSites, marksOf, orbitersOf } from '../src/sites.js';
 import { biomeFinder } from '../tools/shapes.mjs';
 
@@ -283,4 +283,22 @@ test('fiche de véhicule : équipage, instruments et science à bord', () => {
   // a : 20 points, puis la moitié pour le second ; b : 30 points, réduits de moitié par les 30 déjà obtenus.
   assert.deepEqual([lab.reports, lab.science, lab.lab], [4, 20 + 10 + 15, { science: 4.5, data: 120 }]);
   assert.deepEqual([bare.crew, bare.gear, bare.reports, bare.science, bare.lab], [[], [], 0, 0, undefined]);
+});
+
+test('science encore possible pour un véhicule : altitude, biome, équipage, relevés faits ou à bord', () => {
+  const mun = body('Mun'), list = (save) => buildState(bodies, { save, choices: { SCANsat: true, 'Breaking Ground': true } }).subjects.get('Mun');
+  const gear = ['sensorThermometer', 'sensorGravimeter', 'Magnetometer', 'evaScienceKit', 'lab', 'scansat-sar-paz-1', 'RobotArmScanner.S1'].map((part) => ({ part, count: 1 }));
+  const craft = (more) => ({ kind: 'orbiting', low: 10, high: 20, crew: [], gear, ...more });
+  const sources = (v, biome, save = null) => chancesOf(v, mun, list(save), biome).map((c) => c.source);
+  assert.deepEqual([situationsOf(craft(), mun), situationsOf(craft({ high: 90 }), mun), situationsOf(craft({ low: 70, high: 90 }), mun)], [['InSpaceLow'], ['InSpaceLow', 'InSpaceHigh'], ['InSpaceHigh']]);
+  assert.deepEqual(sources(craft()), ['sensorThermometer', 'sensorGravimeter', 'Magnetometer', 'scansat-sar-paz-1']);
+  assert.deepEqual(sources(craft({ crew: [{ name: 'T', trait: 'Tourist' }] })), sources(craft()));
+  assert.deepEqual(sources(craft({ crew: [{ name: 'B', trait: 'Scientist' }] })).slice(-4), ['evaScienceKit', 'scansat-sar-paz-1', 'eva', 'crewReport']);
+  const gravity = chancesOf(craft(), mun, list(null)).find((c) => c.source === 'sensorGravimeter').lines;
+  assert.ok(gravity.length === 1 && gravity[0].biomes.includes('Midlands') && gravity[0].biomes.length > 10);
+  const landed = { kind: 'landed', crew: [], gear };
+  assert.deepEqual(sources(landed, 'Midlands'), ['sensorThermometer', 'sensorGravimeter', 'RobotArmScanner.S1']);
+  assert.deepEqual(chancesOf(landed, mun, list(null), 'Midlands')[0].lines[0].biomes, ['Midlands']);
+  const save = { subjects: new Map([['temperatureScan@MunInSpaceLow', { sci: 24, cap: 24, mult: 3 }]]), aboard: new Map([['magnetometer@MunInSpaceLow', ['X']]]) };
+  assert.deepEqual(sources(craft(), null, save), ['sensorGravimeter', 'scansat-sar-paz-1']);
 });

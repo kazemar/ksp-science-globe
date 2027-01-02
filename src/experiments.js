@@ -98,6 +98,18 @@ export const KITS = ['crew', 'eva', 'instrument', 'deploy', 'arm', 'satellite', 
 const HANDS = { crewReport: 'crew', evaReport: 'eva', surfaceSample: 'eva', evaScience: 'eva' };
 export const kitOf = (exp) => HANDS[exp.id] ?? (exp.roc ? 'arm' : exp.id.startsWith('deployed') ? 'deploy' : exp.mod === SCANSAT ? 'satellite' : STOCK.some((x) => x.id === exp.id) ? 'instrument' : 'other');
 
+/** Expériences que permet chaque instrument (clés de locales/parts.js). Les bras d'analyse lisent les éléments de surface (`roc`). */
+export const INSTRUMENTS = {
+  sensorThermometer: ['temperatureScan'], sensorBarometer: ['barometerScan'], GooExperiment: ['mysteryGoo'], 'science.module': ['mobileMaterialsLab'], sensorAtmosphere: ['atmosphereAnalysis'],
+  sensorGravimeter: ['gravityScan'], sensorAccelerometer: ['seismicScan'], InfraredTelescope: ['infraredTelescope'], Magnetometer: ['magnetometer'], evaScienceKit: ['evaScience'],
+  DeployedGoExOb: ['deployedGooObservation'], DeployedIONExp: ['deployedIONCollector'], DeployedSeismicSensor: ['deployedSeismicSensor'], DeployedWeatherStn: ['deployedWeatherReport'],
+  'SCANsat.Scanner': ['SCANsatAltimetryLoRes'], 'scansat-radar-poseidon-3b-1': ['SCANsatAltimetryLoRes'], 'scansat-radar-seasat-1': ['SCANsatAltimetryLoRes'],
+  'SCANsat.Scanner2': ['SCANsatAltimetryHiRes'], 'scansat-sar-paz-1': ['SCANsatAltimetryHiRes'], 'scansat-sar-radarsat-2-1': ['SCANsatAltimetryHiRes'], 'scansat-sar-tandem-l-1': ['SCANsatAltimetryHiRes'],
+  'SCANsat.Scanner24': ['SCANsatBiomeAnomaly'], 'scansat-multi-abi-1': ['SCANsatBiomeAnomaly'], 'scansat-multi-modis-1': ['SCANsatBiomeAnomaly'], 'scansat-multi-msi-1': ['SCANsatBiomeAnomaly'],
+  'scansat-recon-ikonos-1': ['SCANsatVisual'], 'scansat-recon-kh11-1': ['SCANsatVisual'], 'scansat-recon-worldview-3-1': ['SCANsatVisual'],
+  'scansat-resources-crism-1': ['SCANsatResources'], 'scansat-resources-hyperion-1': ['SCANsatResources'], 'scansat-resources-mise-1': ['SCANsatResources'],
+};
+
 // Mini-biomes du centre spatial (relevés « Posé » uniquement).
 export const KSC = [
   'KSC', 'Administration', 'AstronautComplex', 'Crawlerway', 'FlagPole', 'LaunchPad', 'MissionControl',

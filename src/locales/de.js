@@ -65,6 +65,7 @@ export default {
   noCrew: 'Keine Crew',
   instruments: 'Forschungsinstrumente',
   noInstruments: 'Kein Forschungsinstrument',
+  chanceHint: 'In Orange: Hier gibt es noch Wissenschaft zu holen. Zeige oder tippe auf eine Zeile für Details.',
   scienceAboard: 'Wissenschaft an Bord',
   noScience: 'Keine Wissenschaft an Bord',
   ifRecovered: 'wenn du das Raumfahrzeug birgst, aus {readings}',

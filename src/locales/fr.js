@@ -65,6 +65,7 @@ export default {
   noCrew: 'Aucun équipage',
   instruments: 'Instruments de science',
   noInstruments: 'Aucun instrument de science',
+  chanceHint: 'En orange : encore de la science à prendre ici. Survole ou touche une ligne pour le détail.',
   scienceAboard: 'Science à bord',
   noScience: 'Aucune science à bord',
   ifRecovered: 'si tu récupères le véhicule ({readings})',

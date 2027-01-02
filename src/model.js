@@ -1,5 +1,5 @@
 // Catalogue des relevés possibles et calcul de l'avancement. Aucune dépendance au DOM.
-import { BREAKING_GROUND, DEFAULT_EXPERIMENTS, KITS, KSC, RECOVERY, SCANSAT, SITUATIONS, kitOf, rocBody } from './experiments.js';
+import { BREAKING_GROUND, DEFAULT_EXPERIMENTS, INSTRUMENTS, KITS, KSC, RECOVERY, SCANSAT, SITUATIONS, kitOf, rocBody } from './experiments.js';
 import { LAYERS, coveragePercent, decodeCoverage, readyPoints } from './scansat.js';
 
 // Identifiant conservé dans les choix enregistrés ; le nom affiché vient de src/locales/.
@@ -224,6 +224,38 @@ export function planOf(list) {
   });
   const over = (r) => r.done === r.total;
   return KITS.map((kit) => ({ kit, rows: rows.filter((r) => r.kit === kit).sort((a, b) => over(a) - over(b)) })).filter((g) => g.rows.length);
+}
+
+/** Situations que traverse un véhicule posé ou en orbite (`low` et `high` en km). */
+export function situationsOf(v, body) {
+  if (v.kind !== 'orbiting') return [v.splashed ? 'SrfSplashed' : 'SrfLanded'];
+  const limit = body.spaceAltitude / 1000;
+  return [...(v.low < limit ? ['InSpaceLow'] : []), ...(v.high > limit ? ['InSpaceHigh'] : [])];
+}
+/** Science qu'un véhicule peut encore prendre là où il est : [{ source, left, lines: [{ exp, sit, biomes, left }] }].
+ *  `source` : pièce, ou 'eva' et 'crewReport' si un kerbal est à bord (un touriste ne fait pas de relevé). `biome` : celui où il est posé.
+ *  Un relevé déjà à bord d'un véhicule ne compte plus. SCANsat mesure depuis toute orbite, sans situation (`sit` nul). */
+export function chancesOf(v, body, subjects, biome = null) {
+  const landed = v.kind !== 'orbiting', sits = situationsOf(v, body), able = (v.crew ?? []).some((k) => k.trait !== 'Tourist');
+  const here = subjects.filter((s) => !s.done && !s.aboard && !s.ksc && !s.exp.recovery && (s.exp.mod === SCANSAT ? !landed : sits.includes(s.sit) && (!landed || !s.biome || s.biome === biome)));
+  const find = (source, wanted) => {
+    const lines = new Map();
+    for (const s of here) {
+      const left = (s.cap ?? 0) * (1 - s.ratio);
+      if (!wanted(s.exp) || left < 0.05) continue;
+      const sit = s.exp.mod === SCANSAT ? null : s.sit, key = `${s.exp.id}@${sit}`;
+      if (!lines.has(key)) lines.set(key, { exp: s.exp, sit, biomes: [], left: 0 });
+      const line = lines.get(key);
+      line.left += left;
+      if (s.biome) line.biomes.push(s.biome);
+    }
+    return { source, left: [...lines.values()].reduce((sum, l) => sum + l.left, 0), lines: [...lines.values()] };
+  };
+  const byHand = (part) => part === 'evaScienceKit' || part.startsWith('Deployed'); // à sortir de la soute par un kerbal
+  return [
+    ...(v.gear ?? []).filter(({ part }) => able || !byHand(part)).map(({ part }) => find(part, part.startsWith('RobotArmScanner') ? (exp) => exp.roc : (exp) => INSTRUMENTS[part]?.includes(exp.id))),
+    ...(able ? [find('eva', (exp) => ['evaReport', 'surfaceSample'].includes(exp.id)), find('crewReport', (exp) => exp.id === 'crewReport')] : []),
+  ].filter((c) => c.lines.length);
 }
 
 /** Points obtenus et plafond d'une liste. Un relevé coché à la main n'a pas de valeur connue : il compte pour son plafond. */

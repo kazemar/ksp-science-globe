@@ -1,14 +1,14 @@
 import { Globe, drawThumb } from './globe.js';
 import { bodySheet } from './checklist.js';
 import { LANGUAGES, biomeName, experimentName, hasText, kscName, language, longDate, num, partName, pct, pointsParams, preferredLanguage, setLanguage, stamp, t, tallyParams, time } from './i18n.js';
-import { KSC, RECOVERY, SITUATIONS, altitudeBand } from './experiments.js';
-import { OTHER_MODS, buildState, coverageOf, gathered, mergeDefinitions, planOf, tally } from './model.js';
+import { ATMOSPHERE_TOP, KSC, RECOVERY, SITUATIONS, altitudeBand } from './experiments.js';
+import { OTHER_MODS, buildState, chancesOf, coverageOf, gathered, mergeDefinitions, planOf, situationsOf, tally } from './model.js';
 import { drawMapSheet } from './mapsheet.js';
 import { makePdf } from './pdf.js';
 import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
 import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
-import { drawRings, placeRings, ringAt } from './rings.js';
+import { drawOrbits, drawRings, placeOrbits, placeRings, ringAt } from './rings.js';
 import { BIOME_BIT, ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
@@ -216,6 +216,11 @@ async function showSurface() {
 }
 
 // ---- Globe ----
+function placeTip(e) {
+  const tip = $('tip'), stage = document.querySelector('.stage').getBoundingClientRect();
+  const left = Math.min(e.clientX - stage.left + 16, $('globe').clientWidth - tip.offsetWidth - 8);
+  tip.style.transform = `translate(${left}px, ${Math.max(8, e.clientY - stage.top - tip.offsetHeight - 12)}px)`;
+}
 const globe = new Globe($('globe'), {
   onHover(hit, e) {
     const tip = $('tip');
@@ -228,10 +233,7 @@ const globe = new Globe($('globe'), {
       hidden ? t('notMapped')
         : relief ? (meters === null ? t('sea') : t('altitude', { n: num(Math.round(meters / 10) * 10) })) : picture() === 'ore' && x ? t('oreHere') : t('doneOf', tallyParams(sum)), el('br'),
       join([t(hit.lat < 0 ? 'latSouth' : 'latNorth', { n: Math.abs(hit.lat) }), t(hit.lon < 0 ? 'lonWest' : 'lonEast', { n: Math.abs(hit.lon) })]));
-    const r = $('globe').getBoundingClientRect();
-    const stage = document.querySelector('.stage').getBoundingClientRect();
-    const left = Math.min(e.clientX - stage.left + 16, r.width - tip.offsetWidth - 8);
-    tip.style.transform = `translate(${left}px, ${Math.max(8, e.clientY - stage.top - tip.offsetHeight - 12)}px)`;
+    placeTip(e);
   },
   onPick(hit, e) {
     const near = siteNear(e);
@@ -244,7 +246,7 @@ const globe = new Globe($('globe'), {
     const x = hit && !isHidden(body(), hit) && body().biomes[hit.index];
     select(x ? { biome: x.name } : null);
   },
-  onView: () => { placeSites(); placeAltitudes(); },
+  onView: () => { placeSites(); placeAltitudes(); placeCrafts(); },
 });
 /** Grand écran : fiche à droite du globe. Sinon, elle glisse par-dessus. */
 const wide = matchMedia('(min-width: 901px)');
@@ -335,6 +337,28 @@ function placeSites() {
   const sides = placeLabels(seen.map(({ node, at }) => ({ ...at, width: node.firstChild.offsetWidth })), { gap: 11, height: 18, right: $('globe').clientWidth });
   seen.forEach(({ node }, i) => { node.classList.toggle('left', sides[i] < 0); node.classList.toggle('bare', !sides[i]); });
 }
+/** Orbites autour du globe, dans toutes les vues. Une altitude choisie estompe les véhicules qui n'y passent pas. */
+function showCrafts() {
+  const b = body(), crafts = isShown({ id: 'orbiting' }, store.sites) ? orbitersOf(store.save, b) : [];
+  const off = (v) => mode === 'progress' && !!situation && !situationsOf(v, b).includes(situation);
+  const bounds = { atmosphere: b.atmosphere, flying: b.flyingAltitude / 1000, top: ATMOSPHERE_TOP[b.name], space: b.spaceAltitude / 1000 };
+  drawOrbits($('orbits'), crafts.map((v) => ({ ...v, icon: VESSEL_ICONS[v.type], off: off(v) })), bounds, b.radius).forEach((group, i) => {
+    const v = crafts[i], badge = group.lastChild, tip = $('tip');
+    badge.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      tip.hidden = false;
+      tip.replaceChildren(el('b', { textContent: v.name || t('vessel') }), `${t(`vessel.${v.type}`)} · ${orbitText(v)}`, el('br'), join(situationsOf(v, b).map((id) => t(`sit.${id}`))));
+      placeTip(e);
+    });
+    badge.addEventListener('pointerleave', () => { tip.hidden = true; });
+    badge.addEventListener('click', (e) => { tip.hidden = true; showVessel(v, { x: e.clientX, y: e.clientY }); });
+  });
+  globe.dirty = true;
+}
+function placeCrafts() {
+  const disc = globe.disc();
+  if (disc) placeOrbits($('orbits'), disc, disc.room);
+}
 function siteNear(e) {
   const r = $('globe').getBoundingClientRect();
   const near = shownSites().map((s) => { const p = globe.project(s.lon, s.lat); return { s, d: p ? Math.hypot(p.x + r.left - e.clientX, p.y + r.top - e.clientY) : Infinity }; }).sort((a, b) => a.d - b.d)[0];
@@ -362,17 +386,43 @@ function showVessel(v, at) {
   const part = (title, rows, none) => [el('h3', { textContent: title }), rows.length ? el('ul', {}, ...rows) : el('p', { textContent: none })];
   const row = (name, note) => el('li', {}, name, ...(note ? [el('span', { textContent: note })] : []));
   const gain = (n, note) => el('p', { className: 'gain' }, el('strong', { textContent: t('points', { n: Math.round(n * 10) / 10 }) }), el('span', { textContent: note }));
+  const b = body(), map = maps[b.name], spot = v.kind === 'landed' && map ? b.biomes[map.data[pixelAt(map, v.lon, v.lat)]] : null, secret = v.kind === 'landed' && isHidden(b, v);
+  const chances = new Map(chancesOf(v, b, state.subjects.get(b.name), spot?.name).map((c) => [c.source, c]));
+  /** Ligne d'un instrument : orange, avec le détail en infobulle, s'il peut encore rapporter de la science ici. */
+  const tool = (name, source, count = 1) => {
+    const chance = chances.get(source), label = count > 1 ? `${name} × ${num(count)}` : name;
+    if (!chance) return el('li', { textContent: label });
+    const button = el('button', { type: 'button' }, label, el('span', { textContent: `+ ${t('points', { n: Math.round(chance.left * 10) / 10 })}` }));
+    button.setAttribute('aria-describedby', 'vessel-tip');
+    const show = () => {
+      const tip = $('vessel-tip'), names = (list) => join(list.map((id) => biomeName(b.biomes.find((x) => x.name === id) ?? { display: id })));
+      tip.replaceChildren(...chance.lines.map((l) => el('p', {}, el('b', { textContent: experimentName(l.exp) }),
+        el('span', { textContent: [...(l.sit ? [t(`sit.${l.sit}`)] : []), t('pointsLeft', pointsParams(l.left))].join(' · ') }), ...(l.biomes.length && !secret ? [names(l.biomes)] : []))));
+      tip.hidden = false;
+      const r = button.getBoundingClientRect(), box = $('vessel').getBoundingClientRect(), beside = [box.right + 8, box.left - tip.offsetWidth - 8].find((x) => x >= 8 && x + tip.offsetWidth <= innerWidth - 8);
+      // À côté de la fiche s'il y a la place, sinon sous la ligne, ou au-dessus.
+      const top = beside !== undefined ? r.top : r.bottom + 4 + tip.offsetHeight < innerHeight ? r.bottom + 4 : r.top - tip.offsetHeight - 4;
+      Object.assign(tip.style, { left: `${beside ?? Math.max(8, (innerWidth - tip.offsetWidth) / 2)}px`, top: `${Math.max(8, Math.min(top, innerHeight - tip.offsetHeight - 8))}px` });
+    };
+    const hide = () => { $('vessel-tip').hidden = true; };
+    for (const type of ['pointerenter', 'focus', 'click']) button.addEventListener(type, show);
+    for (const type of ['pointerleave', 'blur']) button.addEventListener(type, hide);
+    return el('li', { className: 'can' }, button);
+  };
+  const tools = [...(v.gear ?? []).map((g) => tool(partName(g.part), g.part, g.count)), ...(chances.has('eva') ? [tool(t('kit.eva'), 'eva')] : []), ...(chances.has('crewReport') ? [tool(t('exp.crewReport'), 'crewReport')] : [])];
+  $('vessel-tip').hidden = true;
   const trait = (id) => (hasText(`trait.${id}`) ? t(`trait.${id}`) : id);
   $('vessel-icon').firstElementChild.setAttribute('d', VESSEL_ICONS[v.type]);
   $('vessel-name').textContent = v.name || t('vessel');
-  $('vessel-place').textContent = [t(`vessel.${v.type}`), v.kind === 'orbiting' ? `${t('inOrbit')} ${orbitText(v)}` : t('onGround')].join(' · ');
+  $('vessel-place').textContent = [t(`vessel.${v.type}`), v.kind === 'orbiting' ? `${t('inOrbit')} ${orbitText(v)}` : v.splashed ? t('sit.SrfSplashed') : t('onGround')].join(' · ');
   $('vessel-body').replaceChildren(...(v.crew ? [
     el('h3', { textContent: t('scienceAboard') }),
     ...(v.reports ? [gain(v.science, t('ifRecovered', { readings: t('readings', { n: v.reports }) }))] : []),
     ...(v.lab ? [gain(v.lab.science, t('labNote', { n: num(Math.round(v.lab.data)) }))] : []),
     ...(v.reports || v.lab ? [] : [el('p', { textContent: t('noScience') })]),
     ...part(`${t('crew')}${v.crew.length ? ` (${v.crew.length})` : ''}`, v.crew.map((k) => row(k.name, trait(k.trait))), t('noCrew')),
-    ...part(t('instruments'), v.gear.map((g) => row(partName(g.part), g.count > 1 ? `× ${num(g.count)}` : '')), t('noInstruments')),
+    ...part(t('instruments'), tools, t('noInstruments')),
+    ...(chances.size ? [el('p', { className: 'hint', textContent: t('chanceHint') })] : []),
   ] : [el('p', { textContent: t('vesselReload') })]));
   const dialog = $('vessel');
   Object.assign(dialog.style, { margin: '', left: '', top: '' });
@@ -388,7 +438,7 @@ function renderSites() {
   /** Case qui commande un ou plusieurs éléments ; à moitié cochée si certains seulement sont affichés. */
   const check = (ids, name = '') => {
     const input = el('input', { type: 'checkbox', disabled: !ids.length, ariaLabel: name || null }); // rien sur cet astre : case grisée, vide
-    input.addEventListener('change', () => { store.sites = { ...store.sites, ...Object.fromEntries(ids.map((id) => [id, input.checked])) }; persist(); update(); showSites(); });
+    input.addEventListener('change', () => { store.sites = { ...store.sites, ...Object.fromEntries(ids.map((id) => [id, input.checked])) }; persist(); update(); showSites(); showCrafts(); });
     boxes.push({ input, ids });
     return input;
   };
@@ -413,8 +463,7 @@ function renderSites() {
   };
   /** Groupe replié au départ : la case commande tout le groupe, la flèche montre ou cache son contenu. */
   const group = (id, name, ids, count, content) => {
-    // `ids` nul : rien à montrer sur le globe, donc pas de case.
-    const head = ids ? box(name, `(${count})`, ids) : el('span', { className: 'bare' }, name, ' ', el('span', { className: 'auto', textContent: `(${count})` }));
+    const head = box(name, `(${count})`, ids);
     if (!content.length) return el('div', { className: 'group' }, head);
     const list = el('div', { id: `fold-${id}`, hidden: !unfolded.has(`menu.${id}`) }), arrow = el('button', { className: 'fold', ariaLabel: name, ariaExpanded: String(!list.hidden) });
     list.append(...content);
@@ -432,12 +481,12 @@ function renderSites() {
     button.addEventListener('click', () => showVessel(v, besideList()));
     return button;
   };
-  const ids = known.map((s) => s.id), veiled = left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : [], present = kinds.filter((k) => k.of.length).map((k) => k.id);
+  const ids = known.map((s) => s.id), veiled = left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : [], present = [...kinds.filter((k) => k.of.length).map((k) => k.id), ...(orbiters.length ? ['orbiting'] : [])];
   $('sites-list').replaceChildren(
     ...(ids.length + present.length ? [box(t('sitesAll'), '', [...ids, ...present], 'all')] : []),
     ...(ids.length ? [group('sites', t(home ? 'sites' : 'hiddenSites'), ids, ids.length, [...known.map((s) => el('div', { className: 'one' }, check([s.id], siteName(s)), goTo(s), el('span', { className: 'auto', textContent: s.dlc ?? (home && s.hidden ? t('siteHidden') : '') }))), ...veiled])] : veiled),
     ...kinds.map(({ id, of }) => group(id, t(id), of.length ? [id] : [], of.length, of.map((m) => el('div', { className: 'one' }, goTo(m), ...(m.type ? [el('span', { className: 'auto', textContent: t(`vessel.${m.type}`) })] : []))))),
-    group('orbiting', t('orbiting'), null, orbiters.length, orbiters.map((v) => el('div', { className: 'one orbit' }, openOrbiter(v),
+    group('orbiting', t('orbiting'), orbiters.length ? ['orbiting'] : [], orbiters.length, orbiters.map((v) => el('div', { className: 'one orbit' }, openOrbiter(v),
       el('span', { className: 'auto', textContent: `${t(`vessel.${v.type}`)} · ${orbitText(v)}` })))));
   update();
 }
@@ -605,6 +654,7 @@ function render() {
   renderRamp();
   renderBiomeLegend();
   renderAltitudes();
+  showCrafts();
   fillStage();
   $('pdf-current').textContent = `${b.display} · ${viewName(mode)}`;
   for (const m of MODES) $(`mode-${m}`).setAttribute('aria-pressed', mode === m);

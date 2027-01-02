@@ -65,6 +65,7 @@ export default {
   noCrew: '无乘员',
   instruments: '科学仪器',
   noInstruments: '无科学仪器',
+  chanceHint: '橙色：此处仍可获得科学。指向或点按某一行可查看详情。',
   scienceAboard: '载具上的科学',
   noScience: '没有科学数据',
   ifRecovered: '回收载具后可得（{readings}）',

@@ -12,7 +12,7 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 ## Repères
 
 - `src/experiments.js` : catalogue des expériences, masques, mini-biomes du KSC
-- « Que faire à cette altitude » : groupes de matériel dans `experiments.js` (`KITS`, `kitOf`), lignes dans `model.js` (`planOf`), textes `kit.`, `kitNote.` et `need.` (noms officiels des pièces)
+- « Que faire à cette altitude » : groupes de matériel dans `experiments.js` (`KITS`, `kitOf`), lignes dans `model.js` (`planOf`) ; science encore possible pour un véhicule : `INSTRUMENTS` et `chancesOf`, textes `kit.`, `kitNote.` et `need.` (noms officiels des pièces)
 - `src/sfs.js` : lecture de `persistent.sfs`, `ScienceDefs.cfg` et de l'export du plugin
 - `src/scansat.js` : décodage de la couverture SCANsat, seuils de science
 - `src/relief.js` : altimétrie (couleurs, ombrage, légende) et image et voile de chaque couche du menu SCANsat (`pictureOf`, `maskOf`) ; dans `main.js`, `visible()` décide de ce qui est voilé, pour le globe, les vignettes, les limites et le PDF
@@ -22,7 +22,7 @@ Application web statique (Vite, Three.js, JavaScript sans framework) qui montre 
 - `src/checklist.js` (contenu) et `src/xlsx.js` (format) : export Excel ; `src/mapsheet.js` (page), `src/projections.js` et `src/pdf.js` (format) : export PDF. Écrits sans bibliothèque ; après un changement de format, ouvrir le fichier dans Excel ou un lecteur PDF
 - `src/sites.js` : bases de Kerbin et sites cachés des autres astres (positions, spoilers), drapeaux et repères de la partie (`marksOf`, lus par `sfs.js` dans `save.marks`), véhicules posés ou en orbite (`orbitersOf`, `save.vessels` ; équipage, instruments et science à bord calculés dans `sfs.js`, noms des pièces dans `src/locales/parts.js`) et placement des étiquettes, partagé par le globe et le PDF
 - `src/share.js` : lien de partage et fichier de configuration ; contenu reçu, donc relu champ par champ
-- `src/rings.js` : anneaux d'altitude autour du globe (SVG), placés d'après `globe.disc()` ; teintes par `data-sit` dans `style.css`
+- `src/rings.js` : anneaux d'altitude autour du globe (SVG), placés d'après `globe.disc()`, et orbites génériques des véhicules à la même échelle (`orbitRadius`) ; teintes par `data-sit` dans `style.css`
 - `src/globe.js` : rendu ; `src/sources.js` : accès aux fichiers et au serveur ; `src/main.js` : interface
 - `sfs.js` et `model.js` ne touchent pas au DOM : toute règle de jeu y va, avec un test
 

@@ -27,11 +27,20 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--eva); outline-offset: 2px; }
 
 .stage { position: relative; overflow: hidden; color: #fff; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
-#globe, #rings, #sites { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
+#globe, #rings, #sites, #orbits { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
 #globe { display: block; cursor: grab; touch-action: none; }
 #globe:active { cursor: grabbing; }
 #globe:focus-visible { outline-offset: -4px; }
 #rings { position: relative; pointer-events: none; overflow: hidden; fill: none; stroke-linecap: round; }
+/* Orbites des véhicules : tracé générique, à l'échelle des anneaux d'altitude. */
+#orbits { position: relative; pointer-events: none; overflow: hidden; fill: none; }
+.orbit { stroke: #fff; stroke-opacity: .6; stroke-width: 1.3; stroke-dasharray: 5 4; vector-effect: non-scaling-stroke; }
+.badge { pointer-events: auto; cursor: pointer; stroke-linecap: round; stroke-linejoin: round; }
+.badge circle { fill: #0b6a9c; stroke: #fff; stroke-width: 1.5; }
+.badge path { stroke: #fff; stroke-width: 2; }
+.craft.off { opacity: .3; }
+.craft:hover { opacity: 1; }
+.craft:hover .orbit { stroke-opacity: 1; stroke-width: 2.2; stroke-dasharray: none; }
 #rings path, #rings .limit { vector-effect: non-scaling-stroke; }
 .air { stroke: #7cc0ee; stroke-opacity: .13; }
 .limit { stroke: #a9d8f7; stroke-opacity: .45; stroke-dasharray: 3 7; }
@@ -121,7 +130,6 @@ h1 { font: 700 clamp(44px, 4.4vw, 66px)/1 var(--title); margin: 0; }
 #sites-list .group .auto { font-weight: 400; }
 #sites-list .one, #sites-list p { margin-inline-start: 26px; }
 #sites-list label:has(:disabled) { opacity: .5; }
-#sites-list .group .bare { flex: 1; margin-inline-start: 33px; }
 #sites-list .one.orbit { flex-wrap: wrap; gap: 0 8px; padding-bottom: 4px; overflow-wrap: anywhere; }
 #sites-list .one.orbit .auto { padding-inline: 4px; }
 #sites-list .one { display: flex; align-items: center; gap: 4px; min-height: 32px; }
@@ -177,6 +185,17 @@ dialog .links [aria-current] { font-weight: 700; text-decoration: none; }
 #vessel li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 #vessel li:first-child { border-top: 0; }
 #vessel li span { flex: none; color: var(--soft); font-size: 14px; }
+/* Science encore possible à cet endroit : en orange, avec les points ; le détail vient au survol, au clavier ou au toucher. */
+#vessel .can { padding: 0; }
+#vessel .can button { flex: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 -8px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: #ffb26b; text-align: start; }
+#vessel .can button:hover, #vessel .can button:focus-visible { background: #ffb26b21; }
+#vessel .can button span { color: inherit; }
+#vessel .hint { margin-bottom: 4px; color: var(--soft); font-size: 14px; }
+#vessel-tip { position: fixed; z-index: 1; width: min(300px, calc(100vw - 32px)); padding: 10px 14px; border-radius: 10px; background: #fff; color: #17292f; font-size: 14px; line-height: 1.35; box-shadow: 0 8px 24px #0009; pointer-events: none; }
+#vessel-tip p { margin: 0 0 8px; }
+#vessel-tip p:last-child { margin: 0; }
+#vessel-tip b { display: block; }
+#vessel-tip span { display: block; color: #55686d; }
 dialog p { margin: 10px 0; }
 dialog ul { margin: 0 0 18px; padding-inline-start: 20px; }
 dialog li { margin-bottom: 8px; }

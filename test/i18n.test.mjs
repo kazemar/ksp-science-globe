@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { DEFAULT_LANGUAGE, LANGUAGES, biomeName, experimentName, language, pct, preferredLanguage, setLanguage, stamp, t, tallyParams } from '../src/i18n.js';
 import biomes from '../src/locales/biomes.js';
 import parts from '../src/locales/parts.js';
-import { DEFAULT_EXPERIMENTS, KITS, KSC, RECOVERY, SITUATIONS } from '../src/experiments.js';
+import { DEFAULT_EXPERIMENTS, INSTRUMENTS, KITS, KSC, RECOVERY, SITUATIONS } from '../src/experiments.js';
 import { VEHICLES } from '../src/sfs.js';
 import { PALETTES } from '../src/palettes.js';
 
@@ -48,6 +48,8 @@ test('chaque identifiant du catalogue et de la page a un nom', () => {
 });
 
 test('instruments : un nom dans chaque langue', () => {
+  const known = new Set(DEFAULT_EXPERIMENTS.map((e) => e.id));
+  for (const [part, exps] of Object.entries(INSTRUMENTS)) assert.ok(part in parts && exps.every((id) => known.has(id)), part);
   for (const [id, names] of Object.entries(parts)) { assert.deepEqual(Object.keys(names), ['en', 'fr', 'de', 'es', 'zh'], id); assert.ok(Object.values(names).every(Boolean), id); }
 });
 

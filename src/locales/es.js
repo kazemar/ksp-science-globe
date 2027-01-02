@@ -65,6 +65,7 @@ export default {
   noCrew: 'Sin tripulación',
   instruments: 'Instrumentos de ciencia',
   noInstruments: 'Ningún instrumento de ciencia',
+  chanceHint: 'En naranja: aún queda ciencia por obtener aquí. Señala o toca una línea para ver el detalle.',
   scienceAboard: 'Ciencia a bordo',
   noScience: 'Sin ciencia a bordo',
   ifRecovered: 'si recuperas la nave ({readings})',
