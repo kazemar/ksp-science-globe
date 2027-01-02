@@ -2,6 +2,7 @@
 // Un lien ou un fichier peut venir de n'importe qui : tout est relu champ par champ, rien n'est repris tel quel.
 import { DEFAULT_EXPERIMENTS } from './experiments.js';
 import { bodySubjects, mergeDefinitions } from './model.js';
+import { ORBIT_COLORS } from './palettes.js';
 import { VEHICLES } from './sfs.js';
 import { deflate } from './xlsx.js';
 
@@ -52,7 +53,7 @@ export function parseConfig(content) {
   try { c = JSON.parse(content); } catch { throw failure('errConfig', 'Fichier de configuration illisible.'); }
   if (c?.version !== 1) throw failure('errConfig', 'Version de configuration inconnue.');
   return {
-    lang: text(c.lang, 10), palette: text(c.palette), palettes: cleanPalettes(c.palettes), reversed: c.reversed === true, spoilers: c.spoilers === true, mapSpoilers: c.mapSpoilers === true,
+    lang: text(c.lang, 10), palette: text(c.palette), palettes: cleanPalettes(c.palettes), reversed: c.reversed === true, orbitColor: Object.hasOwn(ORBIT_COLORS, c.orbitColor) ? c.orbitColor : null, spoilers: c.spoilers === true, mapSpoilers: c.mapSpoilers === true,
     scanSpoilers: (c.scanSpoilers ?? c.mapSpoilers) === true, // les fichiers plus anciens n'ont qu'un choix pour les deux vues
     view: cleanView(c.view),
     manual: table(c.manual, (x) => table(x, () => 1)), choices: table(c.choices, (x) => table(x, (on) => on === true)),

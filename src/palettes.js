@@ -34,6 +34,30 @@ const luminance = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 /** Vrai si les six tranches vont toujours du clair au foncé : faux pour un jeu divergent ou qualitatif. */
 export const isSequential = (palette) => CLASSES.every((_, i) => !i || luminance(classColor(palette, i)) < luminance(classColor(palette, i - 1)));
 
+/** Couleurs proposées pour les trajectoires, toutes claires : elles se lisent sur les bandes bleues des altitudes. Ni blanc, réservé aux situations, ni orange, réservé aux relevés survolés. Noms : orbitColor.<id>. */
+export const ORBIT_COLORS = { yellow: [255, 216, 74], violet: [199, 155, 255], pink: [255, 127, 209], cyan: [79, 230, 245], lime: [166, 240, 74] };
+const linear = (c) => c.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+const times = (matrix, v) => matrix.map((row) => row.reduce((sum, k, i) => sum + k * v[i], 0));
+/** Vision ordinaire, protanopie et deutéranopie (Machado, 2009), en RVB linéaire. */
+const SIGHTS = [
+  [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+  [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]],
+  [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.01182, 0.04294, 0.968881]],
+];
+/** Espace OKLab, où la distance entre deux couleurs suit ce que l'œil perçoit. */
+const oklab = (rgb) => times([[0.2104542553, 0.793617785, -0.0040720468], [1.9779984951, -2.428592205, 0.4505937099], [0.0259040371, 0.7827717662, -0.808675766]],
+  times([[0.4122214708, 0.5363325363, 0.0514459929], [0.2119034982, 0.6806995451, 0.1073969566], [0.0883024619, 0.2817188376, 0.6299787005]], rgb).map((v) => Math.cbrt(Math.max(0, v))));
+/** Écart entre une couleur et la tranche du jeu qui lui ressemble le plus, pour la vision qui les distingue le moins. */
+const contrast = (color, palette) => Math.min(...SIGHTS.flatMap((sight) => {
+  const seen = (c) => oklab(times(sight, linear(c))), a = seen(color);
+  return CLASSES.map((_, i) => Math.hypot(...seen(classColor(palette, i)).map((v, k) => v - a[k])));
+}));
+/** Couleur de trajectoire qui va avec ce jeu : jaune s'il s'en détache assez, sinon celle qui s'en détache le mieux. */
+export function orbitColorFor(palette) {
+  const ids = Object.keys(ORBIT_COLORS), score = Object.fromEntries(ids.map((id) => [id, contrast(ORBIT_COLORS[id], palette)]));
+  return score.yellow >= 0.12 ? 'yellow' : ids.reduce((best, id) => (score[id] > score[best] ? id : best));
+}
+
 export const isGpl = (text) => /^\s*GIMP Palette/.test(text);
 /** Palette GIMP (.gpl), le format d'export de ColorBrewer, vers { id, name, stops }. Avec six couleurs, chaque tranche
  *  reçoit la sienne ; sinon les tranches sont interpolées. */

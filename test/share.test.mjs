@@ -58,11 +58,12 @@ test('lien abîmé ou piégé : refusé', async () => {
 });
 
 test('configuration : aller-retour complet, champs étrangers écartés', () => {
-  const store = { manual: { a: { x: 1 } }, definitions: [], names: { '#a': { fr: 'b' } }, choices: { a: { SCANsat: false } }, complete: false, palette: 'red', palettes: [], reversed: true, sites: { KSC: false }, spoilers: true, mapSpoilers: true, scanSpoilers: false, lang: 'de', view: { mode: 'scan', layer: 8, situation: 'FlyingLow', body: 'Mun', projection: 'polar' }, save: { ...full, modified: 1798636800000, file: 'persistent.sfs' }, example: false };
+  const store = { manual: { a: { x: 1 } }, definitions: [], names: { '#a': { fr: 'b' } }, choices: { a: { SCANsat: false } }, complete: false, palette: 'red', palettes: [], reversed: true, orbitColor: 'violet', sites: { KSC: false }, spoilers: true, mapSpoilers: true, scanSpoilers: false, lang: 'de', view: { mode: 'scan', layer: 8, situation: 'FlyingLow', body: 'Mun', projection: 'polar' }, save: { ...full, modified: 1798636800000, file: 'persistent.sfs' }, example: false };
   const content = makeConfig(store);
   assert.ok(isConfig(content) && !isConfig('{"format":"ksp-science-export"}'));
   const { save, ...rest } = parseConfig(content), { save: _, ...expected } = store;
   assert.deepEqual(rest, expected);
+  for (const orbitColor of [undefined, 'toString', '<b>']) assert.equal(parseConfig(makeConfig({ orbitColor })).orbitColor, null);
   assert.deepEqual([save.subjects, save.aboard, save.coverage, save.title], [full.subjects, full.aboard, full.coverage, full.title]);
   assert.deepEqual([save.modified, save.file], [store.save.modified, store.save.file]);
   const odd = parseConfig('{"format":"ksp-science-globe-config","version":1,"evil":1,"lang":5,"palettes":[{"id":"x","stops":[["url(x)",0,0]]}],"save":{"subjects":[[1,2],["a",{"sci":"1"}]]}}');

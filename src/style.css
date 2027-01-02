@@ -47,7 +47,7 @@ button { cursor: pointer; }
 #system p { margin: 0; color: var(--mist); font-size: 13px; text-align: center; white-space: nowrap; text-shadow: 0 0 4px var(--space), 0 0 2px var(--space); }
 /* Orbites des véhicules : tracé générique, à l'échelle des anneaux d'altitude. Trait continu et tampon là où un instrument du véhicule peut encore rapporter, tirets ailleurs. */
 #orbits { position: relative; pointer-events: none; overflow: hidden; fill: none; }
-.craft { --orbit: #ffd84a; } /* le blanc est réservé aux situations */
+.craft { --orbit: var(--craft); } /* le blanc est réservé aux situations */
 .orbit, .pad { stroke: var(--orbit); vector-effect: non-scaling-stroke; }
 .orbit { stroke-opacity: .85; stroke-width: 1; stroke-dasharray: 5 5; }
 .orbit.works { stroke-opacity: 1; stroke-width: 1.2; stroke-dasharray: none; }
@@ -156,6 +156,13 @@ h1 { font: 700 clamp(44px, 4.4vw, 66px)/1 var(--title); margin: 0; }
 #options .palette input[type=text] { flex: 1; width: 100%; height: 32px; font: inherit; border: 1px solid #8b9c9b; border-radius: 4px; padding: 0 6px; }
 #options .palette input[type=radio], .sample { flex: none; }
 #palette-list + label + p { margin-top: 8px; }
+/* Couleur des trajectoires : une pastille par choix, celle du choix automatique dit ce qu'il donne. */
+#orbit-title { margin: 12px 0 2px; font-weight: 600; }
+#orbit-colors { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 10px; }
+#orbit-colors label { flex-basis: 100%; margin: 0; }
+#orbit-colors .tint { appearance: none; width: 26px; height: 26px; margin: 0; border: 3px solid #1c2b31; border-radius: 50%; background: var(--tint); box-shadow: 0 0 0 1px #8b9c9b; cursor: pointer; }
+#orbit-colors .tint:checked { box-shadow: 0 0 0 2px #fff; }
+#orbit-colors i { width: 16px; height: 16px; border-radius: 50%; background: var(--tint); }
 #sites { position: relative; overflow: hidden; pointer-events: none; }
 .site { position: absolute; left: 0; top: 0; width: 0; height: 0; font-size: 13px; font-weight: 600; line-height: 18px; white-space: nowrap; }
 .site::before { content: ''; position: absolute; left: -6px; top: -6px; width: 12px; height: 12px; border: 2px solid var(--ink); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px #fff; }

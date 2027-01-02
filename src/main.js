@@ -7,7 +7,7 @@ import { drawMapSheet } from './mapsheet.js';
 import { makePdf } from './pdf.js';
 import { PROJECTIONS } from './projections.js';
 import { makeXlsx } from './xlsx.js';
-import { CLASSES, PALETTES, classColor, classOf, isGpl, isSequential, paletteById, parseGpl, shade, shownClass } from './palettes.js';
+import { CLASSES, ORBIT_COLORS, PALETTES, classColor, classOf, isGpl, isSequential, orbitColorFor, paletteById, parseGpl, shade, shownClass } from './palettes.js';
 import { courseOf, groundAt } from './orbits.js';
 import { drawOrbits, drawRings, drawTilt, placeOrbits, drawSystem, nearness, placeRings, placeSystem, DOT, reachOf, ringAt, ringScale } from './rings.js';
 import { BIOME_BIT, ORE_COLOR, altitudeAt, dimmed, heightSteps, maskOf, paintRelief, pictureOf, pixelAt } from './relief.js';
@@ -38,7 +38,7 @@ const PLAIN = { Sun: [244, 196, 72], Jool: [112, 158, 58] };
 
 // ---- État ----
 const KEY = `ksp-globe-v1${sources.CHANNEL}`;
-const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, sites: {}, spoilers: false, mapSpoilers: false, scanSpoilers: null, lang: null, view: {}, save: null, example: false };
+const store = { manual: {}, definitions: [], names: {}, choices: {}, complete: false, palette: 'green', palettes: [], reversed: false, orbitColor: null, sites: {}, spoilers: false, mapSpoilers: false, scanSpoilers: null, lang: null, view: {}, save: null, example: false };
 try {
   const saved = JSON.parse(localStorage.getItem(KEY));
   if (saved) Object.assign(store, saved, { save: saved.save && { ...saved.save, subjects: new Map(saved.save.subjects), aboard: new Map(saved.save.aboard), coverage: new Map(saved.save.coverage) } });
@@ -49,7 +49,7 @@ try {
 store.scanSpoilers ??= store.mapSpoilers; // avant, un seul choix pour les vues Biomes et SCANsat
 // Vue venue d'un lien (« view » : affichage seul, « link » : avec progression) ou d'un fichier (« file »).
 // `own` garde ce qui appartient au visiteur : c'est lui qui est enregistré, jamais ce qui est montré.
-const SETTINGS = ['lang', 'palette', 'palettes', 'reversed', 'sites', 'spoilers', 'mapSpoilers', 'scanSpoilers', 'view'];
+const SETTINGS = ['lang', 'palette', 'palettes', 'reversed', 'orbitColor', 'sites', 'spoilers', 'mapSpoilers', 'scanSpoilers', 'view'];
 const DATA = ['manual', 'definitions', 'names', 'choices', 'complete', 'save', 'example'];
 let guest = null, suffix = '';
 const readOnly = () => !!guest && guest.kind !== 'view';
@@ -128,6 +128,8 @@ function applyPalette() {
   const p = palette(), css = (c) => `rgb(${c})`, root = document.documentElement.style;
   root.setProperty('--done', css(p.stops.at(-1)));
   root.setProperty('--part', css(shade(p, p.patterns ? 0.3 : 0.4)));
+  root.setProperty('--craft', css(ORBIT_COLORS[store.orbitColor] ?? ORBIT_COLORS[orbitColorFor(p)]));
+  root.setProperty('--craft-auto', css(ORBIT_COLORS[orbitColorFor(p)]));
   renderRamp();
 }
 function renderRamp() {
@@ -1282,7 +1284,19 @@ function renderPalettes() { $('palette-list').replaceChildren(...[...PALETTES, .
     row.append(el('div', { className: 'actions' }, rename, remove));
   }
   return row;
-})); }
+})); renderOrbitColors(); }
+/** Couleur des trajectoires : automatique, d'après le jeu de couleurs, ou choisie. */
+function renderOrbitColors() {
+  const radio = (id, tint, className) => {
+    const input = el('input', { type: 'radio', name: 'orbit-color', checked: store.orbitColor === id, className, style: `--tint: ${tint}` });
+    input.addEventListener('change', () => { store.orbitColor = id; persist(); applyPalette(); });
+    return input;
+  };
+  $('orbit-colors').replaceChildren(el('label', {}, radio(null, '', ''), el('i', { style: '--tint: var(--craft-auto)' }), t('orbitColor.auto')), ...Object.entries(ORBIT_COLORS).map(([id, color]) => {
+    const input = radio(id, `rgb(${color})`, 'tint'), name = t(`orbitColor.${id}`);
+    return Object.assign(input, { title: name, ariaLabel: name });
+  }));
+}
 renderPalettes();
 $('reversed').checked = store.reversed;
 $('reversed').addEventListener('change', () => { store.reversed = $('reversed').checked; choosePalette(store.palette); renderPalettes(); });
