@@ -50,6 +50,8 @@ const vesselsOf = (save, body, kind) => (save?.vessels ?? []).filter((v) => v.bo
 export const orbitersOf = (save, { name, radius }) => vesselsOf(save, name, 'orbiting').map((v) => ({ ...v, low: (v.sma * (1 - v.ecc) - radius) / 1000, high: (v.sma * (1 + v.ecc) - radius) / 1000 }));
 /** Drapeaux plantés, repères de navigation et véhicules posés de la partie. `id` : une seule case à cocher par sorte. */
 export const marksOf = (save, body) => [...(save?.marks ?? []), ...vesselsOf(save, body, 'landed')].filter((m) => m.body === body).map((m) => ({ ...m, id: m.kind }));
+/** Véhicule doté d'un instrument de science ; un laboratoire n'en est pas un. Sans liste de pièces (partie lue par une ancienne version), on ne sait pas : il reste affiché. */
+export const hasInstrument = (v) => !v.gear || v.gear.some(({ part }) => part !== 'lab');
 /** `choices` : { id: vrai ou faux } pour les sites que le joueur a cochés ou décochés. */
 export const isShown = (site, choices) => choices?.[site.id] ?? true;
 

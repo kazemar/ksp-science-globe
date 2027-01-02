@@ -77,6 +77,7 @@ export default {
   artifacts: 'Artefactos',
   views: 'Vista',
   artifactList: 'Lista detallada',
+  scienceOnly: 'Solo naves con instrumentos científicos',
   turnTo: 'Girar el globo hacia {name}',
   siteHidden: 'por descubrir en el juego',
   sitesVeiled: { one: '{n} base más por descubrir en el juego', other: '{n} bases más por descubrir en el juego' },

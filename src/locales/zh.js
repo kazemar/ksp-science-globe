@@ -77,6 +77,7 @@ export default {
   artifacts: '地标',
   views: '显示',
   artifactList: '详细列表',
+  scienceOnly: '仅显示带科学仪器的载具',
   turnTo: '将星球转到 {name}',
   siteHidden: '需在游戏中发现',
   sitesVeiled: { other: '游戏中还有 {n} 个基地有待发现' },

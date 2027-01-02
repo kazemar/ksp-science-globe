@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { t } from '../src/i18n.js';
-import { SITES, isShown, knownSites, placeLabels, sitesOf } from '../src/sites.js';
+import { SITES, hasInstrument, isShown, knownSites, placeLabels, sitesOf } from '../src/sites.js';
 import { parseConfig, makeConfig } from '../src/share.js';
 
 test('bases : positions valides, bases à découvrir absentes sans spoilers, choix du joueur respecté', () => {
@@ -21,6 +21,11 @@ test('sites cachés : astres connus, noms traduits, visibles seulement avec les 
   const others = bodies.filter((b) => b !== 'Kerbin' && sitesOf(b).length);
   assert.equal(others.length, 11);
   for (const b of others) assert.deepEqual([knownSites(b, false, new Set()).length, knownSites(b, true, new Set()).length], [0, sitesOf(b).length]);
+});
+
+test('véhicules dotés d\'instruments : un laboratoire seul ne compte pas, pièces inconnues gardées', () => {
+  const craft = (...parts) => ({ gear: parts.map((part) => ({ part, count: 1 })) });
+  assert.deepEqual([craft(), craft('lab'), craft('lab', 'sensorThermometer'), {}].map(hasInstrument), [false, false, true, true]);
 });
 
 test('étiquettes : à droite, sinon à gauche, sinon aucune', () => {

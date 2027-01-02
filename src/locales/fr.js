@@ -77,6 +77,7 @@ export default {
   artifacts: 'Artefacts',
   views: 'Affichage',
   artifactList: 'Liste détaillée',
+  scienceOnly: 'Seulement les véhicules dotés d\'instruments de science',
   turnTo: 'Tourner le globe vers {name}',
   siteHidden: 'à découvrir dans le jeu',
   sitesVeiled: { one: '{n} autre base à découvrir dans le jeu', other: '{n} autres bases à découvrir dans le jeu' },

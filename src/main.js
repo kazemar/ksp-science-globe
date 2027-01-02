@@ -13,7 +13,7 @@ import { BIOME_BIT, ORE_COLOR, altitudeAt, heightSteps, maskOf, paintRelief, pic
 import { LAYERS, coveragePercent, isCovered } from './scansat.js';
 import { decodeShare, encodeShare, isConfig, makeConfig, parseConfig, serialize } from './share.js';
 import { parseAny } from './sfs.js';
-import { isShown, knownSites, marksOf, orbitersOf, placeLabels, sitesOf } from './sites.js';
+import { hasInstrument, isShown, knownSites, marksOf, orbitersOf, placeLabels, sitesOf } from './sites.js';
 import * as sources from './sources.js';
 import { countVisit } from './visits.js';
 import { released, version } from '../package.json';
@@ -327,7 +327,11 @@ const isHidden = (b, { lon, lat }) => visible(b)?.(lon, lat) === false;
 // ---- Bases de Kerbin, sites cachés, drapeaux et repères de la partie ----
 const siteName = (s) => (s.key ? t(s.key) : s.name || t(s.id)) + (s.n ? ` ${s.n}` : '');
 const MARK_COLORS = { flags: '#c2570c', waypoints: '#6b3fc4', landed: '#0b6a9c' }; // comme dans style.css
-const shownSites = () => [...marksOf(store.save, current), ...knownSites(current, store.spoilers, state.veiled)].filter((s) => isShown(s, store.sites));
+/** Drapeaux, repères et véhicules de l'astre, sans les véhicules dépourvus d'instrument si le joueur l'a demandé. */
+const wanted = (v) => !v.type || !store.sites?.scienceOnly || hasInstrument(v);
+const marksHere = () => marksOf(store.save, current).filter(wanted);
+const orbitersHere = () => orbitersOf(store.save, body()).filter(wanted);
+const shownSites = () => [...marksHere(), ...knownSites(current, store.spoilers, state.veiled)].filter((s) => isShown(s, store.sites));
 /** Points et étiquettes posés sur le globe, recalculés à chaque image dessinée. */
 function placeSites() {
   const marks = [...$('sites').children].map((node) => ({ node, at: globe.project(Number(node.dataset.lon), Number(node.dataset.lat)) }));
@@ -341,7 +345,7 @@ function placeSites() {
 }
 /** Orbites autour du globe, dans toutes les vues. Une altitude choisie estompe les véhicules qui n'y passent pas. */
 function showCrafts() {
-  const b = body(), crafts = isShown({ id: 'orbiting' }, store.sites) ? orbitersOf(store.save, b) : [];
+  const b = body(), crafts = isShown({ id: 'orbiting' }, store.sites) ? orbitersHere() : [];
   const off = (v) => mode === 'progress' && !!situation && !situationsOf(v, b).includes(situation);
   drawOrbits($('orbits'), crafts.map((v) => ({ sma: v.sma / 1000, ecc: v.ecc, icon: VESSEL_ICONS[v.type], off: off(v), works: equippedFor(v, b, state.subjects.get(current)) })), scaleOf(b)).forEach((group, i) => {
     const v = crafts[i], badge = group.lastChild, tip = $('tip');
@@ -461,7 +465,7 @@ function showList(open) {
 /** Menu « Artefacts » de l'astre affiché : bases ou sites cachés (en groupe, puis un par un), drapeaux, repères, véhicules. */
 function renderSites() {
   const home = current === 'Kerbin', known = knownSites(current, store.spoilers, state.veiled), left = sitesOf(current).length - known.length;
-  const marks = marksOf(store.save, current), kinds = ['flags', 'waypoints', 'landed'].map((id) => ({ id, of: marks.filter((m) => m.id === id) }));
+  const marks = marksHere(), kinds = ['flags', 'waypoints', 'landed'].map((id) => ({ id, of: marks.filter((m) => m.id === id) }));
   const boxes = [], chips = [];
   const show = (ids, on) => { store.sites = { ...store.sites, ...Object.fromEntries(ids.map((id) => [id, on])) }; persist(); update(); showSites(); showCrafts(); };
   /** Case qui commande un ou plusieurs éléments ; à moitié cochée si certains seulement sont affichés. */
@@ -515,13 +519,24 @@ function renderSites() {
     });
     return el('div', {}, el('div', { className: 'group' }, head, arrow), list);
   };
-  const orbiters = orbitersOf(store.save, body()), besideList = () => { const r = $('sites-list').getBoundingClientRect(); return { x: r.right, y: r.top }; };
+  const orbiters = orbitersHere(), besideList = () => { const r = $('sites-list').getBoundingClientRect(); return { x: r.right, y: r.top }; };
   const openOrbiter = (v) => {
     const button = el('button', { className: 'go', textContent: v.name || t('vessel') });
     button.addEventListener('click', () => showVessel(v, besideList()));
     return button;
   };
   const ids = known.map((s) => s.id), veiled = left ? [el('p', { className: 'auto', textContent: t(home ? 'sitesVeiled' : 'hiddenVeiled', { n: left }) })] : [], present = [...kinds.filter((k) => k.of.length).map((k) => k.id), ...(orbiters.length ? ['orbiting'] : [])];
+  /** Option des deux groupes de véhicules ; absente si l'astre n'en a aucun. */
+  const only = [];
+  if (marksOf(store.save, current).some((m) => m.type) || orbitersOf(store.save, body()).length) {
+    const input = el('input', { type: 'checkbox', checked: !!store.sites?.scienceOnly });
+    input.addEventListener('change', () => {
+      store.sites = { ...store.sites, scienceOnly: input.checked };
+      persist(); renderSites(); showSites(); showCrafts();
+      $('sites-list').querySelector('.only input').focus();
+    });
+    only.push(el('label', { className: 'only' }, input, t('scienceOnly')));
+  }
   const more = el('button', { id: 'list-toggle', title: t('artifactList'), ariaLabel: t('artifactList'), ariaExpanded: String(!$('sites-list').hidden) }, icon(KIND_ICONS.list));
   more.setAttribute('aria-controls', 'sites-list');
   more.addEventListener('click', () => showList($('sites-list').hidden));
@@ -530,7 +545,7 @@ function renderSites() {
   $('sites-list').replaceChildren(
     ...(ids.length + present.length ? [box(t('sitesAll'), '', [...ids, ...present], 'all')] : []),
     ...(ids.length ? [group('sites', t(home ? 'sites' : 'hiddenSites'), ids, ids.length, [...known.map((s) => el('div', { className: 'one' }, check([s.id], siteName(s)), goTo(s), el('span', { className: 'auto', textContent: s.dlc ?? (home && s.hidden ? t('siteHidden') : '') }))), ...veiled])] : veiled),
-    ...kinds.map(({ id, of }) => group(id, t(id), of.length ? [id] : [], of.length, of.map((m) => el('div', { className: 'one' }, goTo(m), ...(m.type ? [el('span', { className: 'auto', textContent: t(`vessel.${m.type}`) })] : []))))),
+    ...kinds.flatMap(({ id, of }) => [...(id === 'landed' ? only : []), group(id, t(id), of.length ? [id] : [], of.length, of.map((m) => el('div', { className: 'one' }, goTo(m), ...(m.type ? [el('span', { className: 'auto', textContent: t(`vessel.${m.type}`) })] : []))))]),
     group('orbiting', t('orbiting'), orbiters.length ? ['orbiting'] : [], orbiters.length, orbiters.map((v) => el('div', { className: 'one orbit' }, openOrbiter(v),
       el('span', { className: 'auto', textContent: `${t(`vessel.${v.type}`)} · ${orbitText(v)}` })))));
   update();

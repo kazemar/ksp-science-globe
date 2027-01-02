@@ -77,6 +77,7 @@ export default {
   artifacts: 'Artefakte',
   views: 'Ansicht',
   artifactList: 'Detaillierte Liste',
+  scienceOnly: 'Nur Raumfahrzeuge mit wissenschaftlichen Instrumenten',
   turnTo: 'Globus zu {name} drehen',
   siteHidden: 'im Spiel zu entdecken',
   sitesVeiled: { one: '{n} weitere Basis im Spiel zu entdecken', other: '{n} weitere Basen im Spiel zu entdecken' },

@@ -79,6 +79,7 @@ export default {
   artifacts: 'Artifacts',
   views: 'Display',
   artifactList: 'Detailed list',
+  scienceOnly: 'Only vessels with science instruments',
   turnTo: 'Turn the globe to {name}',
   siteHidden: 'to be discovered in the game',
   sitesVeiled: { one: '{n} more base to discover in the game', other: '{n} more bases to discover in the game' },
