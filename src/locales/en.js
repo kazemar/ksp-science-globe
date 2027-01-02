@@ -6,6 +6,8 @@ export default {
   about: 'About',
   author: 'Author',
   close: 'Close',
+  pin: 'Pin: stays open when you click elsewhere',
+  dragMe: 'Drag to move',
   aboutTitle: 'How it works',
   aboutIntro: 'This page shows how far you have got in collecting science in KSP 1.12.5. Each biome is colored by the share of its reports already done.',
   aboutOpen: 'Click the red plug, then “Open my save”, and pick `saves/<game>/persistent.sfs` in the KSP folder. The plug turns green once it is loaded. To try the page without a game, load sample data from the options.',

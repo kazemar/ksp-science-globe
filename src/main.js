@@ -559,12 +559,12 @@ const VESSEL_ICONS = {
   Relay: 'M4 8a9 9 0 0 0 12 12zM10 14l5-5M15 9h.01M15 4a5 5 0 0 1 5 5M5 21h6',
   Probe: 'M9 9h6v6H9zM9 12H7M17 12h-2M2 9h5v6H2zM17 9h5v6h-5zM12 9V6M9 4a4 4 0 0 0 6 0M12 15v4',
 };
-/** Fiche d'un véhicule : équipage, instruments, science à bord. `at` : point de l'écran à côté duquel la poser ; centrée sur téléphone. */
-function showVessel(v, at) {
+/** Remplit la fiche d'un véhicule : équipage, instruments, science à bord. */
+function fillVessel(v) {
   const part = (title, rows, none) => [el('h3', { textContent: title }), rows.length ? el('ul', {}, ...rows) : el('p', { textContent: none })];
   const row = (name, note) => el('li', {}, name, ...(note ? [el('span', { textContent: note })] : []));
   const gain = (n, note) => el('p', { className: 'gain' }, el('strong', { textContent: t('points', { n: Math.round(n * 10) / 10 }) }), el('span', { textContent: note }));
-  const b = body(), map = maps[b.name], spot = v.kind === 'landed' && map ? b.biomes[map.data[pixelAt(map, v.lon, v.lat)]] : null, secret = v.kind === 'landed' && isHidden(b, v);
+  const b = bodies.find((x) => x.name === v.body), map = maps[b.name], spot = v.kind === 'landed' && map ? b.biomes[map.data[pixelAt(map, v.lon, v.lat)]] : null, secret = v.kind === 'landed' && isHidden(b, v);
   const chances = new Map(chancesOf(v, b, state.subjects.get(b.name), spot?.name).map((c) => [c.source, c]));
   /** Ligne d'un instrument : orange, avec le détail en infobulle, s'il peut encore rapporter de la science ici. */
   const tool = (name, source, count = 1) => {
@@ -593,7 +593,7 @@ function showVessel(v, at) {
   const trait = (id) => (hasText(`trait.${id}`) ? t(`trait.${id}`) : id);
   $('vessel-icon').firstElementChild.setAttribute('d', VESSEL_ICONS[v.type]);
   $('vessel-name').textContent = v.name || t('vessel');
-  $('vessel-place').textContent = [t(`vessel.${v.type}`), v.kind === 'orbiting' ? `${t('inOrbit')} ${orbitText(v)}` : v.splashed ? t('sit.SrfSplashed') : t('onGround')].join(' · ');
+  $('vessel-place').textContent = [t(`vessel.${v.type}`), v.kind === 'orbiting' ? `${t('inOrbit')} ${orbitText(v)}` : v.splashed ? t('sit.SrfSplashed') : t('onGround'), b.display].join(' · ');
   $('vessel-tilt').hidden = v.kind !== 'orbiting' || !Number.isFinite(v.inc);
   if (!$('vessel-tilt').hidden) {
     drawTilt($('vessel-tilt').firstElementChild, v.inc);
@@ -608,11 +608,62 @@ function showVessel(v, at) {
     ...part(t('instruments'), tools, t('noInstruments')),
     ...(chances.size ? [el('p', { className: 'hint', textContent: t('chanceHint') })] : []),
   ] : [el('p', { textContent: t('vesselReload') })]));
+}
+/** Ouvre la fiche. Épinglée, elle reste où elle est et change seulement de véhicule. */
+function showVessel(v, at) {
   const dialog = $('vessel');
-  Object.assign(dialog.style, { margin: '', left: '', top: '' });
-  dialog.showModal();
+  shownVessel = v;
+  fillVessel(v);
+  if (!isPinned()) {
+    Object.assign(dialog.style, { margin: '', left: '', top: '' });
+    dialog.showModal();
+    if (wide.matches) placeVessel(at.x + 14, at.y);
+  }
   dialog.scrollTop = 0;
-  if (wide.matches) Object.assign(dialog.style, { margin: '0', left: `${Math.max(16, Math.min(at.x + 14, innerWidth - dialog.offsetWidth - 16))}px`, top: `${Math.max(16, Math.min(at.y, innerHeight - dialog.offsetHeight - 16))}px` });
+}
+let shownVessel = null;
+const isPinned = () => $('vessel').open && !$('vessel').matches(':modal');
+/** Pose la fiche à ce point, ramenée dans la fenêtre. */
+function placeVessel(x, y) {
+  const dialog = $('vessel'), fit = (v, size, room) => `${Math.max(8, Math.min(v, room - size - 8))}px`;
+  Object.assign(dialog.style, { margin: '0', left: fit(x, dialog.offsetWidth, innerWidth), top: fit(y, dialog.offsetHeight, innerHeight) });
+}
+/** Après un changement de partie, de réglage ou de langue : la fiche épinglée suit, ou se ferme si le véhicule n'existe plus. */
+function refreshVessel() {
+  if (!isPinned()) return;
+  const { kind, name, type, body: home } = shownVessel, b = bodies.find((x) => x.name === home);
+  const same = [...marksOf(store.save, home), ...orbitersOf(store.save, b)].filter((v) => v.kind === kind && v.name === name && v.type === type);
+  const v = same.find((x) => x.sma === shownVessel.sma && x.lat === shownVessel.lat && x.lon === shownVessel.lon) ?? same[0];
+  if (!v) return $('vessel').close();
+  shownVessel = v;
+  fillVessel(v);
+}
+/** Épinglée, la fiche n'est plus modale : on peut se servir du reste de la page. */
+$('vessel-pin').addEventListener('click', () => {
+  const dialog = $('vessel'), { left, top } = dialog.getBoundingClientRect(), scroll = dialog.scrollTop, pin = !isPinned();
+  dialog.close();
+  if (pin) dialog.show(); else dialog.showModal();
+  $('vessel-pin').ariaPressed = String(pin);
+  placeVessel(left, top);
+  dialog.scrollTop = scroll;
+  $('vessel-pin').focus();
+});
+$('vessel').addEventListener('close', () => { if (!$('vessel').open) $('vessel-pin').ariaPressed = 'false'; }); // l'évènement arrive après coup : la fiche a pu rouvrir
+$('vessel').addEventListener('keydown', (e) => { if (e.key === 'Escape' && isPinned()) { e.stopPropagation(); $('vessel').close(); } });
+{ // Déplacement par l'en-tête, à la souris ou au doigt.
+  const head = $('vessel').querySelector('.head');
+  let grip = null;
+  head.addEventListener('pointerdown', (e) => {
+    if (e.button || e.target.closest('button')) return;
+    const r = $('vessel').getBoundingClientRect();
+    grip = [e.clientX - r.left, e.clientY - r.top];
+    head.setPointerCapture(e.pointerId);
+    $('vessel-tip').hidden = true;
+    lightOrbit();
+  });
+  head.addEventListener('pointermove', (e) => { if (grip) placeVessel(e.clientX - grip[0], e.clientY - grip[1]); });
+  for (const type of ['pointerup', 'pointercancel']) head.addEventListener(type, () => { grip = null; });
+  addEventListener('resize', () => { if ($('vessel').open && $('vessel').style.margin) { const r = $('vessel').getBoundingClientRect(); placeVessel(r.left, r.top); } });
 }
 /** Dessins du menu « Artefacts », ceux des repères du globe (attribut `d` d'un tracé, dans un carré de 24). */
 const KIND_ICONS = {
@@ -811,6 +862,7 @@ function select(target) {
 function refresh() {
   state = buildState(bodies, { experiments: mergeDefinitions(store.definitions, store.names, language().id), save: store.save, manual: manual(), choices: choices(), spoilers: store.spoilers });
   renderSites();
+  refreshVessel();
   $('mods').replaceChildren(...state.content.map(({ name, detected, on }) => {
     const box = el('input', { type: 'checkbox', checked: on }), auto = t(detected ? 'detected' : 'notDetected');
     box.addEventListener('change', () => {
@@ -1562,7 +1614,7 @@ layMenus();
 $('bodies-toggle').addEventListener('click', () => showBodies($('bodies').hidden));
 $('north').addEventListener('click', () => globe.faceNorth());
 addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+  if (e.key !== 'Escape' || document.querySelector('dialog:modal')) return;
   if (!$('sites-list').hidden && $('sites-list').offsetParent) { showList(false); $('list-toggle').focus(); } else if (!$('bodies').hidden) closeBodies();
 });
 const bodyButtons = new Map(bodies.map((b) => {

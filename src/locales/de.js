@@ -4,6 +4,8 @@ export default {
   about: 'Infos',
   author: 'Autor',
   close: 'Schließen',
+  pin: 'Anheften: bleibt offen, wenn man woanders klickt',
+  dragMe: 'Ziehen zum Verschieben',
   aboutTitle: 'So funktioniert es',
   aboutIntro: 'Diese Seite zeigt, wie weit du beim Sammeln von Wissenschaft in KSP 1.12.5 bist. Jedes Biom ist nach dem Anteil seiner bereits erledigten Berichte eingefärbt.',
   aboutOpen: 'Klicke auf den roten Stecker, dann auf „Spielstand öffnen“, und wähle `saves/<Spiel>/persistent.sfs` im KSP-Ordner. Der Stecker wird grün, sobald er geladen ist. Zum Ausprobieren ohne Spielstand kannst du in den Optionen Beispieldaten laden.',

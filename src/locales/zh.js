@@ -4,6 +4,8 @@ export default {
   about: '说明',
   author: '作者',
   close: '关闭',
+  pin: '固定：点击别处时保持打开',
+  dragMe: '拖动以移动',
   aboutTitle: '使用方法',
   aboutIntro: '本页面显示你在 KSP 1.12.5 中收集科学的进度。每个生态群系按已完成报告的比例着色。',
   aboutOpen: '点击红色插头，再点击“打开我的存档”，然后选择KSP 文件夹中的 `saves/<存档名>/persistent.sfs`。加载后插头变为绿色。没有存档时，可在选项中加载示例数据试用。',

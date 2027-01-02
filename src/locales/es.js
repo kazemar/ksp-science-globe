@@ -4,6 +4,8 @@ export default {
   about: 'Información',
   author: 'Autor',
   close: 'Cerrar',
+  pin: 'Fijar: sigue abierta al hacer clic en otro sitio',
+  dragMe: 'Arrastrar para mover',
   aboutTitle: 'Cómo funciona',
   aboutIntro: 'Esta página muestra cuánta ciencia has recogido en KSP 1.12.5. Cada bioma se colorea según la parte de sus informes ya hechos.',
   aboutOpen: 'Haz clic en el enchufe rojo, luego en «Abrir mi partida», y elige `saves/<partida>/persistent.sfs` en la carpeta de KSP. El enchufe se pone verde cuando está cargada. Para probar sin partida, carga datos de ejemplo en las opciones.',

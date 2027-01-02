@@ -202,10 +202,10 @@
   <form method="dialog" class="buttons"><button data-i18n="close">Close</button></form>
 </dialog>
 <dialog id="vessel" aria-labelledby="vessel-name">
-  <div class="head">
+  <div class="head" data-i18n-title="dragMe">
     <svg id="vessel-icon" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path/></svg>
     <div><h2 id="vessel-name"></h2><p id="vessel-place"></p></div>
-    <form method="dialog"><button autofocus data-i18n-label="close" data-i18n-title="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
+    <form method="dialog"><button type="button" id="vessel-pin" aria-pressed="false" data-i18n-label="pin" data-i18n-title="pin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8M9 3v6l-3 4v1h12v-1l-3-4V3M12 14v7"/></svg></button><button autofocus data-i18n-label="close" data-i18n-title="close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>
   </div>
   <div id="vessel-tilt" hidden><svg width="126" height="108" aria-hidden="true"></svg><p><span data-i18n="tilt">Inclination</span><strong id="vessel-inc"></strong><span data-i18n="fromEquator">from the equator</span></p></div>
   <div id="vessel-body"></div>

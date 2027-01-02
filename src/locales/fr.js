@@ -4,6 +4,8 @@ export default {
   about: 'Infos',
   author: 'Auteur',
   close: 'Fermer',
+  pin: 'Épingler : reste ouverte quand on clique ailleurs',
+  dragMe: 'Glisser pour déplacer',
   aboutTitle: 'Comment ça marche',
   aboutIntro: 'Cette page montre où tu en es dans la récolte de science de KSP 1.12.5. Chaque biome est coloré selon la part de ses relevés déjà faits.',
   aboutOpen: 'Clique sur la prise rouge, puis sur « Ouvrir ma sauvegarde », et choisis `saves/<partie>/persistent.sfs` dans le dossier de KSP. La prise passe au vert une fois la partie chargée. Pour essayer sans partie, charge des données d\'exemple dans les options.',

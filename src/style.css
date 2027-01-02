@@ -257,15 +257,17 @@ dialog .links [aria-current] { font-weight: 700; text-decoration: none; }
 .licence img { flex: none; width: 74px; height: auto; }
 /* Fiche d'un véhicule : petite fenêtre à côté de l'endroit cliqué, le globe reste visible. */
 #vessel { --ink: #eef5f4; --soft: #b3cace; --line: #ffffff24; width: min(350px, calc(100vw - 32px)); padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: #0b2029fe; color: var(--ink); font-size: 15px; box-shadow: 0 16px 48px #000a; scrollbar-color: #ffffff59 transparent; color-scheme: dark; }
+#vessel { position: fixed; z-index: 5; } /* épinglée, elle n'est plus dans la couche des fenêtres modales */
 #vessel::backdrop { background: #0a1d2440; transition: background .2s; }
 #vessel.lighting::backdrop { background: #0000; }
-#vessel .head { display: flex; align-items: center; gap: 12px; }
+#vessel .head { display: flex; align-items: center; gap: 12px; margin: -18px -18px 0; padding: 18px 18px 0; cursor: move; touch-action: none; user-select: none; }
 #vessel .head > div { flex: 1; }
 #vessel-icon { flex: none; box-sizing: content-box; padding: 9px; border-radius: 12px; background: #0b6a9c; color: #fff; } /* bleu des véhicules sur le globe */
 #vessel h2 { margin: 0; font-size: 21px; line-height: 1.2; overflow-wrap: anywhere; }
 #vessel-place { color: var(--soft); font-size: 14px; }
-#vessel form { align-self: flex-start; margin: -6px -8px 0 0; }
-#vessel form button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--soft); }
+#vessel form { display: flex; align-self: flex-start; margin: -6px -8px 0 0; }
+#vessel form button { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--soft); cursor: pointer; }
+#vessel form button[aria-pressed=true], #vessel form button[aria-pressed=true]:hover { background: #fff; color: #17292f; }
 #vessel form button:hover { background: #ffffff1f; color: var(--ink); }
 #vessel-tilt { display: flex; align-items: center; gap: 16px; margin-top: 14px; padding: 4px 14px; border-radius: 12px; background: #ffffff14; }
 #vessel-tilt svg { flex: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
