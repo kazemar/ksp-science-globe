@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CLASSES, classColor, isGpl, isSequential, orbitColorFor, paletteById, parseGpl, shownClass } from '../src/palettes.js';
+import { CLASSES, boxColors, classColor, isGpl, isSequential, orbitColorFor, paletteById, parseGpl, shownClass } from '../src/palettes.js';
 
 const gpl = (name, colors, eol = '\n') => ['GIMP Palette', `Name: ${name}`, 'Columns: 3', '# commentaire', ...colors.map((c, i) => `${c.map((x) => String(x).padStart(3)).join(' ')}  c_${i}`), ''].join(eol);
 const BLUES = [[239, 243, 255], [198, 219, 239], [158, 202, 225], [107, 174, 214], [49, 130, 189], [8, 81, 156]];
@@ -43,4 +43,14 @@ test('trajectoires : jaunes, sauf si le jeu de couleurs en est trop proche', () 
   assert.notEqual(orbitColorFor(paletteById('colorblind')), 'yellow');
   const orange = { stops: [[255, 255, 178], [254, 217, 118], [254, 178, 76], [253, 141, 60], [240, 59, 32], [189, 0, 38]] };
   assert.equal(orbitColorFor(orange), 'violet');
+});
+
+test('les cases suivent le sens de la légende, et leur coche reste lisible', () => {
+  const diverging = { id: 'x', stops: [[26, 152, 80], [254, 224, 139], [215, 48, 39]] }, green = paletteById('green');
+  assert.deepEqual(boxColors(diverging, false).done, [215, 48, 39]);
+  assert.deepEqual(boxColors(diverging, true).done, [26, 152, 80]);
+  assert.equal(boxColors(diverging, true).light, false);
+  for (const reversed of [false, true]) assert.deepEqual(boxColors(green, reversed).done, classColor(green, shownClass(CLASSES.length - 1, reversed)));
+  assert.equal(boxColors(green, false).light, false);
+  assert.equal(boxColors(green, true).light, true);
 });

@@ -406,6 +406,10 @@ h3 { font: 600 21px/1.2 var(--title); margin: 28px 0 8px; }
 .cell.done::before { content: ''; width: 9px; height: 16px; border: solid #fff; border-width: 0 3px 3px 0; transform: translateY(-2px) rotate(45deg); }
 .cell.manual { background: #fff; border-color: #fff; }
 .cell.manual::before { border-color: var(--done); }
+/* Case faite de teinte claire : coche foncée, et case cochée à la main en creux, coche blanche, pour les distinguer. */
+.pale .cell.done::before { border-color: #17292f; }
+.pale .cell.manual { background: var(--empty); }
+.pale .cell.manual::before { border-color: #fff; }
 .cell.aboard { border: 3px solid var(--eva); }
 .key { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--soft); margin: 12px 0 0; }
 .key span { display: inline-flex; align-items: center; gap: 6px; }

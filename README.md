@@ -85,7 +85,7 @@ Kerbol et Jool n'ont pas de sol, donc pas de carte. Les gisements ne sont pas de
 
 Dans « Options », la vue « Avancement » se règle en gris, rouge, vert, « Adapté au daltonisme » (jaune vers bleu) ou motifs.
 L'avancement est rangé en six tranches : 0 %, 1 à 24, 25 à 49, 50 à 74, 75 à 99 et 100 %.
-Une case inverse les couleurs, pour n'importe quel jeu : le foncé veut alors dire « rien de fait ».
+Une case inverse les couleurs, pour n'importe quel jeu : le foncé veut alors dire « rien de fait ». Les cases et les barres suivent ; si la teinte d'une case faite devient claire, sa coche passe en foncé.
 Le choix est conservé dans le navigateur.
 
 On peut aussi ajouter ses propres couleurs au format `.gpl` (palette GIMP) avec « Add a palette », ou en glissant le fichier sur la page. Chaque palette ajoutée peut être renommée ou retirée.
